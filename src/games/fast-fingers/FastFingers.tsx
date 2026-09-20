@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { btnPrimary } from "@/components/ui";
+import { randInt } from "@/lib/random";
+import { btnPrimary } from "@/lib/ui";
 
 type Phase = "ready" | "wait" | "go" | "round" | "over";
 interface Result { winner: 0 | 1; ms?: number; falseStart?: boolean }
 
 const TARGET = 3;
 const now = () => Date.now();
-const delay = () => 1500 + Math.floor(Math.random() * 3500);
+const delay = () => 1500 + randInt(3500);
 
 export default function FastFingers() {
   const [phase, setPhase] = useState<Phase>("ready");

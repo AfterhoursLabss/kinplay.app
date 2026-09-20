@@ -1,21 +1,13 @@
 "use client";
 import { useState } from "react";
-import PlayerSetup, { cleanNames } from "@/components/PlayerSetup";
-import { btnGhost, btnPrimary, panel } from "@/components/ui";
-import { questions } from "./triviaQuestions";
+import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import { shuffle } from "@/lib/random";
+import { btnGhost, btnPrimary, panel } from "@/lib/ui";
+import { questions } from "./questions";
 
 interface Card { topic: string; q: string; options: string[]; answer: string }
 
 const pts = (n: number) => `${n} ${n === 1 ? "pt" : "pts"}`;
-const randInt = (n: number) => Math.floor(Math.random() * n);
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = randInt(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 export default function TriviaTrail() {
   const [names, setNames] = useState(["Player 1", "Player 2"]);

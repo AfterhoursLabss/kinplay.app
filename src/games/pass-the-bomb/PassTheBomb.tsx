@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import PlayerSetup, { cleanNames } from "@/components/PlayerSetup";
-import { btnGhost, btnPrimary, panel } from "@/components/ui";
+import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import { randInt, shuffle } from "@/lib/random";
+import { btnGhost, btnPrimary, panel } from "@/lib/ui";
 
 type Phase = "setup" | "ready" | "live" | "boom" | "over";
 
@@ -15,16 +16,7 @@ const prompts = [
   "A month of the year", "A drink", "A movie snack", "Something you’d take camping", "A Disney movie",
 ];
 
-const randInt = (n: number) => Math.floor(Math.random() * n);
 const now = () => Date.now();
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = randInt(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 const fuseMs = () => (10 + randInt(26)) * 1000;
 
 const Hearts = ({ n, total }: { n: number; total: number }) => (

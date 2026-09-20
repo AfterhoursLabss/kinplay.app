@@ -1,4 +1,4 @@
-import { Reveal } from "./Reveal";
+import { Reveal } from "@/components/motion/Reveal";
 
 const steps = [
   { n: "01", title: "Pick a game", body: "Find something everyone wants to play.", bg: "bg-lav-soft", art: (

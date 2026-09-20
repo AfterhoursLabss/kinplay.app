@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
 import { categories, games as allGames, type Game } from "@/data/games";
-import CategoryFilter, { type Filter } from "./CategoryFilter";
-import GameCard from "./GameCard";
-import { Reveal } from "./Reveal";
+import CategoryFilter, { type Filter } from "@/components/landing/CategoryFilter";
+import GameCard from "@/components/landing/GameCard";
+import { Reveal } from "@/components/motion/Reveal";
 
 /** Pass `games` from an API later; defaults to the hardcoded list. */
 export default function GameGrid({ games = allGames }: { games?: Game[] }) {

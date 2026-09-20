@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import GameShell from "@/components/GameShell";
-import TriviaTrail from "@/games/TriviaTrail";
+import GameShell from "@/components/layout/GameShell";
+import TriviaTrail from "@/games/trivia-trail";
 
 export const metadata: Metadata = { title: "Trivia Trail — Kinplay" };
 

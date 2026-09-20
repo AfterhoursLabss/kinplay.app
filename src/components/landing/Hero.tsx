@@ -1,9 +1,9 @@
 "use client";
 import { motion } from "framer-motion";
 import { games } from "@/data/games";
-import GameArt from "./GameArt";
-import Avatar from "./Avatar";
-import { Float } from "./Reveal";
+import GameArt from "@/components/art/GameArt";
+import Avatar from "@/components/art/Avatar";
+import { Float } from "@/components/motion/Reveal";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const rise = (i: number) => ({

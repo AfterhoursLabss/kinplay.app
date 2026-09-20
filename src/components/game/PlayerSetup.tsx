@@ -1,5 +1,5 @@
 "use client";
-import { btnGhost, input } from "./ui";
+import { btnGhost, input } from "@/lib/ui";
 
 /** Editable list of player names, shared by the pass-and-play games. */
 export default function PlayerSetup({ names, onChange, min, max }: {

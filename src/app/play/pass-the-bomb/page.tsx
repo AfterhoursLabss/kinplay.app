@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import GameShell from "@/components/GameShell";
-import PassTheBomb from "@/games/PassTheBomb";
+import GameShell from "@/components/layout/GameShell";
+import PassTheBomb from "@/games/pass-the-bomb";
 
 export const metadata: Metadata = { title: "Pass the Bomb — Kinplay" };
 

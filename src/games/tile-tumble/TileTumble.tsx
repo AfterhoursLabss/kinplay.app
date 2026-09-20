@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import PlayerSetup, { cleanNames } from "@/components/PlayerSetup";
-import { btnGhost, btnPrimary, panel } from "@/components/ui";
+import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import { shuffle } from "@/lib/random";
+import { btnGhost, btnPrimary, panel } from "@/lib/ui";
 
 interface Tile { id: number; glyph: string; label: string; bg: string; matched: boolean }
 
@@ -14,13 +15,8 @@ const faces = [
 ];
 const sizes = [{ name: "Easy", pairs: 6, cols: 3 }, { name: "Medium", pairs: 8, cols: 4 }, { name: "Hard", pairs: 10, cols: 4 }];
 
-const randInt = (n: number) => Math.floor(Math.random() * n);
 function deal(pairs: number): Tile[] {
-  const list = faces.slice(0, pairs).flatMap((f) => [f, f]);
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = randInt(i + 1);
-    [list[i], list[j]] = [list[j], list[i]];
-  }
+  const list = shuffle(faces.slice(0, pairs).flatMap((f) => [f, f]));
   return list.map((f, id) => ({ id, glyph: f.glyph, label: f.label, bg: f.bg, matched: false }));
 }
 

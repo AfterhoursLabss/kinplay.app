@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import Logo from "./Logo";
-import ThemeToggle from "./ThemeToggle";
+import Logo from "@/components/layout/Logo";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
 /** Page chrome shared by every playable game: back link, logo, theme toggle, title. */
 export default function GameShell({ title, blurb, children }: { title: string; blurb: string; children: ReactNode }) {

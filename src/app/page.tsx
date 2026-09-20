@@ -1,12 +1,12 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import ValueStrip from "@/components/ValueStrip";
-import GameGrid from "@/components/GameGrid";
-import Together from "@/components/Together";
-import HowItWorks from "@/components/HowItWorks";
-import FinalCTA from "@/components/FinalCTA";
-import Footer from "@/components/Footer";
-import { MotionRoot } from "@/components/Reveal";
+import Navbar from "@/components/layout/Navbar";
+import Hero from "@/components/landing/Hero";
+import ValueStrip from "@/components/landing/ValueStrip";
+import GameGrid from "@/components/landing/GameGrid";
+import Together from "@/components/landing/Together";
+import HowItWorks from "@/components/landing/HowItWorks";
+import FinalCTA from "@/components/landing/FinalCTA";
+import Footer from "@/components/layout/Footer";
+import { MotionRoot } from "@/components/motion/Reveal";
 
 export default function Home() {
   return (

@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import type { Accent, Game } from "@/data/games";
-import GameArt from "./GameArt";
+import GameArt from "@/components/art/GameArt";
 
 const tone: Record<Accent, { tag: string; hover: string; arrow: string }> = {
   lavender: { tag: "bg-lav-soft", hover: "hover:bg-lav-soft/60", arrow: "group-hover:bg-lav" },

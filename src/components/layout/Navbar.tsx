@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import Logo from "./Logo";
-import ThemeToggle from "./ThemeToggle";
+import Logo from "@/components/layout/Logo";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
 const links = [
   { href: "#games", label: "Games" },

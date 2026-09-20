@@ -1,25 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import PlayerSetup, { cleanNames } from "@/components/PlayerSetup";
-import { btnGhost, btnPrimary, panel } from "@/components/ui";
-import { ALL_CATEGORIES, wordCategories, type WordEntry } from "./imposterWords";
+import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import { pick, randInt, shuffle } from "@/lib/random";
+import { btnGhost, btnPrimary, panel } from "@/lib/ui";
+import { ALL_CATEGORIES, wordCategories, type WordEntry } from "./words";
 
 type Phase = "setup" | "pass" | "reveal" | "discuss" | "result";
 interface Round { entry: WordEntry; category: string; imposters: number[]; starter: number }
 
 const DISCUSS_SECONDS = 180;
 const maxImposters = (n: number) => Math.max(1, Math.floor((n - 1) / 2));
-const randInt = (n: number) => Math.floor(Math.random() * n);
-const pick = <T,>(arr: T[]) => arr[randInt(arr.length)];
-
-function shuffledIndexes(n: number) {
-  const a = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    const j = randInt(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 export default function Imposter() {
   const [phase, setPhase] = useState<Phase>("setup");
@@ -51,7 +41,7 @@ export default function Imposter() {
     setUsed(fresh.length ? [...used, chosen.entry.word] : [chosen.entry.word]);
     setRound({
       ...chosen,
-      imposters: shuffledIndexes(players.length).slice(0, imposterCount),
+      imposters: shuffle(Array.from({ length: players.length }, (_, i) => i)).slice(0, imposterCount),
       starter: randInt(players.length),
     });
     setTurn(0);

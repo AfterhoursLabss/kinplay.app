@@ -1,4 +1,4 @@
-import { Reveal } from "./Reveal";
+import { Reveal } from "@/components/motion/Reveal";
 
 const items = [
   { icon: "🎮", title: "Pick a game", body: "Browse games everyone can enjoy.", bg: "bg-lav-soft" },

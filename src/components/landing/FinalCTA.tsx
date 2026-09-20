@@ -1,5 +1,5 @@
 "use client";
-import { Float, Reveal } from "./Reveal";
+import { Float, Reveal } from "@/components/motion/Reveal";
 
 export default function FinalCTA() {
   return (

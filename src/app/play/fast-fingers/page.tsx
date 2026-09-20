@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import GameShell from "@/components/GameShell";
-import FastFingers from "@/games/FastFingers";
+import GameShell from "@/components/layout/GameShell";
+import FastFingers from "@/games/fast-fingers";
 
 export const metadata: Metadata = { title: "Fast Fingers — Kinplay" };
 

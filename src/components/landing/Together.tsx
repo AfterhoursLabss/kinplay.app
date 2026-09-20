@@ -1,6 +1,6 @@
 "use client";
-import Avatar from "./Avatar";
-import { Float, Reveal } from "./Reveal";
+import Avatar from "@/components/art/Avatar";
+import { Float, Reveal } from "@/components/motion/Reveal";
 
 const people = [
   { pos: "left-[4%] top-[8%]", bg: "#FFB7C5", variant: 1, skin: 1, bubble: "Rematch??", bpos: "left-[18%] top-[0%]" },
