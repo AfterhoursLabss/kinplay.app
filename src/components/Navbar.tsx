@@ -14,7 +14,7 @@ export default function Navbar() {
     <header className="sticky top-3 z-50 px-3 sm:px-6">
       <nav aria-label="Main" className="mx-auto max-w-6xl rounded-full border border-line bg-white/90 px-4 py-2.5 shadow-[0_2px_12px_rgba(41,38,56,0.05)] backdrop-blur-sm sm:px-6">
         <div className="flex items-center justify-between gap-4">
-          <a href="#top" aria-label="Huddle home" className="rounded-full"><Logo /></a>
+          <a href="#top" aria-label="Kinplay home" className="rounded-full"><Logo /></a>
           <ul className="hidden items-center gap-8 text-[15px] font-medium text-ink md:flex">
             {links.map((l) => (
               <li key={l.href}><a href={l.href} className="transition-colors hover:text-lav-strong">{l.label}</a></li>

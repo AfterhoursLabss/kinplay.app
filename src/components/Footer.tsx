@@ -19,7 +19,7 @@ export default function Footer() {
             {links.map((l) => <li key={l.label}><a href={l.href} className="hover:text-lav-strong">{l.label}</a></li>)}
           </ul>
         </nav>
-        <p className="text-sm text-muted">© {new Date().getFullYear()} Huddle</p>
+        <p className="text-sm text-muted">© {new Date().getFullYear()} Kinplay</p>
       </div>
     </footer>
   );

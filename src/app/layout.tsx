@@ -6,7 +6,7 @@ const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: [
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Huddle — Games are better together",
+  title: "Kinplay — Games are better together",
   description:
     "Discover fun games to play with your cousins, friends, and everyone in between. Pick a game and start playing.",
 };
