@@ -1,0 +1,45 @@
+"use client";
+import { motion } from "framer-motion";
+import type { Accent, Game } from "@/data/games";
+import GameArt from "./GameArt";
+
+const tone: Record<Accent, { tag: string; hover: string; arrow: string }> = {
+  lavender: { tag: "bg-lav-soft", hover: "hover:bg-lav-soft/60", arrow: "group-hover:bg-lav" },
+  pink: { tag: "bg-pink-soft", hover: "hover:bg-pink-soft/60", arrow: "group-hover:bg-pink" },
+  mint: { tag: "bg-mint-soft", hover: "hover:bg-mint-soft/60", arrow: "group-hover:bg-mint" },
+  sun: { tag: "bg-sun-soft", hover: "hover:bg-sun-soft/60", arrow: "group-hover:bg-sun" },
+  peach: { tag: "bg-peach-soft", hover: "hover:bg-peach-soft/60", arrow: "group-hover:bg-peach" },
+};
+
+export default function GameCard({ game, index }: { game: Game; index: number }) {
+  const t = tone[game.accent];
+  return (
+    <motion.li
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.55, delay: (index % 4) * 0.07, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <a
+        href={game.href}
+        className={`group flex h-full flex-col rounded-[2rem] border border-line bg-white p-3 shadow-[0_2px_10px_rgba(41,38,56,0.04)] transition duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(41,38,56,0.09)] ${t.hover}`}
+      >
+        <div className="overflow-hidden rounded-3xl">
+          <GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full transition-transform duration-500 motion-safe:group-hover:scale-105" />
+        </div>
+        <div className="flex flex-1 flex-col px-2.5 pb-2 pt-4">
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <span className={`rounded-full px-2.5 py-1 ${t.tag}`}>{game.category}</span>
+            <span className="text-muted">{game.players}</span>
+          </div>
+          <h3 className="mt-3 font-display text-xl font-bold leading-tight">{game.title}</h3>
+          <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-muted">{game.description}</p>
+          <span className="mt-4 flex items-center justify-between text-sm font-semibold">
+            Play
+            <span aria-hidden="true" className={`grid size-10 place-items-center rounded-full bg-ink text-white transition duration-300 motion-safe:group-hover:translate-x-1 group-hover:text-ink ${t.arrow}`}>→</span>
+          </span>
+        </div>
+      </a>
+    </motion.li>
+  );
+}

@@ -1,0 +1,117 @@
+import type { Accent, ArtKind } from "@/data/games";
+
+const C = {
+  lav: "#8B7CF6", pink: "#FFB7C5", mint: "#A8D8C8", sun: "#FFD98E",
+  peach: "#FFCBA4", ink: "#292638", white: "#FFFFFF",
+};
+
+export const tint: Record<Accent, string> = {
+  lavender: "#ECE9FD", pink: "#FFE9EE", mint: "#E4F3EE", sun: "#FFF1D2", peach: "#FFE6D6",
+};
+
+function Scene({ art }: { art: ArtKind }) {
+  switch (art) {
+    case "scribble":
+      return (<>
+        <path d="M40 140 C70 60 110 180 150 100 S220 70 260 120" stroke={C.lav} strokeWidth="10" strokeLinecap="round" fill="none" />
+        <circle cx="240" cy="60" r="22" fill={C.sun} />
+        <g transform="rotate(35 200 130)"><rect x="150" y="118" width="110" height="24" rx="8" fill={C.ink} /><rect x="150" y="118" width="26" height="24" rx="8" fill={C.pink} /><path d="M260 118 l26 12 l-26 12z" fill={C.peach} /></g>
+      </>);
+    case "words":
+      return (<>
+        {["W", "O", "R", "D"].map((l, i) => (
+          <g key={l} transform={`rotate(${[-8, 5, -4, 9][i]} ${70 + i * 62} 100)`}>
+            <rect x={42 + i * 62} y="70" width="56" height="60" rx="14" fill={[C.pink, C.white, C.mint, C.lav][i]} stroke={C.ink} strokeWidth="3" />
+            <text x={70 + i * 62} y="112" textAnchor="middle" fontSize="34" fontWeight="800" fill={C.ink}>{l}</text>
+          </g>
+        ))}
+        <circle cx="50" cy="42" r="8" fill={C.ink} /><circle cx="272" cy="160" r="12" fill={C.peach} />
+      </>);
+    case "trivia":
+      return (<>
+        <circle cx="160" cy="100" r="66" fill={C.lav} />
+        <text x="160" y="132" textAnchor="middle" fontSize="92" fontWeight="800" fill={C.white}>?</text>
+        <rect x="40" y="36" width="64" height="30" rx="15" fill={C.white} /><circle cx="62" cy="51" r="5" fill={C.pink} /><circle cx="82" cy="51" r="5" fill={C.mint} />
+        <rect x="220" y="140" width="64" height="30" rx="15" fill={C.sun} />
+      </>);
+    case "castle":
+      return (<>
+        <path d="M90 160 V80 h20 v14 h20 V80 h20 v14 h20 V80 h20 v14 h20 V80 h20 v80z" fill={C.white} stroke={C.ink} strokeWidth="4" strokeLinejoin="round" />
+        <path d="M148 160 v-32 a22 22 0 0 1 44 0 v32z" fill={C.lav} stroke={C.ink} strokeWidth="4" />
+        <path d="M240 60 v-30 l28 10 l-28 10" fill={C.pink} stroke={C.ink} strokeWidth="3" strokeLinejoin="round" /><path d="M240 60 v50" stroke={C.ink} strokeWidth="4" />
+        <ellipse cx="160" cy="166" rx="120" ry="10" fill={C.mint} opacity=".7" />
+      </>);
+    case "bluff":
+      return (<>
+        {[-24, 0, 24].map((r, i) => (
+          <g key={r} transform={`rotate(${r} 160 170)`}>
+            <rect x="120" y="40" width="80" height="112" rx="14" fill={C.white} stroke={C.ink} strokeWidth="3" />
+            <circle cx="160" cy="96" r="16" fill={[C.pink, C.sun, C.lav][i]} />
+          </g>
+        ))}
+        <circle cx="52" cy="140" r="14" fill={C.sun} /><circle cx="270" cy="50" r="9" fill={C.ink} />
+      </>);
+    case "tiles":
+      return (<>
+        {Array.from({ length: 12 }).map((_, i) => {
+          const x = i % 4, y = Math.floor(i / 4);
+          const col = [C.lav, C.pink, C.mint, C.sun, C.peach][(i * 3 + y) % 5];
+          return <rect key={i} x={62 + x * 50} y={42 + y * 44} width="42" height="38" rx="11" fill={col} transform={i === 5 ? "rotate(-10 132 105)" : undefined} />;
+        })}
+      </>);
+    case "fingers":
+      return (<>
+        <circle cx="160" cy="100" r="70" fill={C.white} stroke={C.ink} strokeWidth="4" />
+        <path d="M172 52 L128 112 h30 l-10 40 l46 -66 h-32z" fill={C.sun} stroke={C.ink} strokeWidth="4" strokeLinejoin="round" />
+        <circle cx="50" cy="50" r="10" fill={C.pink} /><circle cx="272" cy="150" r="14" fill={C.lav} />
+      </>);
+    case "trade":
+      return (<>
+        <path d="M60 140 Q110 40 170 90 T270 50" stroke={C.ink} strokeWidth="4" strokeDasharray="4 10" strokeLinecap="round" fill="none" />
+        {[[60, 140, C.pink], [170, 90, C.mint], [270, 50, C.sun]].map(([x, y, f]) => (
+          <circle key={String(x)} cx={x as number} cy={y as number} r="20" fill={f as string} stroke={C.ink} strokeWidth="4" />
+        ))}
+        <path d="M120 146 l50 -16 l-14 34z" fill={C.lav} stroke={C.ink} strokeWidth="3" strokeLinejoin="round" />
+      </>);
+    case "quiz":
+      return (<>
+        <path d="M50 40 h150 a16 16 0 0 1 16 16 v40 a16 16 0 0 1 -16 16 h-90 l-30 24 v-24 h-30 a16 16 0 0 1 -16 -16 v-40 a16 16 0 0 1 16 -16z" fill={C.white} stroke={C.ink} strokeWidth="3" />
+        <circle cx="90" cy="76" r="8" fill={C.pink} /><circle cx="125" cy="76" r="8" fill={C.sun} /><circle cx="160" cy="76" r="8" fill={C.mint} />
+        <circle cx="250" cy="140" r="30" fill={C.lav} /><path d="M236 140 l10 10 l20 -22" stroke={C.white} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </>);
+    case "bomb":
+      return (<>
+        <circle cx="150" cy="118" r="52" fill={C.ink} />
+        <path d="M186 78 q18 -22 34 -14" stroke={C.ink} strokeWidth="6" strokeLinecap="round" fill="none" />
+        <path d="M226 46 l6 14 l14 -6 l-8 12 l12 8 l-15 2 l1 15 l-10 -11 l-12 8 l4 -14 l-14 -6 l15 -2z" fill={C.sun} stroke={C.ink} strokeWidth="2" />
+        <ellipse cx="130" cy="98" rx="12" ry="8" fill={C.white} opacity=".35" transform="rotate(-30 130 98)" />
+        <circle cx="60" cy="50" r="9" fill={C.pink} />
+      </>);
+    case "colors":
+      return (<>
+        <circle cx="122" cy="100" r="56" fill={C.pink} opacity=".9" /><circle cx="180" cy="100" r="56" fill={C.sun} opacity=".9" /><circle cx="151" cy="140" r="56" fill={C.mint} opacity=".9" />
+        <circle cx="151" cy="112" r="14" fill={C.white} />
+      </>);
+    case "picnic":
+      return (<>
+        <g transform="skewX(-14) translate(38 0)">
+          {Array.from({ length: 24 }).map((_, i) => (
+            <rect key={i} x={52 + (i % 6) * 34} y={96 + Math.floor(i / 6) * 22} width="34" height="22" fill={(i + Math.floor(i / 6)) % 2 ? C.white : C.pink} />
+          ))}
+        </g>
+        <circle cx="240" cy="52" r="26" fill={C.sun} />
+        <path d="M148 96 a20 20 0 0 1 40 0z" fill={C.lav} /><rect x="144" y="94" width="48" height="8" rx="4" fill={C.ink} />
+        <rect x="90" y="70" width="10" height="10" fill={C.ink} /><rect x="100" y="60" width="10" height="10" fill={C.ink} />
+      </>);
+  }
+}
+
+/** Placeholder game artwork. Purely decorative — the card title carries the meaning. */
+export default function GameArt({ art, accent, className = "" }: { art: ArtKind; accent: Accent; className?: string }) {
+  return (
+    <svg viewBox="0 0 320 200" className={className} aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <rect width="320" height="200" fill={tint[accent]} />
+      <Scene art={art} />
+    </svg>
+  );
+}

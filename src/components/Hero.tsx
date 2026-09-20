@@ -1,0 +1,92 @@
+"use client";
+import { motion } from "framer-motion";
+import { games } from "@/data/games";
+import GameArt from "./GameArt";
+import Avatar from "./Avatar";
+import { Float } from "./Reveal";
+
+const ease = [0.22, 1, 0.36, 1] as const;
+const rise = (i: number) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.7, delay: 0.08 * i, ease },
+});
+
+function MiniCard({ id, className, rotate, delay }: { id: string; className: string; rotate: number; delay: number }) {
+  const g = games.find((x) => x.id === id)!;
+  return (
+    <Float className={`absolute ${className}`} rotate={rotate} delay={delay} amp={12} dur={5 + delay}>
+      <div className="w-[9.5rem] overflow-hidden rounded-3xl border border-line bg-white p-2 shadow-[0_8px_24px_rgba(41,38,56,0.08)] sm:w-48" style={{ transform: `rotate(${rotate}deg)` }}>
+        <GameArt art={g.art} accent={g.accent} className="aspect-[8/5] w-full rounded-2xl" />
+        <div className="flex items-center justify-between px-1.5 pb-1 pt-2.5">
+          <span className="font-display text-sm font-bold sm:text-base">{g.title}</span>
+          <span className="text-xs text-muted">{g.players.split(" ")[0]}</span>
+        </div>
+      </div>
+    </Float>
+  );
+}
+
+export default function Hero() {
+  return (
+    <section id="top" className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-24">
+      <div className="relative z-10">
+        <motion.p {...rise(0)} className="inline-flex items-center gap-2 rounded-full bg-mint-soft px-3.5 py-1.5 text-sm font-semibold">
+          <span className="size-2 rounded-full bg-mint" aria-hidden="true" /> Game night, sorted
+        </motion.p>
+        <motion.h1 {...rise(1)} className="mt-5 font-display text-[3.2rem] font-extrabold leading-[0.98] tracking-tight sm:text-7xl lg:text-[5.5rem]">
+          Games are better{" "}
+          <span className="relative inline-block">
+            <span className="relative z-10">together.</span>
+            <svg className="absolute -bottom-1 left-0 -z-0 h-3 w-full sm:h-4" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 9 Q50 1 100 8 T198 6" stroke="#FFB7C5" strokeWidth="10" strokeLinecap="round" fill="none" />
+            </svg>
+          </span>
+        </motion.h1>
+        <motion.p {...rise(2)} className="mt-6 max-w-lg text-lg leading-relaxed text-muted sm:text-xl">
+          Discover fun games to play with your cousins, friends, and everyone in between. Pick a game and start playing.
+        </motion.p>
+        <motion.div {...rise(3)} className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="#games" className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-lav-strong px-7 text-base font-semibold text-white transition motion-safe:hover:-translate-y-0.5 hover:bg-[#5e4fd6]">
+            Explore Games
+            <span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-1">→</span>
+          </a>
+          <a href="#how" className="inline-flex min-h-13 items-center justify-center rounded-full border-2 border-ink/15 bg-white px-7 text-base font-semibold transition hover:border-ink">
+            How It Works
+          </a>
+        </motion.div>
+        <motion.div {...rise(4)} className="mt-8 flex items-center gap-3">
+          <div className="flex -space-x-2.5">
+            <Avatar bg="#FFB7C5" variant={1} skin={1} className="ring-2 ring-cream" size={36} />
+            <Avatar bg="#A8D8C8" variant={0} skin={2} className="ring-2 ring-cream" size={36} />
+            <Avatar bg="#FFD98E" variant={2} skin={0} className="ring-2 ring-cream" size={36} />
+            <Avatar bg="#8B7CF6" variant={3} skin={3} className="ring-2 ring-cream" size={36} />
+          </div>
+          <p className="text-sm text-muted">Made for 2–12 players, one link away.</p>
+        </motion.div>
+      </div>
+
+      {/* Game shelf floating in space */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.2, ease }}
+        className="relative mx-auto h-[26rem] w-full max-w-md sm:h-[30rem] sm:max-w-lg" aria-hidden="true"
+      >
+        <div className="absolute inset-x-4 inset-y-6 rounded-[45%_55%_50%_50%/55%_45%_55%_45%] bg-lav-soft" />
+        <div className="absolute -right-2 top-2 size-24 rounded-full bg-sun" />
+        <div className="absolute -left-1 bottom-10 size-16 rounded-full bg-pink" />
+        <Float className="absolute left-1/2 top-1/2 size-14 -translate-x-1/2 -translate-y-1/2" dur={6}>
+          <div className="grid size-14 place-items-center rounded-2xl bg-ink text-2xl text-white" style={{ transform: "rotate(12deg)" }}>
+            <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="9" cy="9" r="2.6" fill="#fff" /><circle cx="21" cy="9" r="2.6" fill="#fff" /><circle cx="15" cy="15" r="2.6" fill="#fff" /><circle cx="9" cy="21" r="2.6" fill="#fff" /><circle cx="21" cy="21" r="2.6" fill="#fff" /></svg>
+          </div>
+        </Float>
+        <MiniCard id="doodle-dash" className="left-0 top-4" rotate={-6} delay={0} />
+        <MiniCard id="trivia-trail" className="right-0 top-[8.5rem] sm:top-40" rotate={5} delay={0.8} />
+        <MiniCard id="castle-gambit" className="bottom-2 left-[14%]" rotate={-3} delay={1.6} />
+        <Float className="absolute right-[10%] top-2" dur={4} delay={0.4}><Avatar bg="#FFB7C5" variant={1} size={52} className="ring-4 ring-white" /></Float>
+        <Float className="absolute bottom-24 right-2" dur={4.5} delay={1}><Avatar bg="#A8D8C8" variant={0} skin={2} size={48} className="ring-4 ring-white" /></Float>
+        <Float className="absolute left-2 top-[46%]" dur={5} delay={0.2}><Avatar bg="#FFD98E" variant={2} size={44} className="ring-4 ring-white" /></Float>
+        <Float className="absolute bottom-1 right-[22%]" dur={3.6}><span className="grid h-8 place-items-center rounded-full bg-white px-3 text-sm font-bold shadow-sm">I’m in! 🙌</span></Float>
+      </motion.div>
+    </section>
+  );
+}

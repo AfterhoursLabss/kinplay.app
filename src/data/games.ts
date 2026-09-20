@@ -1,0 +1,37 @@
+export type Category = "Party" | "Strategy" | "Trivia" | "Casual" | "Multiplayer";
+export type Accent = "lavender" | "pink" | "mint" | "sun" | "peach";
+export type ArtKind =
+  | "scribble" | "words" | "trivia" | "castle" | "bluff" | "tiles"
+  | "fingers" | "trade" | "quiz" | "bomb" | "colors" | "picnic";
+
+export interface Game {
+  id: string;
+  title: string;
+  description: string;
+  category: Category;
+  players: string;
+  /** Key of the built-in SVG artwork. Swap for an image URL when real art exists. */
+  art: ArtKind;
+  accent: Accent;
+  /** Placeholder link; replace with the real game URL. */
+  href: string;
+}
+
+export const categories: ("All" | Category)[] = [
+  "All", "Party", "Strategy", "Trivia", "Casual", "Multiplayer",
+];
+
+export const games: Game[] = [
+  { id: "doodle-dash", title: "Doodle Dash", description: "Draw it, guess it, laugh at it. Terrible artists welcome.", category: "Party", players: "3–10 Players", art: "scribble", accent: "pink", href: "#play/doodle-dash" },
+  { id: "word-nest", title: "Word Nest", description: "Race to build the longest word from a shared pile of tiles.", category: "Casual", players: "2–6 Players", art: "words", accent: "sun", href: "#play/word-nest" },
+  { id: "trivia-trail", title: "Trivia Trail", description: "Walk the board, answer the questions, out-know your cousins.", category: "Trivia", players: "2–8 Players", art: "trivia", accent: "lavender", href: "#play/trivia-trail" },
+  { id: "castle-gambit", title: "Castle Gambit", description: "Build, bluff and besiege in quick, clever twenty-minute rounds.", category: "Strategy", players: "2–4 Players", art: "castle", accent: "mint", href: "#play/castle-gambit" },
+  { id: "bluff-cafe", title: "Bluff Café", description: "Everyone is lying a little. Work out who, before the coffee cools.", category: "Party", players: "4–10 Players", art: "bluff", accent: "peach", href: "#play/bluff-cafe" },
+  { id: "tile-tumble", title: "Tile Tumble", description: "Match, swap and chain combos in a relaxed puzzle race.", category: "Casual", players: "1–4 Players", art: "tiles", accent: "mint", href: "#play/tile-tumble" },
+  { id: "fast-fingers", title: "Fast Fingers", description: "Mini-games at lightning speed. Last one tapping loses a life.", category: "Multiplayer", players: "2–8 Players", art: "fingers", accent: "sun", href: "#play/fast-fingers" },
+  { id: "sky-traders", title: "Sky Traders", description: "Fly routes, swap cargo and outsmart rivals across the map.", category: "Strategy", players: "2–5 Players", art: "trade", accent: "lavender", href: "#play/sky-traders" },
+  { id: "quiz-cousins", title: "Quiz Cousins", description: "Questions about each other. Find out who really knows whom.", category: "Trivia", players: "2–12 Players", art: "quiz", accent: "pink", href: "#play/quiz-cousins" },
+  { id: "pass-the-bomb", title: "Pass the Bomb", description: "Answer fast and pass it on. Don’t be holding it when it pops.", category: "Party", players: "3–12 Players", art: "bomb", accent: "peach", href: "#play/pass-the-bomb" },
+  { id: "color-clash", title: "Color Clash", description: "Paint the board your colour and steal your friends’ turf.", category: "Casual", players: "2–4 Players", art: "colors", accent: "pink", href: "#play/color-clash" },
+  { id: "pixel-picnic", title: "Pixel Picnic", description: "A cosy co-op world where everyone brings a dish to the table.", category: "Multiplayer", players: "2–6 Players", art: "picnic", accent: "mint", href: "#play/pixel-picnic" },
+];
