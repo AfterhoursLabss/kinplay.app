@@ -19,17 +19,17 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --cream: #16141f;
-  --card: #221f31;
-  --ink: #f1eefa;
-  --muted: #a5a1b8;
-  --line: #34304a;
-  --lav-text: #b8adff;
-  --lav-soft: #322d5c;
-  --pink-soft: #4d3040;
-  --mint-soft: #234238;
-  --sun-soft: #4d3f20;
-  --peach-soft: #4d3527;
+  --cream: #1e1b2e;
+  --card: #2a2641;
+  --ink: #f4f1fc;
+  --muted: #b3afc8;
+  --line: #433e61;
+  --lav-text: #c0b6ff;
+  --lav-soft: #3b3572;
+  --pink-soft: #6b4068;
+  --mint-soft: #2f5750;
+  --sun-soft: #5f5131;
+  --peach-soft: #644639;
 }
 
 @theme inline {
@@ -70,4 +70,22 @@ body {
   outline: 3px solid var(--color-lav-text);
   outline-offset: 3px;
   border-radius: 12px;
+}
+
+/* Tailwind's preflight resets buttons to the default cursor; restore the pointer for anything clickable. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  label:has(input[type="checkbox"]),
+  a[href] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }

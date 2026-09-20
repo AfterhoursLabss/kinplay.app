@@ -29,12 +29,12 @@ Defined in `src/app/globals.css`. Use the Tailwind names, never raw hex (excepti
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `cream` | `#FFF9F3` | `#16141F` | Page background |
-| `card` | `#FFFFFF` | `#221F31` | Cards and panels |
+| `cream` | `#FFF9F3` | `#1E1B2E` | Page background |
+| `card` | `#FFFFFF` | `#2A2641` | Cards and panels |
 | `ink` | `#292638` | `#F1EEFA` | Body text |
-| `muted` | `#777384` | `#A5A1B8` | Secondary text |
-| `line` | `#ECE4DA` | `#34304A` | Borders |
-| `lav-text` | `#6D5DE8` | `#B8ADFF` | Lavender text, links, focus ring |
+| `muted` | `#777384` | `#B3AFC8` | Secondary text |
+| `line` | `#ECE4DA` | `#433E61` | Borders |
+| `lav-text` | `#6D5DE8` | `#C0B6FF` | Lavender text, links, focus ring |
 | `lav-soft` / `pink-soft` / `mint-soft` / `sun-soft` / `peach-soft` | pastel tints | deep muted tints | Soft backgrounds, tag pills |
 
 Rules of thumb:
@@ -48,6 +48,7 @@ Rules of thumb:
 
 - `<html data-theme="dark">` swaps the CSS variables. Tailwind `dark:` targets the same attribute (`@custom-variant dark` in `globals.css`).
 - Icons that differ per theme use `dark:hidden` / `hidden dark:block`, so no JavaScript state is needed.
+- Dark tints are lifted and lavender-leaning (plum, teal, amber) rather than near-black, so dark mode still feels soft and pastel, not "gaming". Avoid warm, low-lightness browns.
 - Game artwork (`GameArt`, `Avatar`) intentionally stays light pastel on dark cards.
 - Check every new screen in both themes.
 
@@ -81,6 +82,10 @@ Other shared components: `GameShell` (game page chrome), `PlayerSetup` (name lis
 - No horizontal page overflow. Horizontally scrollable strips (like the category filter) are contained.
 - Primary actions are large, full-width on phones where it helps.
 - Test at 390×800 before anything else.
+
+## Interaction
+
+- Every clickable element shows a pointer cursor; disabled ones show `not-allowed`. This is set globally in `globals.css` (Tailwind preflight otherwise resets buttons to the default cursor), so new buttons need no extra class.
 
 ## Accessibility
 

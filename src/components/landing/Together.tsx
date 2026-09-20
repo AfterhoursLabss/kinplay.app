@@ -41,7 +41,7 @@ export default function Together() {
             <Float className={`absolute ${p.pos}`} dur={4 + i * 0.5} delay={i * 0.4}>
               <Avatar bg={p.bg} variant={p.variant} skin={p.skin} size={72} className="ring-4 ring-white" />
             </Float>
-            <span className={`absolute ${p.bpos} rounded-full bg-card px-3 py-1.5 text-xs font-bold shadow-sm sm:text-sm`}>{p.bubble}</span>
+            <span className={`absolute ${p.bpos} rounded-full border border-line bg-card px-3 py-1.5 text-xs font-bold shadow-sm sm:text-sm`}>{p.bubble}</span>
           </div>
         ))}
       </div>

@@ -85,7 +85,7 @@ export default function Hero() {
         <Float className="absolute right-[10%] top-2" dur={4} delay={0.4}><Avatar bg="#FFB7C5" variant={1} size={52} className="ring-4 ring-white" /></Float>
         <Float className="absolute bottom-24 right-2" dur={4.5} delay={1}><Avatar bg="#A8D8C8" variant={0} skin={2} size={48} className="ring-4 ring-white" /></Float>
         <Float className="absolute left-2 top-[46%]" dur={5} delay={0.2}><Avatar bg="#FFD98E" variant={2} size={44} className="ring-4 ring-white" /></Float>
-        <Float className="absolute bottom-1 right-[22%]" dur={3.6}><span className="grid h-8 place-items-center rounded-full bg-card px-3 text-sm font-bold shadow-sm">I’m in! 🙌</span></Float>
+        <Float className="absolute bottom-1 right-[22%]" dur={3.6}><span className="grid h-8 place-items-center rounded-full border border-line bg-card px-3 text-sm font-bold shadow-sm">I’m in! 🙌</span></Float>
       </motion.div>
     </section>
   );
