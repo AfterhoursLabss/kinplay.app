@@ -13,6 +13,27 @@ const tone: Record<Accent, { tag: string; hover: string; arrow: string }> = {
 
 export default function GameCard({ game, index }: { game: Game; index: number }) {
   const t = tone[game.accent];
+  if (game.status === "soon") {
+    return (
+      <motion.li
+        initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 0.55, delay: (index % 4) * 0.07, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div aria-disabled="true" className="flex h-full flex-col rounded-[2rem] border border-dashed border-line bg-card/60 p-3">
+          <div className="overflow-hidden rounded-3xl opacity-80"><GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full" /></div>
+          <div className="flex flex-1 flex-col px-2.5 pb-2 pt-4">
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <span className={`rounded-full px-2.5 py-1 ${t.tag}`}>{game.category}</span>
+              <span className="text-muted">{game.players}</span>
+            </div>
+            <h3 className="mt-3 font-display text-xl font-bold leading-tight">{game.title}</h3>
+            <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-muted">{game.description}</p>
+            <span className="mt-4 inline-flex w-fit rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-muted">Coming soon</span>
+          </div>
+        </div>
+      </motion.li>
+    );
+  }
   return (
     <motion.li
       initial={{ opacity: 0, y: 28 }}

@@ -92,6 +92,16 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="122" cy="100" r="56" fill={C.pink} opacity=".9" /><circle cx="180" cy="100" r="56" fill={C.sun} opacity=".9" /><circle cx="151" cy="140" r="56" fill={C.mint} opacity=".9" />
         <circle cx="151" cy="112" r="14" fill={C.white} />
       </>);
+    case "imposter":
+      return (<>
+        {[[80, C.pink], [160, C.mint], [240, C.sun]].map(([x, f], i) => (
+          <g key={i}>
+            <circle cx={x as number} cy="84" r="26" fill={i === 1 ? "none" : (f as string)} stroke={C.ink} strokeWidth="4" strokeDasharray={i === 1 ? "7 7" : undefined} />
+            <path d={`M${(x as number) - 34} 160 a34 34 0 0 1 68 0z`} fill={i === 1 ? "none" : (f as string)} stroke={C.ink} strokeWidth="4" strokeDasharray={i === 1 ? "7 7" : undefined} />
+          </g>
+        ))}
+        <text x="160" y="98" textAnchor="middle" fontSize="34" fontWeight="800" fill={C.lav}>?</text>
+      </>);
     case "picnic":
       return (<>
         <g transform="skewX(-14) translate(38 0)">
