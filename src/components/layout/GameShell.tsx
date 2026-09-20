@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import Logo from "@/components/layout/Logo";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 
@@ -9,7 +10,7 @@ export default function GameShell({ title, blurb, children }: { title: string; b
     <>
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5 sm:px-6">
         <Link href="/#games" className="inline-flex min-h-11 items-center gap-2 rounded-full pr-3 text-[15px] font-semibold hover:text-lav-text">
-          <span aria-hidden="true">←</span> All games
+          <ChevronLeft size={18} aria-hidden="true" /> All games
         </Link>
         <Link href="/" aria-label="Kinplay home" className="hidden rounded-full sm:block"><Logo /></Link>
         <ThemeToggle />

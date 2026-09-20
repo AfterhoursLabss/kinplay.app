@@ -52,8 +52,9 @@ The 35 prompts are the `prompts` array at the top of `PassTheBomb.tsx`, phrased 
 ## Edge cases and decisions
 
 - The explosion effect depends on `[phase, explodeAt, holder]` and clears its interval on cleanup and when it fires, so it can only trigger once per fuse.
-- The roster shows hearts (`♥`/`♡`) with an `aria-label` for lives; eliminated players are struck through.
+- The roster shows Lucide `Heart` icons (filled = life left, outline = lost) with an `aria-label` for lives; eliminated players are struck through.
 - Reduced-motion users don't get the pulse animation.
+- Icons are Lucide: `Bomb` while the fuse burns, `Flame` on explosion, `PartyPopper` for the winner.
 
 ## Ideas
 

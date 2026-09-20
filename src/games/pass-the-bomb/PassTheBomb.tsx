@@ -1,4 +1,5 @@
 "use client";
+import { Bomb, Flame, Heart, PartyPopper } from "lucide-react";
 import { useEffect, useState } from "react";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
 import { randInt, shuffle } from "@/lib/random";
@@ -20,8 +21,10 @@ const now = () => Date.now();
 const fuseMs = () => (10 + randInt(26)) * 1000;
 
 const Hearts = ({ n, total }: { n: number; total: number }) => (
-  <span aria-label={`${n} of ${total} lives left`} className="tracking-wider">
-    {Array.from({ length: total }, (_, i) => (i < n ? "♥" : "♡")).join("")}
+  <span role="img" aria-label={`${n} of ${total} lives left`} className="inline-flex gap-0.5 align-middle">
+    {Array.from({ length: total }, (_, i) => (
+      <Heart key={i} size={13} fill={i < n ? "currentColor" : "none"} aria-hidden="true" />
+    ))}
   </span>
 );
 
@@ -113,7 +116,7 @@ export default function PassTheBomb() {
   if (phase === "live") {
     return (
       <div className={`${panel} text-center`}>
-        <div className="mx-auto grid size-28 place-items-center rounded-full bg-night text-5xl motion-safe:animate-pulse" aria-hidden="true">💣</div>
+        <div className="mx-auto grid size-28 place-items-center rounded-full bg-night motion-safe:animate-pulse" aria-hidden="true"><Bomb size={56} strokeWidth={1.5} className="text-white" /></div>
         <p className="mt-5 text-muted">Name…</p>
         <p className="font-display text-3xl font-extrabold sm:text-4xl" aria-live="polite">{deck[cardIdx]}</p>
         <p className="mt-4 text-lg"><span className="font-bold">{players[holder]}</span>, you’re holding it!</p>
@@ -127,7 +130,7 @@ export default function PassTheBomb() {
     const out = lives[holder] <= 0;
     return (
       <div className={`${panel} text-center`}>
-        <p className="text-6xl" aria-hidden="true">💥</p>
+        <Flame size={64} strokeWidth={1.5} className="mx-auto text-pink" aria-hidden="true" />
         <p className="mt-3 font-display text-4xl font-extrabold">Boom!</p>
         <p className="mt-2 text-lg"><span className="font-bold">{players[holder]}</span> was holding it. {out ? "They’re out." : "They lose a life."}</p>
         <button type="button" className={`${btnPrimary} mt-8`} onClick={afterBoom}>Continue</button>
@@ -140,7 +143,8 @@ export default function PassTheBomb() {
   return (
     <div className={`${panel} text-center`}>
       <p className="text-muted">Last one standing</p>
-      <p className="mt-2 font-display text-5xl font-extrabold">{players[winner] ?? "Nobody"} 🎉</p>
+      <p className="mt-2 font-display text-5xl font-extrabold">{players[winner] ?? "Nobody"}</p>
+      <PartyPopper size={40} strokeWidth={1.5} className="mx-auto mt-3 text-lav-text" aria-hidden="true" />
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <button type="button" className={btnPrimary} onClick={newGame}>Play again</button>
         <button type="button" className={btnGhost} onClick={() => setPhase("setup")}>Change setup</button>

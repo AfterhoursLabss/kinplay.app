@@ -1,4 +1,5 @@
 "use client";
+import { Play } from "lucide-react";
 import { motion } from "framer-motion";
 import type { Accent, Game } from "@/data/games";
 import GameArt from "@/components/art/GameArt";
@@ -57,7 +58,7 @@ export default function GameCard({ game, index }: { game: Game; index: number })
           <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-muted">{game.description}</p>
           <span className="mt-4 flex items-center justify-between text-sm font-semibold">
             Play
-            <span aria-hidden="true" className={`grid size-10 place-items-center rounded-full bg-ink text-cream transition duration-300 motion-safe:group-hover:translate-x-1 group-hover:text-night ${t.arrow}`}>→</span>
+            <span aria-hidden="true" className={`grid size-10 place-items-center rounded-full bg-ink text-cream transition duration-300 motion-safe:group-hover:translate-x-1 group-hover:text-night ${t.arrow}`}><Play size={16} fill="currentColor" aria-hidden="true" /></span>
           </span>
         </div>
       </a>

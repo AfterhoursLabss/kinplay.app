@@ -6,6 +6,7 @@
 | --- | --- |
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS v4 (tokens in `src/app/globals.css`) |
+| Icons | `lucide-react` (only; see design-system.md) |
 | Motion | Framer Motion, wrapped in `MotionConfig reducedMotion="user"` |
 | Fonts | Bricolage Grotesque (display) and DM Sans (body) via `next/font` |
 | Backend / DB / auth | None |

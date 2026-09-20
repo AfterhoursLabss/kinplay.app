@@ -1,23 +1,24 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import { Circle, CircleHelp, Clover, Diamond, Flower2, Heart, Moon, Square, Star, Sun, Triangle, type LucideIcon } from "lucide-react";
 import { shuffle } from "@/lib/random";
 import { btnGhost, btnPrimary, panel } from "@/lib/ui";
 
-interface Tile { id: number; glyph: string; label: string; bg: string; matched: boolean }
+interface Tile { id: number; label: string; Icon: LucideIcon; bg: string; matched: boolean }
 
-const faces = [
-  { glyph: "★", label: "star", bg: "#FFD98E" }, { glyph: "♥", label: "heart", bg: "#FFB7C5" },
-  { glyph: "●", label: "circle", bg: "#A8D8C8" }, { glyph: "▲", label: "triangle", bg: "#FFCBA4" },
-  { glyph: "■", label: "square", bg: "#C9C1FB" }, { glyph: "◆", label: "diamond", bg: "#A8D8C8" },
-  { glyph: "☾", label: "moon", bg: "#FFD98E" }, { glyph: "♣", label: "club", bg: "#FFB7C5" },
-  { glyph: "☀", label: "sun", bg: "#FFCBA4" }, { glyph: "✿", label: "flower", bg: "#C9C1FB" },
+const faces: { Icon: LucideIcon; label: string; bg: string }[] = [
+  { Icon: Star, label: "star", bg: "#FFD98E" }, { Icon: Heart, label: "heart", bg: "#FFB7C5" },
+  { Icon: Circle, label: "circle", bg: "#A8D8C8" }, { Icon: Triangle, label: "triangle", bg: "#FFCBA4" },
+  { Icon: Square, label: "square", bg: "#C9C1FB" }, { Icon: Diamond, label: "diamond", bg: "#A8D8C8" },
+  { Icon: Moon, label: "moon", bg: "#FFD98E" }, { Icon: Clover, label: "clover", bg: "#FFB7C5" },
+  { Icon: Sun, label: "sun", bg: "#FFCBA4" }, { Icon: Flower2, label: "flower", bg: "#C9C1FB" },
 ];
 const sizes = [{ name: "Easy", pairs: 6, cols: 3 }, { name: "Medium", pairs: 8, cols: 4 }, { name: "Hard", pairs: 10, cols: 4 }];
 
 function deal(pairs: number): Tile[] {
   const list = shuffle(faces.slice(0, pairs).flatMap((f) => [f, f]));
-  return list.map((f, id) => ({ id, glyph: f.glyph, label: f.label, bg: f.bg, matched: false }));
+  return list.map((f, id) => ({ id, label: f.label, Icon: f.Icon, bg: f.bg, matched: false }));
 }
 
 export default function TileTumble() {
@@ -47,7 +48,7 @@ export default function TileTumble() {
     if (now.length < 2) return;
     setMoves((m) => m + 1);
     const [a, b] = now;
-    if (tiles[a].glyph === tiles[b].glyph) {
+    if (tiles[a].label === tiles[b].label) {
       timer.current = setTimeout(() => {
         setTiles((t) => t && t.map((x, k) => (k === a || k === b ? { ...x, matched: true } : x)));
         setScores((s) => s.map((v, k) => (k === turn ? v + 1 : v)));
@@ -108,11 +109,12 @@ export default function TileTumble() {
               className="aspect-square [perspective:600px]"
             >
               <span className={`relative block size-full transition-transform duration-300 [transform-style:preserve-3d] motion-reduce:transition-none ${shown ? "[transform:rotateY(180deg)]" : ""}`}>
-                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-lav-strong font-display text-3xl font-extrabold text-white [backface-visibility:hidden]" aria-hidden="true">?</span>
+                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-lav-strong text-white [backface-visibility:hidden]" aria-hidden="true"><CircleHelp size={30} strokeWidth={2} /></span>
                 <span
-                  className={`absolute inset-0 grid place-items-center rounded-2xl text-4xl text-night [backface-visibility:hidden] [transform:rotateY(180deg)] ${t.matched ? "opacity-50" : ""}`}
+                  data-face={t.label}
+                  className={`absolute inset-0 grid place-items-center rounded-2xl text-night [backface-visibility:hidden] [transform:rotateY(180deg)] ${t.matched ? "opacity-50" : ""}`}
                   style={{ background: t.bg }} aria-hidden="true"
-                >{t.glyph}</span>
+                ><t.Icon size={34} strokeWidth={2} fill="currentColor" fillOpacity={0.15} /></span>
               </span>
             </button>
           );

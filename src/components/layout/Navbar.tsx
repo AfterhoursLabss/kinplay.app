@@ -1,4 +1,5 @@
 "use client";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import Logo from "@/components/layout/Logo";
 import ThemeToggle from "@/components/layout/ThemeToggle";
@@ -31,9 +32,7 @@ export default function Navbar() {
               onClick={() => setOpen((o) => !o)}
               className="grid size-10 place-items-center rounded-full border border-line md:hidden"
             >
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                {open ? <path d="M4 4l10 10M14 4L4 14" /> : <path d="M3 5h12M3 9h12M3 13h12" />}
-              </svg>
+              {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             </button>
           </div>
         </div>

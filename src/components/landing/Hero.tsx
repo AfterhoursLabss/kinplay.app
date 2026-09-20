@@ -1,4 +1,5 @@
 "use client";
+import { Dice5 } from "lucide-react";
 import { motion } from "framer-motion";
 import { games } from "@/data/games";
 import GameArt from "@/components/art/GameArt";
@@ -47,9 +48,8 @@ export default function Hero() {
           Discover fun games to play with your cousins, friends, and everyone in between. Pick a game and start playing.
         </motion.p>
         <motion.div {...rise(3)} className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="#games" className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-lav-strong px-7 text-base font-semibold text-white transition motion-safe:hover:-translate-y-0.5 hover:bg-[#5e4fd6]">
+          <a href="#games" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-lav-strong px-7 text-base font-semibold text-white transition motion-safe:hover:-translate-y-0.5 hover:bg-[#5e4fd6]">
             Explore Games
-            <span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-1">→</span>
           </a>
           <a href="#how" className="inline-flex min-h-13 items-center justify-center rounded-full border-2 border-ink/15 bg-card px-7 text-base font-semibold transition hover:border-ink">
             How It Works
@@ -76,7 +76,7 @@ export default function Hero() {
         <div className="absolute -left-1 bottom-10 size-16 rounded-full bg-pink" />
         <Float className="absolute left-1/2 top-1/2 size-14 -translate-x-1/2 -translate-y-1/2" dur={6}>
           <div className="grid size-14 place-items-center rounded-2xl bg-ink text-2xl text-cream" style={{ transform: "rotate(12deg)" }}>
-            <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="9" cy="9" r="2.6" fill="currentColor" /><circle cx="21" cy="9" r="2.6" fill="currentColor" /><circle cx="15" cy="15" r="2.6" fill="currentColor" /><circle cx="9" cy="21" r="2.6" fill="currentColor" /><circle cx="21" cy="21" r="2.6" fill="currentColor" /></svg>
+            <Dice5 size={30} aria-hidden="true" />
           </div>
         </Float>
         <MiniCard id="doodle-dash" className="left-0 top-4" rotate={-6} delay={0} />
@@ -85,7 +85,7 @@ export default function Hero() {
         <Float className="absolute right-[10%] top-2" dur={4} delay={0.4}><Avatar bg="#FFB7C5" variant={1} size={52} className="ring-4 ring-white" /></Float>
         <Float className="absolute bottom-24 right-2" dur={4.5} delay={1}><Avatar bg="#A8D8C8" variant={0} skin={2} size={48} className="ring-4 ring-white" /></Float>
         <Float className="absolute left-2 top-[46%]" dur={5} delay={0.2}><Avatar bg="#FFD98E" variant={2} size={44} className="ring-4 ring-white" /></Float>
-        <Float className="absolute bottom-1 right-[22%]" dur={3.6}><span className="grid h-8 place-items-center rounded-full border border-line bg-card px-3 text-sm font-bold shadow-sm">I’m in! 🙌</span></Float>
+        <Float className="absolute bottom-1 right-[22%]" dur={3.6}><span className="grid h-8 place-items-center rounded-full border border-line bg-card px-3 text-sm font-bold shadow-sm">I’m in!</span></Float>
       </motion.div>
     </section>
   );

@@ -1,9 +1,10 @@
+import { Gamepad2, Users, Zap } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 
 const items = [
-  { icon: "🎮", title: "Pick a game", body: "Browse games everyone can enjoy.", bg: "bg-lav-soft" },
-  { icon: "👯", title: "Bring your people", body: "Play with friends, cousins and family.", bg: "bg-pink-soft" },
-  { icon: "⚡", title: "Start instantly", body: "Click a game and jump right in.", bg: "bg-sun-soft" },
+  { Icon: Gamepad2, title: "Pick a game", body: "Browse games everyone can enjoy.", bg: "bg-lav-soft" },
+  { Icon: Users, title: "Bring your people", body: "Play with friends, cousins and family.", bg: "bg-pink-soft" },
+  { Icon: Zap, title: "Start instantly", body: "Click a game and jump right in.", bg: "bg-sun-soft" },
 ];
 
 export default function ValueStrip() {
@@ -17,7 +18,7 @@ export default function ValueStrip() {
           {items.map((it, i) => (
             <li key={it.title}>
               <Reveal delay={i * 0.08} className="flex items-start gap-4">
-                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl text-2xl ${it.bg}`} aria-hidden="true">{it.icon}</span>
+                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${it.bg}`} aria-hidden="true"><it.Icon size={24} strokeWidth={1.75} /></span>
                 <div>
                   <h3 className="font-display text-lg font-bold">{it.title}</h3>
                   <p className="mt-1 text-muted">{it.body}</p>

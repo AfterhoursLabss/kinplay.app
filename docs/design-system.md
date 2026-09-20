@@ -83,6 +83,14 @@ Other shared components: `GameShell` (game page chrome), `PlayerSetup` (name lis
 - Primary actions are large, full-width on phones where it helps.
 - Test at 390×800 before anything else.
 
+## Icons
+
+- Use **`lucide-react`** for every icon (arrows, controls, status, game symbols). Import the specific icon (`import { Play } from "lucide-react"`), size it with `size`/`className`, and keep the default stroke style.
+- **No emojis and no unicode symbol characters** (arrows, checks, hearts, stars) in UI text, and no hand-drawn one-off icons. They read as generic and inconsistent.
+- Decorative icons get `aria-hidden` (Lucide does this by default); icons that carry meaning need an `aria-label` or adjacent text.
+- Prefer no icon over a decorative arrow on a button. Primary CTAs are plain text.
+- Exceptions: the brand logo (`public/logo.svg`), the game cover illustrations in `components/art/GameArt.tsx`, and the avatar faces. These are illustrations, not UI icons.
+
 ## Interaction
 
 - Every clickable element shows a pointer cursor; disabled ones show `not-allowed`. This is set globally in `globals.css` (Tailwind preflight otherwise resets buttons to the default cursor), so new buttons need no extra class.

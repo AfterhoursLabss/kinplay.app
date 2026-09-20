@@ -1,4 +1,5 @@
 "use client";
+import { Check, X } from "lucide-react";
 import { useState } from "react";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
 import { shuffle } from "@/lib/random";
@@ -106,8 +107,8 @@ export default function TriviaTrail() {
                 }`}
               >
                 {o}
-                {right && <span aria-label="Correct">✓</span>}
-                {wrong && <span aria-label="Wrong">✗</span>}
+                {right && <Check size={20} aria-label="Correct" />}
+                {wrong && <X size={20} aria-label="Wrong" />}
               </button>
             </li>
           );

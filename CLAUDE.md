@@ -11,7 +11,8 @@ Kinplay is a game launcher: a landing page plus single-device party games for pl
 3. **Keep the file structure clean.** Each game lives in its own directory `src/games/<game-id>/` with its component, data and `index.ts`. Landing sections go in `components/landing/`, chrome in `components/layout/`, shared game UI in `components/game/`, helpers in `lib/`. See [docs/architecture.md](docs/architecture.md).
 4. **Update the docs with every change.** If code changes behaviour, structure, design tokens or content, update the affected file in `docs/` in the same change.
 5. **New game → new doc.** Create `docs/games/<game-id>.md` (template in [docs/adding-a-game.md](docs/adding-a-game.md)) and add it to the table in `docs/README.md`. Follow the full checklist in `docs/adding-a-game.md`.
-6. **Commit and push after each change.** Make one commit per logical change on the current branch, then `git push`. Run the checks below first.
+6. **Icons come from `lucide-react` only.** No emojis, no unicode arrows/symbols (→ ← ✓ ♥ ★) and no hand-drawn icons in the UI; they look generic. Prefer no icon to a decorative arrow. Exceptions: the logo, game cover art and avatars. See the Icons section of [docs/design-system.md](docs/design-system.md).
+7. **Commit and push after each change.** Make one commit per logical change on the current branch, then `git push`. Run the checks below first.
 
 ## Before every commit
 

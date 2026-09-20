@@ -1,10 +1,11 @@
 "use client";
+import { Gamepad2 } from "lucide-react";
 import Avatar from "@/components/art/Avatar";
 import { Float, Reveal } from "@/components/motion/Reveal";
 
 const people = [
   { pos: "left-[4%] top-[8%]", bg: "#FFB7C5", variant: 1, skin: 1, bubble: "Rematch??", bpos: "left-[18%] top-[0%]" },
-  { pos: "right-[4%] top-[12%]", bg: "#A8D8C8", variant: 0, skin: 2, bubble: "I’m in 🙌", bpos: "right-[20%] top-[2%]" },
+  { pos: "right-[4%] top-[12%]", bg: "#A8D8C8", variant: 0, skin: 2, bubble: "I’m in!", bpos: "right-[20%] top-[2%]" },
   { pos: "left-[2%] bottom-[10%]", bg: "#FFD98E", variant: 2, skin: 0, bubble: "Send the link!", bpos: "left-[16%] bottom-[0%]" },
   { pos: "right-[6%] bottom-[8%]", bg: "#8B7CF6", variant: 3, skin: 3, bubble: "One more round", bpos: "right-[18%] bottom-[0%]" },
 ];
@@ -29,11 +30,7 @@ export default function Together() {
         </svg>
         <Float className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" dur={6}>
           <div className="grid size-28 place-items-center rounded-[2rem] border border-line bg-card shadow-[0_8px_24px_rgba(41,38,56,0.08)]" style={{ transform: "rotate(-6deg)" }}>
-            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-              <rect x="6" y="18" width="52" height="30" rx="15" fill="#8B7CF6" />
-              <path d="M20 26v14M13 33h14" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-              <circle cx="42" cy="30" r="3.5" fill="#FFD98E" /><circle cx="49" cy="37" r="3.5" fill="#FFB7C5" />
-            </svg>
+            <Gamepad2 size={56} strokeWidth={1.75} className="text-lav-strong" aria-hidden="true" />
           </div>
         </Float>
         {people.map((p, i) => (

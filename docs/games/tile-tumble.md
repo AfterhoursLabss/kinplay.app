@@ -36,7 +36,7 @@ setup → playing (flip, flip → match | mismatch) → all matched → Play aga
 
 ## Content
 
-Ten faces (glyph + pastel colour) in `TileTumble.tsx`: star, heart, circle, triangle, square, diamond, moon, club, sun, flower. Each pair uses the same glyph **and** colour, so it's playable without colour vision. Add faces by extending `faces` (and the max size).
+Ten faces (Lucide icon + pastel colour) in `TileTumble.tsx`: `Star`, `Heart`, `Circle`, `Triangle`, `Square`, `Diamond`, `Moon`, `Clover`, `Sun`, `Flower2`. Each pair shares the same icon **and** colour, so it's playable without colour vision. Pairs are matched by `label`. Add faces by extending `faces` (and the max size). Face-down tiles show `CircleHelp`.
 
 ## Files
 
