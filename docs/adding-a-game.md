@@ -1,0 +1,96 @@
+# Adding a game
+
+Follow this checklist for every new game. The game is not done until the docs are.
+
+## 1. Plan
+
+- One device, pass-and-play unless a backend exists (see [app-context.md](app-context.md)).
+- Pick a kebab-case id, e.g. `word-nest`. It becomes the folder name, route and doc name.
+- Design mobile first, using the [design system](design-system.md) only.
+
+## 2. Create the game directory
+
+```text
+src/games/word-nest/
+  index.ts          export { default } from "./WordNest";
+  WordNest.tsx      "use client" component
+  words.ts          content, if any
+```
+
+- Reuse `PlayerSetup`, `cleanNames`, `btnPrimary`, `btnGhost`, `panel`, `input`, and `lib/random.ts`.
+- Randomness only in event handlers ([architecture.md](architecture.md#state-and-logic-conventions)).
+- Support light and dark by using tokens, not raw colours.
+
+## 3. Add the route
+
+`src/app/play/word-nest/page.tsx`:
+
+```tsx
+import type { Metadata } from "next";
+import GameShell from "@/components/layout/GameShell";
+import WordNest from "@/games/word-nest";
+
+export const metadata: Metadata = { title: "Word Nest — Kinplay" };
+
+export default function Page() {
+  return (
+    <GameShell title="Word Nest" blurb="One-line pitch.">
+      <WordNest />
+    </GameShell>
+  );
+}
+```
+
+## 4. Register it in the catalogue
+
+In `src/data/games.ts`: set (or add) the entry with `status: "live"` and `href: "/play/word-nest"`. New games need an `art` kind: add a scene to `src/components/art/GameArt.tsx` and to the `ArtKind` union.
+
+## 5. Document it
+
+Create `docs/games/word-nest.md` using the template below, and add a row to the games table in [docs/README.md](README.md). Update any other doc the change touches.
+
+## 6. Verify
+
+```bash
+npx tsc --noEmit && npm run lint && npm run build
+```
+
+Then play it through at phone width (390px) in **both** themes.
+
+## 7. Commit and push
+
+One commit per logical change, then push (see `CLAUDE.md`).
+
+## Game doc template
+
+```markdown
+# <Game name>
+
+- **Route:** `/play/<id>`
+- **Players:** N–M, single device
+- **Category:** Party | Strategy | Trivia | Casual | Multiplayer
+- **Code:** `src/games/<id>/`
+
+## Concept
+One paragraph: what it is and why it's fun.
+
+## How to play
+Numbered steps a player would follow.
+
+## Options
+Every setup choice and its default.
+
+## Flow / state machine
+Phases and transitions.
+
+## Content
+Where the data lives, its shape, how to add more.
+
+## Files
+Each file and its responsibility.
+
+## Edge cases and decisions
+Anything non-obvious.
+
+## Ideas / future
+```

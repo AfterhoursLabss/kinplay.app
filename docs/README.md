@@ -1,0 +1,22 @@
+# Kinplay docs
+
+Start here. Keep these files in sync with the code: every change updates the docs it touches.
+
+| Doc | What it covers |
+| --- | --- |
+| [app-context.md](app-context.md) | What Kinplay is, who it's for, product principles, current scope |
+| [architecture.md](architecture.md) | Stack, directory layout, routing, data flow, state and motion conventions |
+| [design-system.md](design-system.md) | Colour tokens, light/dark theme, mobile-first rules, shared UI classes |
+| [adding-a-game.md](adding-a-game.md) | Step-by-step checklist for shipping a new game |
+
+## Games
+
+| Game | Route | Players | Doc |
+| --- | --- | --- | --- |
+| Imposter | `/play/imposter` | 3–12 | [games/imposter.md](games/imposter.md) |
+| Trivia Trail | `/play/trivia-trail` | 1–8 | [games/trivia-trail.md](games/trivia-trail.md) |
+| Pass the Bomb | `/play/pass-the-bomb` | 2–12 | [games/pass-the-bomb.md](games/pass-the-bomb.md) |
+| Fast Fingers | `/play/fast-fingers` | 2 | [games/fast-fingers.md](games/fast-fingers.md) |
+| Tile Tumble | `/play/tile-tumble` | 1–4 | [games/tile-tumble.md](games/tile-tumble.md) |
+
+Catalogue entries marked `soon` in `src/data/games.ts` (Doodle Dash, Word Nest, Castle Gambit, Bluff Café, Sky Traders, Color Clash, Pixel Picnic) are teasers with no playable game yet, so they have no doc.
