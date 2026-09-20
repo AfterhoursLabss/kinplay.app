@@ -13,9 +13,9 @@ export default function FinalCTA() {
           <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4 L32 20 L48 26 L32 32 L26 48 L20 32 L4 26 L20 20z" fill="#fff" /></svg>
         </Float>
         <div className="relative">
-          <h2 id="cta-h" className="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-7xl">Got your people?</h2>
-          <p className="mt-4 text-xl font-medium text-ink sm:text-2xl">Now you just need a game.</p>
-          <a href="#games" className="group mt-9 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-ink px-8 text-base font-semibold text-white transition motion-safe:hover:-translate-y-0.5 hover:bg-black">
+          <h2 id="cta-h" className="font-display text-5xl font-extrabold tracking-tight text-night sm:text-7xl">Got your people?</h2>
+          <p className="mt-4 text-xl font-medium text-night sm:text-2xl">Now you just need a game.</p>
+          <a href="#games" className="group mt-9 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-ink px-8 text-base font-semibold text-cream transition motion-safe:hover:-translate-y-0.5 hover:opacity-90">
             Explore Games <span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-1">→</span>
           </a>
         </div>

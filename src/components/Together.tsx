@@ -22,13 +22,13 @@ export default function Together() {
       </Reveal>
       <div className="relative mx-auto aspect-square w-full max-w-md" aria-hidden="true">
         <div className="absolute inset-[8%] rounded-[46%_54%_48%_52%/52%_46%_54%_48%] bg-pink-soft" />
-        <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" fill="none">
+        <svg className="absolute inset-0 size-full text-ink" viewBox="0 0 100 100" fill="none">
           {[[22, 24], [78, 28], [20, 76], [80, 74]].map(([x, y]) => (
-            <line key={`${x}${y}`} x1="50" y1="50" x2={x} y2={y} stroke="#292638" strokeOpacity=".25" strokeWidth=".6" strokeDasharray="1.5 2.5" strokeLinecap="round" />
+            <line key={`${x}${y}`} x1="50" y1="50" x2={x} y2={y} stroke="currentColor" strokeOpacity=".25" strokeWidth=".6" strokeDasharray="1.5 2.5" strokeLinecap="round" />
           ))}
         </svg>
         <Float className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" dur={6}>
-          <div className="grid size-28 place-items-center rounded-[2rem] border border-line bg-white shadow-[0_8px_24px_rgba(41,38,56,0.08)]" style={{ transform: "rotate(-6deg)" }}>
+          <div className="grid size-28 place-items-center rounded-[2rem] border border-line bg-card shadow-[0_8px_24px_rgba(41,38,56,0.08)]" style={{ transform: "rotate(-6deg)" }}>
             <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
               <rect x="6" y="18" width="52" height="30" rx="15" fill="#8B7CF6" />
               <path d="M20 26v14M13 33h14" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
@@ -41,7 +41,7 @@ export default function Together() {
             <Float className={`absolute ${p.pos}`} dur={4 + i * 0.5} delay={i * 0.4}>
               <Avatar bg={p.bg} variant={p.variant} skin={p.skin} size={72} className="ring-4 ring-white" />
             </Float>
-            <span className={`absolute ${p.bpos} rounded-full bg-white px-3 py-1.5 text-xs font-bold shadow-sm sm:text-sm`}>{p.bubble}</span>
+            <span className={`absolute ${p.bpos} rounded-full bg-card px-3 py-1.5 text-xs font-bold shadow-sm sm:text-sm`}>{p.bubble}</span>
           </div>
         ))}
       </div>

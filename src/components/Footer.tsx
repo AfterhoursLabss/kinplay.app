@@ -16,7 +16,7 @@ export default function Footer() {
         </div>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-7 gap-y-2 text-[15px] font-medium">
-            {links.map((l) => <li key={l.label}><a href={l.href} className="hover:text-lav-strong">{l.label}</a></li>)}
+            {links.map((l) => <li key={l.label}><a href={l.href} className="hover:text-lav-text">{l.label}</a></li>)}
           </ul>
         </nav>
         <p className="text-sm text-muted">© {new Date().getFullYear()} Kinplay</p>

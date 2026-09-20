@@ -22,7 +22,7 @@ export default function GameCard({ game, index }: { game: Game; index: number })
     >
       <a
         href={game.href}
-        className={`group flex h-full flex-col rounded-[2rem] border border-line bg-white p-3 shadow-[0_2px_10px_rgba(41,38,56,0.04)] transition duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(41,38,56,0.09)] ${t.hover}`}
+        className={`group flex h-full flex-col rounded-[2rem] border border-line bg-card p-3 shadow-[0_2px_10px_rgba(41,38,56,0.04)] transition duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(41,38,56,0.09)] ${t.hover}`}
       >
         <div className="overflow-hidden rounded-3xl">
           <GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full transition-transform duration-500 motion-safe:group-hover:scale-105" />
@@ -36,7 +36,7 @@ export default function GameCard({ game, index }: { game: Game; index: number })
           <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-muted">{game.description}</p>
           <span className="mt-4 flex items-center justify-between text-sm font-semibold">
             Play
-            <span aria-hidden="true" className={`grid size-10 place-items-center rounded-full bg-ink text-white transition duration-300 motion-safe:group-hover:translate-x-1 group-hover:text-ink ${t.arrow}`}>→</span>
+            <span aria-hidden="true" className={`grid size-10 place-items-center rounded-full bg-ink text-cream transition duration-300 motion-safe:group-hover:translate-x-1 group-hover:text-night ${t.arrow}`}>→</span>
           </span>
         </div>
       </a>

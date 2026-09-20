@@ -8,7 +8,7 @@ const items = [
 
 export default function ValueStrip() {
   return (
-    <section aria-labelledby="value-h" className="border-y border-line bg-white/60">
+    <section aria-labelledby="value-h" className="border-y border-line bg-card/60">
       <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
         <Reveal>
           <h2 id="value-h" className="text-center font-display text-3xl font-extrabold tracking-tight sm:text-4xl">One place. All your games.</h2>

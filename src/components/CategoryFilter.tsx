@@ -13,7 +13,7 @@ export default function CategoryFilter({ categories, active, onChange }: {
           <button
             key={c} type="button" aria-pressed={on} onClick={() => onChange(c)}
             className={`min-h-11 shrink-0 rounded-full border-2 px-5 text-[15px] font-semibold transition ${
-              on ? "border-lav-strong bg-lav-strong text-white" : "border-line bg-white hover:border-lav"
+              on ? "border-lav-strong bg-lav-strong text-white" : "border-line bg-card hover:border-lav"
             }`}
           >
             {c}

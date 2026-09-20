@@ -1,21 +1,57 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --cream: #fff9f3;
+  --card: #ffffff;
+  --ink: #292638;
+  --muted: #777384;
+  --line: #ece4da;
+  --lav-text: #6d5de8;
+  --lav-soft: #ece9fd;
+  --pink-soft: #ffe9ee;
+  --mint-soft: #e4f3ee;
+  --sun-soft: #fff1d2;
+  --peach-soft: #ffe6d6;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cream: #16141f;
+  --card: #221f31;
+  --ink: #f1eefa;
+  --muted: #a5a1b8;
+  --line: #34304a;
+  --lav-text: #b8adff;
+  --lav-soft: #322d5c;
+  --pink-soft: #4d3040;
+  --mint-soft: #234238;
+  --sun-soft: #4d3f20;
+  --peach-soft: #4d3527;
+}
+
 @theme inline {
-  --color-cream: #fff9f3;
+  --color-cream: var(--cream);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-lav-text: var(--lav-text);
+  --color-lav-soft: var(--lav-soft);
+  --color-pink-soft: var(--pink-soft);
+  --color-mint-soft: var(--mint-soft);
+  --color-sun-soft: var(--sun-soft);
+  --color-peach-soft: var(--peach-soft);
+  /* Brand fills stay the same in both themes */
   --color-lav: #8b7cf6;
   --color-lav-strong: #6d5de8;
-  --color-lav-soft: #ece9fd;
   --color-pink: #ffb7c5;
-  --color-pink-soft: #ffe9ee;
   --color-mint: #a8d8c8;
-  --color-mint-soft: #e4f3ee;
   --color-sun: #ffd98e;
-  --color-sun-soft: #fff1d2;
   --color-peach: #ffcba4;
-  --color-peach-soft: #ffe6d6;
-  --color-ink: #292638;
-  --color-muted: #777384;
-  --color-line: #ece4da;
+  --color-night: #292638;
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 }
@@ -31,7 +67,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-lav-strong);
+  outline: 3px solid var(--color-lav-text);
   outline-offset: 3px;
   border-radius: 12px;
 }
