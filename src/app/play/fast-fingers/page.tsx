@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import GameShell from "@/components/layout/GameShell";
 import FastFingers from "@/games/fast-fingers";
 
-export const metadata: Metadata = { title: "Fast Fingers — Kinplay" };
+export const metadata: Metadata = { title: "Fast Fingers" };
 
 export default function Page() {
   return (

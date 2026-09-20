@@ -38,4 +38,5 @@ If any of these become in scope, update this file and [architecture.md](architec
 ## Brand
 
 - Name: **Kinplay** (kin + play).
+- Logo: two overlapping circles (lavender and pink) with a dark centre dot, in `public/logo.svg`.
 - Voice: warm, short, a little cheeky. Prefer "Pass the phone" over "Proceed to the next player".

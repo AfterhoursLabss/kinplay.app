@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import GameShell from "@/components/layout/GameShell";
 import Imposter from "@/games/imposter";
 
-export const metadata: Metadata = { title: "Imposter — Kinplay" };
+export const metadata: Metadata = { title: "Imposter" };
 
 export default function Page() {
   return (

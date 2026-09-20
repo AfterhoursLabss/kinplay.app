@@ -17,9 +17,10 @@
 ```text
 docs/                         Documentation (you are here)
   games/                      One doc per playable game
+public/                       Static assets: logo, favicons, social image (see below)
 src/
   app/
-    layout.tsx                Fonts, metadata, theme-init script
+    layout.tsx                Fonts, metadata, viewport, theme-init script
     globals.css               Design tokens (light + dark), base styles
     page.tsx                  Landing page composition
     play/<game-id>/page.tsx   One thin route per game
@@ -42,6 +43,25 @@ src/
 ```
 
 **Rule of thumb:** anything used by exactly one game lives in that game's directory. Once a second game needs it, move it to `components/game/` or `lib/`.
+
+## Brand assets and metadata
+
+Assets live in `public/`. `public/logo.svg` is the source of truth for the logo mark; the PNGs are rendered from it.
+
+| File | Use |
+| --- | --- |
+| `logo.svg` | Logo mark. Used by `components/layout/Logo.tsx` and as the SVG favicon |
+| `logo.png` | 512×512 transparent PNG of the mark |
+| `icon-192.png` | 192×192 PNG icon (PWA / Android) |
+| `apple-touch-icon.png` | 180×180 on the cream background (iOS home screen) |
+| `favicon.ico` | 48×48 legacy favicon |
+| `og.png` | 1200×630 social preview (Open Graph and Twitter) |
+
+`src/app/layout.tsx` wires these into `metadata` (title template `%s | Kinplay`, description, icons, Open Graph, Twitter card) and `viewport.themeColor` (cream in light, deep aubergine in dark). Game pages only set `title: "Game name"`; the template adds the suffix.
+
+Set `NEXT_PUBLIC_SITE_URL` to the production origin so social image URLs resolve to absolute links (it defaults to `http://localhost:3000`).
+
+To change the logo, edit `logo.svg` and re-render the PNGs and `og.png` at the sizes above.
 
 ## Routing
 
@@ -85,6 +105,11 @@ The theme lives on `<html data-theme="light|dark">`. An inline script in `layout
 - `MotionRoot` (in `components/motion/Reveal.tsx`) wraps the landing page in `MotionConfig reducedMotion="user"`. Framer Motion disables transform animations for users who prefer reduced motion.
 - CSS motion uses `motion-safe:` / `motion-reduce:` variants.
 - Keep motion subtle: hover lift, fade-rise on scroll, gentle floating decoration.
+
+## Known dev-console warnings
+
+- **"A tree hydrated but some attributes … didn't match"** listing `bis_skin_checked` / `bis_register`: caused by a browser extension (Bitdefender and similar) that adds attributes to the DOM before React hydrates. It is not an app bug and only shows in development. `<html>` and `<body>` carry `suppressHydrationWarning`, but nested elements can't be silenced, so test in a private window or disable the extension for `localhost` to get a clean console.
+- `<html data-scroll-behavior="smooth">` is set because the page uses CSS `scroll-behavior: smooth` (Next needs the attribute to handle route transitions correctly).
 
 ## Quality gates
 
