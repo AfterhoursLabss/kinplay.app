@@ -55,6 +55,8 @@ None. The board size (`COLS`/`ROWS`) and speeds (`BASE_MS`) are constants at the
 - Turn buttons react on `pointerdown` for instant response (no 300 ms tap delay). They and the board are marked `data-sfx="off"` so the site-wide click sound doesn't fire on every steer.
 - Sounds: apple, game over / win. The snake has eyes that face the direction of travel.
 - On mouse or trackpad devices the on-screen arrows are hidden and a keyboard hint is shown instead.
+- **Size:** on desktop the board grows with the window (up to 46 rem, limited by the viewport height so it never needs scrolling); on a phone it fills the width. The page uses `GameShell` `wide`.
+- **Game over:** the result card (score, best, length and why the game ended) **replaces** the board and controls rather than sitting on top of it.
 
 ## Files
 

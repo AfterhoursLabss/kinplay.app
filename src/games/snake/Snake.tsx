@@ -2,6 +2,7 @@
 import { useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play, RotateCcw, Trophy } from "lucide-react";
 import Enter from "@/components/game/Enter";
+import ResultCard from "@/components/game/ResultCard";
 import Segmented from "@/components/game/Segmented";
 import { track } from "@/lib/analytics";
 import { useBestScore } from "@/lib/bestScore";
@@ -124,6 +125,31 @@ export default function Snake() {
   }
 
   const over = status === "over" || status === "won";
+
+  if (over) {
+    return (
+      <ResultCard
+        icon={<Trophy size={64} strokeWidth={1.5} className="text-sun" fill="currentColor" aria-hidden="true" />}
+        title={status === "won" ? "You filled the board!" : "Game over"}
+        subtitle={game.cause === "wall" ? "You hit the wall." : game.cause === "self" ? "You ran into yourself." : undefined}
+        actions={[
+          { label: "Play again", onClick: () => start(true), icon: <RotateCcw size={18} aria-hidden="true" /> },
+          { label: "Change setup", onClick: () => { sfx.tap(); setScreen("setup"); } },
+        ]}
+      >
+        <dl className="grid grid-cols-3 gap-2">
+          {[["Score", score], ["Best", Math.max(best, score)], ["Length", game.snake.length]].map(([label, value]) => (
+            <div key={label as string} className="rounded-2xl bg-lav-soft px-2 py-3">
+              <dt className="text-xs font-bold text-muted">{label}</dt>
+              <dd className="font-display text-2xl font-extrabold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {score > 0 && score >= best && <p className="-mt-2 font-bold text-lav-text">New best!</p>}
+      </ResultCard>
+    );
+  }
+
   const chevron = (dir: Dir, Icon: typeof ChevronUp, label: string, pos: string) => (
     <button
       type="button" aria-label={label} onPointerDown={(e) => { e.preventDefault(); dispatch({ type: "turn", dir }); }}
@@ -135,10 +161,10 @@ export default function Snake() {
 
   return (
     <Enter key="game" className="grid gap-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="mx-auto flex w-full items-center justify-between gap-3" style={{ maxWidth: "min(100%, 46rem, calc(100dvh - 17rem))" }}>
         <div className="flex gap-3">
-          <p className="rounded-2xl bg-lav-soft px-4 py-2 font-bold" aria-live="polite">Score <span className="tabular-nums">{score}</span></p>
-          <p className="flex items-center gap-1.5 rounded-2xl bg-sun-soft px-4 py-2 font-bold">
+          <p className="rounded-2xl bg-lav-soft px-4 py-2 text-lg font-bold" aria-live="polite">Score <span className="tabular-nums">{score}</span></p>
+          <p className="flex items-center gap-1.5 rounded-2xl bg-sun-soft px-4 py-2 text-lg font-bold">
             <Trophy size={16} aria-hidden="true" /> <span className="tabular-nums">{Math.max(best, score)}</span>
           </p>
         </div>
@@ -154,8 +180,9 @@ export default function Snake() {
       <div
         role="application" aria-label="Snake board. Steer with the arrow keys, swipes or the on-screen arrows."
         data-sfx="off" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => (swipe.current = null)} onPointerCancel={() => (swipe.current = null)}
-        className="relative mx-auto aspect-square w-full max-w-sm touch-none select-none overflow-hidden rounded-3xl border-2 border-line"
+        className="relative mx-auto aspect-square touch-none select-none overflow-hidden rounded-3xl border-2 border-line"
         style={{
+          width: "min(100%, 46rem, calc(100dvh - 17rem))", minWidth: "min(100%, 18rem)",
           backgroundImage: "repeating-conic-gradient(var(--mint-soft) 0% 25%, color-mix(in srgb, var(--mint-soft) 65%, var(--card)) 0% 50%)",
           backgroundSize: `${200 / COLS}% ${200 / ROWS}%`,
         }}
@@ -199,21 +226,6 @@ export default function Snake() {
               <button type="button" className={button("primary", "md", "mt-4")} onClick={() => dispatch({ type: "resume" })}>
                 <Play size={18} aria-hidden="true" /> Resume
               </button>
-            </div>
-          </div>
-        )}
-        {over && (
-          <div className="absolute inset-0 grid place-items-center bg-card/85 p-6 text-center backdrop-blur-[2px]" role="status">
-            <div>
-              <p className="font-display text-3xl font-extrabold">{status === "won" ? "You filled the board!" : "Game over"}</p>
-              <p className="mt-1 text-lg">Score <span className="font-bold tabular-nums">{score}</span></p>
-              {score > 0 && score >= best && <p className="mt-1 text-sm font-bold text-lav-text">New best!</p>}
-              <div className="mt-4 grid gap-2">
-                <button type="button" className={button("primary", "md")} onClick={() => start(true)}>
-                  <RotateCcw size={18} aria-hidden="true" /> Play again
-                </button>
-                <button type="button" className={button("ghost", "md")} onClick={() => { sfx.tap(); setScreen("setup"); }}>Change setup</button>
-              </div>
             </div>
           </div>
         )}
