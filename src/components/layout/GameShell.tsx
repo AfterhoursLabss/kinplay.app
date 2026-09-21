@@ -18,7 +18,7 @@ export default function GameShell({ title, children, stretch = false }: { title:
           <div className="mx-auto grid max-w-lg grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5">
             <Link
               href="/#games" aria-label="Back to all games"
-              className="btn-3d grid size-10 w-fit place-items-center rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)]"
+              className="btn-3d grid size-10 place-items-center justify-self-start rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)]"
             >
               <ChevronLeft size={20} strokeWidth={2.5} aria-hidden="true" />
             </Link>

@@ -83,6 +83,12 @@ Other shared components: `GameShell` (game page chrome), `PlayerSetup` (name lis
 - Primary actions are large, full-width on phones where it helps.
 - Test at 390×800 before anything else.
 
+## Navigation
+
+- **Landing navbar:** a floating pill, 56px tall. Below `md` it shows only the logo, theme toggle and a menu button (the "Play Now" button in the bar appears from `sm`). The menu opens as a separate rounded panel under the bar (icon rows plus a full-width Play Now), never inside the pill, so the pill keeps its shape. It closes on Escape, an outside tap, or choosing a link. Checked from 320px up.
+- **Game header:** back button (square 3D, top-left), title (centred), sound and theme toggles (right). Don't give the back button `w-fit` or it collapses; it is a fixed `size-10`.
+- Don't put a button's display utility (`hidden`, `flex`) on the same element as `button()`, since it already sets `inline-flex`. Hide a wrapper instead.
+
 ## Icons
 
 - Use **`lucide-react`** for every icon (arrows, controls, status, game symbols). Import the specific icon (`import { Play } from "lucide-react"`), size it with `size`/`className`, and keep the default stroke style.
