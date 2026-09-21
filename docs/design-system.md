@@ -151,3 +151,11 @@ Games should feel like Duolingo: chunky, bright, instant, and rewarding.
 - Decorative SVG/emoji get `aria-hidden="true"`.
 - Respect `prefers-reduced-motion`.
 - Live updates use `aria-live="polite"`.
+
+## Launch animation (splash)
+
+On the first page load of a browser session, `components/layout/Splash.tsx` plays the Kinplay logo animation over the page: the two-circle blob sways left and right twice, then the dark dot drops in from the top of the screen and settles in the middle with a small squash. It is about 3.6 seconds long and then fades out.
+
+- It is pure CSS (the `splash` block in `globals.css`), so it plays and hides without JavaScript. The page underneath is still server-rendered, so crawlers see the content.
+- The inline script in `app/layout.tsx` sets `data-splash="off"` after the first visit of a session (`sessionStorage`), so navigating or reloading does not replay it. Reduced-motion users never see it.
+- Edit the timings in `globals.css` only. `npm run brand:loader` renders the same CSS to `brand/kinplay-loader.mp4` and `.gif` (add `-- dark` for the dark background variant, files ending `-dark`). It needs `ffmpeg` and Chrome. Re-run it after any animation change.

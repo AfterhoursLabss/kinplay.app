@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "og": "node scripts/generate-og.mjs",
+    "brand:loader": "node scripts/export-loader.mjs",
     "check:social": "node scripts/check-social.mjs"
   },
   "dependencies": {

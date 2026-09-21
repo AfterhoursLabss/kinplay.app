@@ -3,13 +3,14 @@ import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
 import AnalyticsProvider from "@/components/analytics/AnalyticsProvider";
 import ClickSounds from "@/components/layout/ClickSounds";
+import Splash from "@/components/layout/Splash";
 import { SITE, SITE_URL } from "@/lib/site";
 
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], display: "swap" });
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
 
 // Light is the default. Dark is used only if the visitor chose it with the toggle.
-const themeInit = `var t="light";try{if(localStorage.getItem("theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t`;
+const themeInit = `var t="light";try{if(localStorage.getItem("theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t;try{if(sessionStorage.getItem("splash"))document.documentElement.dataset.splash="off";else sessionStorage.setItem("splash","1")}catch(e){}`;
 
 const ogImage = { url: "/og.png", width: 1200, height: 630, type: "image/png", alt: `${SITE.name}: ${SITE.tagline}` };
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       {/* Browser extensions (e.g. Bitdefender) inject attributes onto <body> before hydration. */}
       <body suppressHydrationWarning>
+        <Splash />
         {children}
         <ClickSounds />
         <AnalyticsProvider />

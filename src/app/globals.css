@@ -118,3 +118,46 @@ body {
   }
   .btn-3d:disabled { filter: grayscale(0.4); }
 }
+
+/* splash:start (also read by scripts/export-loader.mjs) */
+.kp-splash {
+  position: fixed; inset: 0; z-index: 100; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--color-cream);
+  animation: kp-splash-out 0.4s ease 3.2s both;
+}
+.kp-splash__logo { --s: 128px; position: relative; width: var(--s); height: var(--s); animation: kp-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.kp-splash__bump { position: absolute; inset: 0; transform-origin: 50% 85%; animation: kp-bump 0.4s ease-out 2.7s both; }
+.kp-splash__pair { position: absolute; inset: 0; animation: kp-sway 1.6s ease-in-out 0.35s both; }
+.kp-splash__blob { position: absolute; top: 18.75%; width: 62.5%; aspect-ratio: 1; border-radius: 9999px; }
+.kp-splash__blob--lav { left: 6.25%; background: #8b7cf6; }
+.kp-splash__blob--pink { left: 31.25%; background: #ffb7c5; opacity: 0.92; }
+.kp-splash__dot { position: absolute; left: 40.625%; top: 40.625%; width: 18.75%; aspect-ratio: 1; border-radius: 9999px; background: #292638; box-shadow: 0 0 0 2px var(--kp-dot-ring, transparent); animation: kp-drop 0.8s ease-in 1.95s both; }
+
+/* The blob sways left and right twice, then settles. */
+@keyframes kp-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes kp-sway {
+  0%, 100% { transform: translateX(0); }
+  14% { transform: translateX(calc(var(--s) * -0.24)); }
+  38% { transform: translateX(calc(var(--s) * 0.24)); }
+  62% { transform: translateX(calc(var(--s) * -0.24)); }
+  86% { transform: translateX(calc(var(--s) * 0.24)); }
+}
+/* Then the dot falls from the top of the screen and settles in the middle. */
+@keyframes kp-drop {
+  0% { transform: translateY(-60vh); animation-timing-function: cubic-bezier(0.3, 0.2, 0.8, 0.7); }
+  55% { transform: translateY(0) scale(1); animation-timing-function: ease-out; }
+  68% { transform: translateY(0) scale(1.4, 0.6); }
+  84% { transform: translateY(calc(var(--s) * -0.1)) scale(0.92, 1.1); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes kp-bump { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.05, 0.93); } }
+@keyframes kp-splash-out { to { opacity: 0; visibility: hidden; } }
+/* splash:end */
+
+/* On the dark background the falling dot needs an outline to be seen. */
+:root[data-theme="dark"] { --kp-dot-ring: rgba(244, 241, 252, 0.35); }
+
+/* Play the splash once per browser session, and never for people who prefer less motion. */
+:root[data-splash="off"] .kp-splash { display: none; }
+@media (prefers-reduced-motion: reduce) { .kp-splash { display: none; } }
