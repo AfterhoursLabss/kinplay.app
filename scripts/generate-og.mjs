@@ -48,7 +48,7 @@ function home(games) {
       <div class="d" style="font-size:72px;line-height:1.04;white-space:nowrap">Games are better<br><span style="position:relative;display:inline-block">together.<svg style="position:absolute;left:0;bottom:-4px;width:100%;height:18px" viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 9 Q50 1 100 8 T198 6" stroke="#FFB7C5" stroke-width="10" stroke-linecap="round" fill="none"/></svg></span></div>
       <p style="margin-top:34px;font-size:30px;line-height:1.35;color:#777384;max-width:540px">Free party games for your cousins, friends and family. One phone, no sign-up.</p>
     </div>
-    <div style="position:absolute;left:84px;bottom:56px;display:flex;gap:12px">${chip("Imposter", "#ECE9FD")}${chip("Trivia", "#FFE9EE")}${chip("Memory", "#E4F3EE")}${chip("Party", "#FFF1D2")}</div>
+    <div style="position:absolute;left:84px;bottom:56px;display:flex;gap:12px">${chip("Party", "#ECE9FD")}${chip("Board", "#FFE9EE")}${chip("Puzzle", "#E4F3EE")}${chip("Trivia", "#FFF1D2")}</div>
     ${card(a, "left:730px;top:54px;transform:rotate(-5deg)", 270)}
     ${card(b, "left:912px;top:122px;transform:rotate(5deg)", 270)}
     ${card(c, "left:736px;top:372px;transform:rotate(-3deg)", 270)}

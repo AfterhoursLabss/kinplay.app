@@ -147,6 +147,19 @@ function Scene({ art }: { art: ArtKind }) {
           </g>
         ))}
       </>);
+    case "dice":
+      return (<>
+        <g transform="rotate(-12 110 110)">
+          <rect x="62" y="62" width="96" height="96" rx="20" fill={C.white} stroke={C.ink} strokeWidth="4" />
+          {[[86, 86], [134, 86], [110, 110], [86, 134], [134, 134]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="8" fill={C.ink} />)}
+        </g>
+        <g transform="rotate(14 214 96)">
+          <rect x="172" y="54" width="84" height="84" rx="18" fill={C.pink} stroke={C.ink} strokeWidth="4" />
+          <circle cx="214" cy="96" r="9" fill={C.ink} />
+        </g>
+        <circle cx="236" cy="158" r="10" fill={C.sun} stroke={C.ink} strokeWidth="3" />
+        <circle cx="70" cy="40" r="7" fill={C.mint} />
+      </>);
     case "picnic":
       return (<>
         <g transform="skewX(-14) translate(38 0)">

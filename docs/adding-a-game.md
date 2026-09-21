@@ -4,6 +4,10 @@ Follow this checklist for every new game. The game is not done until the docs ar
 
 ## 1. Plan
 
+- **Understand the rules first, then put them in a pure engine.** Put all game logic in `src/games/<id>/engine.ts` as plain functions with no React, and import only with relative paths so it can be compiled and tested on its own. The screen should only draw state and call the engine.
+- **Test the engine before building the screen.** Write rule tests (each rule, edge cases, invalid input, no mutation) and a fuzz/simulation run that asserts invariants after every step. Then test the screen in a real browser with controlled dice/seeds, and compare what is on screen with an independently written model of the rules. Check the game visually in both themes: a test that only reads the DOM cannot tell if something is drawn at zero size.
+- Keep reducers pure: use `lib/prng.ts` (a seed in state) instead of `Math.random`.
+
 - One device, pass-and-play unless a backend exists (see [app-context.md](app-context.md)).
 - Pick a kebab-case id, e.g. `word-nest`. It becomes the folder name, route and doc name.
 - Design mobile first, using the [design system](design-system.md) only.

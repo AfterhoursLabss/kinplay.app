@@ -23,8 +23,8 @@ Groups hanging out together: cousins at a family gathering, friends on a weekend
 
 - Landing page with a hero whose floating cards rotate through the live games, a "One place. All your games." value section (three feature cards plus live facts such as the game count and player range, computed from the catalogue), a filterable game grid, a "made for together" section, how-it-works and a closing CTA.
 - Light and dark theme with a toggle (light by default, dark only when the visitor picks it, then remembered).
-- Five playable, **single-device** games (see [README](README.md)).
-- Catalogue of 12 games; unfinished ones render as "Coming soon".
+- Ten playable, **single-device** games (see [README](README.md)): party games (Imposter, Pass the Bomb, Hold or Roll), trivia, reflex and board games (Fast Fingers, Snakes & Ladders, Four in a Row with a computer opponent), and solo arcade/puzzle games (Snake, 2048, Tile Tumble).
+- Catalogue of 14 games; the four unfinished ones render as "Coming soon".
 
 ## Explicitly out of scope (for now)
 
