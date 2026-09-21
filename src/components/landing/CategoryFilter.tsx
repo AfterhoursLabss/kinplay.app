@@ -12,8 +12,8 @@ export default function CategoryFilter({ categories, active, onChange }: {
         return (
           <button
             key={c} type="button" aria-pressed={on} onClick={() => onChange(c)}
-            className={`min-h-11 shrink-0 rounded-full border-2 px-5 text-[15px] font-semibold transition ${
-              on ? "border-lav-strong bg-lav-strong text-white" : "border-line bg-card hover:border-lav"
+            className={`btn-3d min-h-11 shrink-0 rounded-full border-2 px-5 text-[15px] font-bold [--depth:3px] ${
+              on ? "border-lav-strong bg-lav-strong text-white [--edge:var(--lav-edge)]" : "border-line bg-card [--edge:var(--line)]"
             }`}
           >
             {c}

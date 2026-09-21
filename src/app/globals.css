@@ -10,6 +10,9 @@
   --muted: #777384;
   --line: #ece4da;
   --lav-text: #6d5de8;
+  --lav-edge: #4b3cc4;
+  --mint-edge: #7db8a4;
+  --pink-edge: #e58fa3;
   --lav-soft: #ece9fd;
   --pink-soft: #ffe9ee;
   --mint-soft: #e4f3ee;
@@ -25,6 +28,9 @@
   --muted: #b3afc8;
   --line: #433e61;
   --lav-text: #c0b6ff;
+  --lav-edge: #4b3cc4;
+  --mint-edge: #7db8a4;
+  --pink-edge: #e58fa3;
   --lav-soft: #3b3572;
   --pink-soft: #6b4068;
   --mint-soft: #2f5750;
@@ -88,4 +94,27 @@ body {
   [aria-disabled="true"] {
     cursor: not-allowed;
   }
+}
+
+/*
+ * Duolingo-style chunky buttons: a solid "edge" sits under the face and the
+ * button sinks into it when pressed. Colour the edge with --edge and change
+ * the thickness with --depth (see lib/ui.ts).
+ */
+@layer components {
+  .btn-3d {
+    --depth: 4px;
+    --edge: var(--line);
+    box-shadow: 0 var(--depth) 0 0 var(--edge);
+    transition: transform 70ms ease-out, box-shadow 70ms ease-out, background-color 150ms, border-color 150ms, filter 150ms;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-3d:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(var(--depth));
+    box-shadow: 0 0 0 0 var(--edge);
+  }
+  @media (hover: hover) {
+    .btn-3d:hover:not(:disabled):not(:active):not([aria-disabled="true"]) { filter: brightness(1.06); }
+  }
+  .btn-3d:disabled { filter: grayscale(0.4); }
 }

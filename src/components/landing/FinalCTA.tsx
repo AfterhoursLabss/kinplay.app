@@ -1,6 +1,7 @@
 "use client";
 import { Sparkles } from "lucide-react";
 import { Float, Reveal } from "@/components/motion/Reveal";
+import { button } from "@/lib/ui";
 
 export default function FinalCTA() {
   return (
@@ -16,7 +17,7 @@ export default function FinalCTA() {
         <div className="relative">
           <h2 id="cta-h" className="font-display text-5xl font-extrabold tracking-tight text-night sm:text-7xl">Got your people?</h2>
           <p className="mt-4 text-xl font-medium text-night sm:text-2xl">Now you just need a game.</p>
-          <a href="#games" className="mt-9 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-ink px-8 text-base font-semibold text-cream transition motion-safe:hover:-translate-y-0.5 hover:opacity-90">
+          <a href="#games" className={button("ink", "lg", "mt-9")}>
             Explore Games
           </a>
         </div>

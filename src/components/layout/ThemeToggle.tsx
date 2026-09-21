@@ -11,7 +11,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   return (
     <button
       type="button" onClick={toggle} aria-label="Toggle dark theme"
-      className={`grid size-10 place-items-center rounded-full border border-line bg-card transition hover:border-lav ${className}`}
+      className={`btn-3d grid size-10 place-items-center rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)] ${className}`}
     >
       <Moon size={18} className="dark:hidden" aria-hidden="true" />
       <Sun size={18} className="hidden dark:block" aria-hidden="true" />

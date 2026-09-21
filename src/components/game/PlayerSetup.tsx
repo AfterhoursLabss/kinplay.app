@@ -1,6 +1,6 @@
 "use client";
 import { X } from "lucide-react";
-import { btnGhost, input } from "@/lib/ui";
+import { button, input } from "@/lib/ui";
 
 /** Editable list of player names, shared by the pass-and-play games. */
 export default function PlayerSetup({ names, onChange, min, max }: {
@@ -20,13 +20,13 @@ export default function PlayerSetup({ names, onChange, min, max }: {
             <button
               type="button" aria-label={`Remove player ${i + 1}`} disabled={names.length <= min}
               onClick={() => onChange(names.filter((_, j) => j !== i))}
-              className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-line text-lg disabled:opacity-40"
+              className="btn-3d grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)] disabled:opacity-40"
             ><X size={16} aria-hidden="true" /></button>
           </li>
         ))}
       </ul>
       <button
-        type="button" disabled={names.length >= max} className={`${btnGhost} mt-3 min-h-11`}
+        type="button" disabled={names.length >= max} className={`${button("ghost", "md")} mt-4 w-full`}
         onClick={() => onChange([...names, `Player ${names.length + 1}`])}
       >+ Add player</button>
     </fieldset>

@@ -2,6 +2,7 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import Logo from "@/components/layout/Logo";
+import { button } from "@/lib/ui";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 
 const links = [
@@ -24,13 +25,13 @@ export default function Navbar() {
           </ul>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <a href="#games" className="inline-flex min-h-10 items-center rounded-full bg-lav-strong px-5 text-[15px] font-semibold text-white transition motion-safe:hover:-translate-y-0.5 hover:bg-[#5e4fd6]">
+            <a href="#games" className={button("primary", "sm")}>
               Play Now
             </a>
             <button
               type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label="Menu"
               onClick={() => setOpen((o) => !o)}
-              className="grid size-10 place-items-center rounded-full border border-line md:hidden"
+              className="btn-3d grid size-10 place-items-center rounded-2xl border-2 border-line bg-card [--depth:3px] [--edge:var(--line)] md:hidden"
             >
               {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             </button>
