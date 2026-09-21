@@ -1,25 +1,38 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import Logo from "@/components/layout/Logo";
-import ThemeToggle from "@/components/layout/ThemeToggle";
+import SoundToggle from "./SoundToggle";
+import ThemeToggle from "./ThemeToggle";
+import { MotionRoot } from "@/components/motion/Reveal";
 
-/** Page chrome shared by every playable game: back link, logo, theme toggle, title. */
-export default function GameShell({ title, blurb, children }: { title: string; blurb: string; children: ReactNode }) {
+/**
+ * Page chrome for every playable game: a compact header pinned to the top
+ * (back, title, sound, theme) and the game centred in the space below.
+ * Pass `stretch` for games that should fill the whole area (e.g. split-screen).
+ */
+export default function GameShell({ title, children, stretch = false }: { title: string; children: ReactNode; stretch?: boolean }) {
   return (
-    <>
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5 sm:px-6">
-        <Link href="/#games" className="inline-flex min-h-11 items-center gap-2 rounded-full pr-3 text-[15px] font-semibold hover:text-lav-text">
-          <ChevronLeft size={18} aria-hidden="true" /> All games
-        </Link>
-        <Link href="/" aria-label="Kinplay home" className="hidden rounded-full sm:block"><Logo /></Link>
-        <ThemeToggle />
-      </header>
-      <main className="mx-auto max-w-3xl px-5 pb-16 sm:px-6">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
-        <p className="mt-2 text-lg text-muted">{blurb}</p>
-        <div className="mt-8">{children}</div>
-      </main>
-    </>
+    <MotionRoot>
+      <div className="flex min-h-dvh flex-col">
+        <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur-sm">
+          <div className="mx-auto grid max-w-lg grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5">
+            <Link
+              href="/#games" aria-label="Back to all games"
+              className="btn-3d grid size-10 w-fit place-items-center rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)]"
+            >
+              <ChevronLeft size={20} strokeWidth={2.5} aria-hidden="true" />
+            </Link>
+            <h1 className="truncate px-2 text-center font-display text-lg font-extrabold">{title}</h1>
+            <div className="flex justify-end gap-2">
+              <SoundToggle />
+              <ThemeToggle />
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className={stretch ? "flex flex-1 flex-col" : "my-auto w-full"}>{children}</div>
+        </main>
+      </div>
+    </MotionRoot>
   );
 }
