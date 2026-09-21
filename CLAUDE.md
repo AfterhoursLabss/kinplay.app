@@ -25,6 +25,7 @@ Play any changed game through in the browser at phone width in both themes.
 
 ## Conventions
 
+- Public URLs (link previews, canonical, sitemap) come from `SITE_URL` in `src/lib/site.ts`; never hardcode a domain or read `process.env` through an alias there. See [docs/seo-and-metadata.md](docs/seo-and-metadata.md).
 - No backend, database or auth. Game data is hardcoded in the frontend (`src/data/games.ts`, `src/games/<id>/…`).
 - Call randomness (`lib/random.ts`) only inside event handlers, never during render.
 - Prefer existing shared pieces (`PlayerSetup`, `GameShell`, `lib/ui.ts`) over new ones.

@@ -15,7 +15,7 @@ export function gameMetadata(id: string): Metadata {
   const title = `${g.title}: free ${g.category.toLowerCase()} game to play with friends`;
   const description = `${g.description} ${g.players}, one phone, no sign-up. Play ${g.title} free on Kinplay.`;
   const url = `/play/${id}`;
-  const image = { url: `/og/${id}.png`, width: 1200, height: 630, alt: `${g.title} on Kinplay` };
+  const image = { url: `/og/${id}.png`, width: 1200, height: 630, type: "image/png", alt: `${g.title} on Kinplay` };
   return {
     title,
     description,

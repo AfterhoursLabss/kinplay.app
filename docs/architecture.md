@@ -67,7 +67,7 @@ Assets live in `public/`. `public/logo.svg` is the source of truth for the logo 
 
 `src/app/layout.tsx` wires these into `metadata` (title template `%s | Kinplay`, description, keywords, robots, icons, Open Graph, Twitter card) and `viewport.themeColor` (cream). Game pages get their metadata and JSON-LD from `lib/seo.ts`. The manifest, `robots.txt` and `sitemap.xml` are generated from `src/app/`. Everything SEO-related, including the `npm run og` cover generator, is documented in [seo-and-metadata.md](seo-and-metadata.md).
 
-Set `NEXT_PUBLIC_SITE_URL` to the production origin so social image URLs resolve to absolute links (it defaults to `http://localhost:3000`).
+Set `NEXT_PUBLIC_SITE_URL` to the production origin (see `.env.example`). Without it the build tries the host's own variables (Vercel, Netlify, Render, ...) and otherwise falls back to localhost, which breaks link previews. Details and the `npm run check:social` checker are in [seo-and-metadata.md](seo-and-metadata.md).
 
 To change the logo, edit `logo.svg`, re-render the PNGs at the sizes above, and run `npm run og` to refresh the covers.
 

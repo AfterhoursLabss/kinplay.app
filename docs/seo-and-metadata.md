@@ -12,11 +12,29 @@
 | `robots.txt` | `src/app/robots.ts` |
 | `sitemap.xml` | `src/app/sitemap.ts` |
 | Cover image generator | `scripts/generate-og.mjs` (`npm run og`) |
+| Deployed-preview checker | `scripts/check-social.mjs` (`npm run check:social`) |
 | Cover images | `public/og.png`, `public/og/<game-id>.png` |
 
-## Site URL
+## Site URL (the usual cause of missing link previews)
 
-Set `NEXT_PUBLIC_SITE_URL` to the production origin (for example `https://kinplay.example`). It feeds `metadataBase`, canonical links, Open Graph URLs, the sitemap, `robots.txt` and structured data. It defaults to `http://localhost:3000`, which is fine in development but **must be set in production** or share previews and the sitemap will point at localhost.
+Link crawlers (Facebook, WhatsApp, X, LinkedIn, Slack, iMessage) can only load an image from an **absolute, public URL**. Everything that needs one (`og:image`, `twitter:image`, `og:url`, canonical links, the sitemap, `robots.txt`, structured data) is built from `SITE_URL` in `src/lib/site.ts`.
+
+`SITE_URL` is resolved at **build time**, first match wins:
+
+1. `NEXT_PUBLIC_SITE_URL`: set this to your real domain, e.g. `https://kinplay.example` (recommended; see `.env.example`)
+2. `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`
+3. `URL` (Netlify), `RENDER_EXTERNAL_URL`, `RAILWAY_PUBLIC_DOMAIN`, `CF_PAGES_URL`, `FLY_APP_NAME`
+4. `http://localhost:3000`: fine for development. **If a production build falls back to this, every preview URL points at localhost and no image will load anywhere.** The build prints a `[kinplay] NEXT_PUBLIC_SITE_URL is not set…` warning when this happens.
+
+After changing the value, **rebuild and redeploy** (it is baked in at build time), then re-check the previews (below). Chat apps cache previews per URL, so an old failed preview can linger; use the platform's debugger (Facebook Sharing Debugger, LinkedIn Post Inspector) to re-scrape.
+
+### Checking a deployment
+
+```bash
+npm run check:social -- https://your-domain.com
+```
+
+`scripts/check-social.mjs` fetches the home page and every game page as a link crawler would and verifies, for each: `og:title` and `og:description` exist; `og:url` and `canonical` are on your domain and not localhost; `og:image` and `twitter:image` are absolute, not localhost, and actually return an image under 5MB. It exits non-zero if anything fails, so it can run in CI after a deploy.
 
 ## What each page gets
 
@@ -73,6 +91,6 @@ To check a preview, paste the link into a chat app or a validator such as the Fa
 
 ## Verifying
 
-- View source of `/` and `/play/<id>` and check `<title>`, description, canonical, `og:*`, `twitter:*` and the two `application/ld+json` scripts.
+- Run `npm run check:social -- <your domain>` (above), or view source of `/` and `/play/<id>` and check `<title>`, description, canonical, `og:*`, `twitter:*` and the two `application/ld+json` scripts.
 - Open `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`.
 - Validate structured data with Google's Rich Results Test or validator.schema.org, and share a link in a chat app to check the cover preview.

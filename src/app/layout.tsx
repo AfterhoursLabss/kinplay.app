@@ -9,7 +9,7 @@ const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display
 // Light is the default. Dark is used only if the visitor chose it with the toggle.
 const themeInit = `var t="light";try{if(localStorage.getItem("theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t`;
 
-const ogImage = { url: "/og.png", width: 1200, height: 630, alt: `${SITE.name}: ${SITE.tagline}` };
+const ogImage = { url: "/og.png", width: 1200, height: 630, type: "image/png", alt: `${SITE.name}: ${SITE.tagline}` };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
