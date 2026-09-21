@@ -86,7 +86,7 @@ Other shared components: `GameShell` (game page chrome), `PlayerSetup` (name lis
 ## Navigation
 
 - **Landing navbar:** a floating pill, 56px tall. Below `md` it shows only the logo, theme toggle and a menu button (the "Play Now" button in the bar appears from `sm`). The menu opens as a separate rounded panel under the bar (icon rows plus a full-width Play Now), never inside the pill, so the pill keeps its shape. It closes on Escape, an outside tap, or choosing a link. Checked from 320px up.
-- **Game header:** back button (square 3D, top-left), title (centred), sound and theme toggles (right). Don't give the back button `w-fit` or it collapses; it is a fixed `size-10`.
+- **Game header:** back button (square 3D, top-left), the game's Lucide icon next to its title (centred), sound and theme toggles (right). The icon lives in the header only; game screens do not repeat it. Don't give the back button `w-fit` or it collapses; it is a fixed `size-10`.
 - Don't put a button's display utility (`hidden`, `flex`) on the same element as `button()`, since it already sets `inline-flex`. Hide a wrapper instead.
 
 ## Icons

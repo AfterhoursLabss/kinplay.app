@@ -18,6 +18,7 @@ src/games/word-nest/
 ```
 
 - Reuse the shared pieces: `PlayerSetup`/`cleanNames`, `PlayerAvatar`, `Select`, `Segmented`, `ProgressBar`, `FeedbackSheet`, `Enter`, `button()`/`panel` from `lib/ui.ts`, `sfx` from `lib/feedback.ts`, and `lib/random.ts`.
+- Choose one Lucide icon for the game and pass it to `GameShell` (it shows next to the title in the header). Don't repeat it at the top of the game screen.
 - Follow the "Game feel" rules in the [design system](design-system.md#game-feel): centred stage, big primary action, progress, instant feedback, sound and haptics.
 - Every button comes from `button()` (3D style). Dropdowns use `Select`, never a bare `<select>`.
 - Randomness only in event handlers ([architecture.md](architecture.md#state-and-logic-conventions)).
@@ -29,6 +30,7 @@ src/games/word-nest/
 
 ```tsx
 import type { Metadata } from "next";
+import { Puzzle } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
 import WordNest from "@/games/word-nest";
 
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <GameShell title="Word Nest">
+    <GameShell title="Word Nest" icon={Puzzle}>
       <WordNest />
     </GameShell>
   );

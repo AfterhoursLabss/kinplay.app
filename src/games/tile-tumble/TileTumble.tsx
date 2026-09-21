@@ -84,8 +84,7 @@ export default function TileTumble() {
     return (
       <Enter key="setup" className="grid gap-6">
         <div className="text-center">
-          <CircleHelp size={44} strokeWidth={1.75} className="mx-auto text-lav-text" aria-hidden="true" />
-          <p className="mt-2 font-display text-2xl font-extrabold">Flip. Remember. Match.</p>
+          <p className="font-display text-2xl font-extrabold">Flip. Remember. Match.</p>
           <p className="mt-1 text-muted">Play solo or take turns with up to four.</p>
         </div>
         <div className={`${panel} grid gap-6`}>

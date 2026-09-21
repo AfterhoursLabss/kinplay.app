@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Bomb } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
 import PassTheBomb from "@/games/pass-the-bomb";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <GameShell title="Pass the Bomb">
+    <GameShell title="Pass the Bomb" icon={Bomb}>
       <PassTheBomb />
     </GameShell>
   );

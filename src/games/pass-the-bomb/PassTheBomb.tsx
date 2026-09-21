@@ -102,8 +102,7 @@ export default function PassTheBomb() {
     return (
       <Enter key="setup" className="grid gap-6">
         <div className="text-center">
-          <Bomb size={44} strokeWidth={1.75} className="mx-auto text-lav-text" aria-hidden="true" />
-          <p className="mt-2 font-display text-2xl font-extrabold">Don’t be holding it!</p>
+          <p className="font-display text-2xl font-extrabold">Don’t be holding it!</p>
           <p className="mt-1 text-muted">A hidden fuse is ticking. Answer fast and pass it on.</p>
         </div>
         <div className={`${panel} grid gap-6`}>

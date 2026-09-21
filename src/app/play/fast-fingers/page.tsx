@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Zap } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
 import FastFingers from "@/games/fast-fingers";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <GameShell title="Fast Fingers" stretch>
+    <GameShell title="Fast Fingers" icon={Zap} stretch>
       <FastFingers />
     </GameShell>
   );

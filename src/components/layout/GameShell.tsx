@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, type LucideIcon } from "lucide-react";
 import SoundToggle from "./SoundToggle";
 import ThemeToggle from "./ThemeToggle";
 import { MotionRoot } from "@/components/motion/Reveal";
 
 /**
  * Page chrome for every playable game: a compact header pinned to the top
- * (back, title, sound, theme) and the game centred in the space below.
+ * (back, icon + title, sound, theme) and the game centred in the space below.
  * Pass `stretch` for games that should fill the whole area (e.g. split-screen).
  */
-export default function GameShell({ title, children, stretch = false }: { title: string; children: ReactNode; stretch?: boolean }) {
+export default function GameShell({ title, icon: Icon, children, stretch = false }: { title: string; icon?: LucideIcon; children: ReactNode; stretch?: boolean }) {
   return (
     <MotionRoot>
       <div className="flex min-h-dvh flex-col">
@@ -22,7 +22,10 @@ export default function GameShell({ title, children, stretch = false }: { title:
             >
               <ChevronLeft size={20} strokeWidth={2.5} aria-hidden="true" />
             </Link>
-            <h1 className="truncate px-2 text-center font-display text-lg font-extrabold">{title}</h1>
+            <h1 className="flex min-w-0 items-center justify-center gap-2 px-2 font-display text-lg font-extrabold">
+              {Icon && <Icon size={22} strokeWidth={2} className="shrink-0 text-lav-text" aria-hidden="true" />}
+              <span className="truncate">{title}</span>
+            </h1>
             <div className="flex justify-end gap-2">
               <SoundToggle />
               <ThemeToggle />

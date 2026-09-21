@@ -48,8 +48,7 @@ export default function TriviaTrail() {
     return (
       <Enter key="setup" className="grid gap-6">
         <div className="text-center">
-          <Trophy size={44} strokeWidth={1.75} className="mx-auto text-lav-text" aria-hidden="true" />
-          <p className="mt-2 font-display text-2xl font-extrabold">Who knows the most?</p>
+          <p className="font-display text-2xl font-extrabold">Who knows the most?</p>
           <p className="mt-1 text-muted">Pass the phone. Answer in turn. Keep your streak alive.</p>
         </div>
         <div className={`${panel} grid gap-6`}>

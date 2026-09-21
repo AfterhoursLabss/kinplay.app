@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Eye, Pause, Play, RotateCcw, VenetianMask } from "lucide-react";
+import { Eye, Pause, Play, RotateCcw } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
@@ -101,8 +101,7 @@ export default function Imposter() {
     return (
       <Enter key="setup" className="grid gap-6">
         <div className="text-center">
-          <VenetianMask size={44} strokeWidth={1.75} className="mx-auto text-lav-text" aria-hidden="true" />
-          <p className="mt-2 font-display text-2xl font-extrabold">Who’s the odd one out?</p>
+          <p className="font-display text-2xl font-extrabold">Who’s the odd one out?</p>
           <p className="mt-1 text-muted">Everyone gets a word. One of you got a different one.</p>
         </div>
         <div className={`${panel} grid gap-6`}>
