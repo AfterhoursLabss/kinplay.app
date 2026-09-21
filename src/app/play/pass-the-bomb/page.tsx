@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { Bomb } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
+import JsonLd from "@/components/seo/JsonLd";
 import PassTheBomb from "@/games/pass-the-bomb";
+import { gameJsonLd, gameMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Pass the Bomb",
-  description: "Answer fast and pass it on. Don’t be holding it when it pops.",
-};
+export const metadata: Metadata = gameMetadata("pass-the-bomb");
 
 export default function Page() {
   return (
-    <GameShell title="Pass the Bomb" icon={Bomb}>
-      <PassTheBomb />
-    </GameShell>
+    <>
+      <JsonLd data={gameJsonLd("pass-the-bomb")} />
+      <GameShell title="Pass the Bomb" icon={Bomb}>
+        <PassTheBomb />
+      </GameShell>
+    </>
   );
 }

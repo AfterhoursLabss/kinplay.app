@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { VenetianMask } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
+import JsonLd from "@/components/seo/JsonLd";
 import Imposter from "@/games/imposter";
+import { gameJsonLd, gameMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Imposter",
-  description: "Everyone gets a word. One of you got a different one. Find them.",
-};
+export const metadata: Metadata = gameMetadata("imposter");
 
 export default function Page() {
   return (
-    <GameShell title="Imposter" icon={VenetianMask}>
-      <Imposter />
-    </GameShell>
+    <>
+      <JsonLd data={gameJsonLd("imposter")} />
+      <GameShell title="Imposter" icon={VenetianMask}>
+        <Imposter />
+      </GameShell>
+    </>
   );
 }

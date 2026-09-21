@@ -30,6 +30,7 @@ src/
     layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, GameShell
     art/                      Decorative SVG: GameArt (game covers), Avatar
     motion/                   Reveal, Float, MotionRoot (Framer Motion helpers)
+    seo/                      JsonLd (structured data script)
     game/                     UI shared by games: PlayerSetup, PlayerAvatar, Select, Segmented,
                               ProgressBar, FeedbackSheet, Enter
   games/
@@ -40,6 +41,8 @@ src/
   data/
     games.ts                  Catalogue shown on the landing page
   lib/
+    site.ts                   Site name, tagline, description, URL (SEO constants)
+    seo.ts                    gameMetadata, gameJsonLd, homeJsonLd
     ui.ts                     button(variant, size), panel, input class strings
     random.ts                 randInt, pick, shuffle
     feedback.ts               Sound (Web Audio) and haptics: sfx.tap/flip/correct/wrong/win/boom...
@@ -58,13 +61,14 @@ Assets live in `public/`. `public/logo.svg` is the source of truth for the logo 
 | `icon-192.png` | 192×192 PNG icon (PWA / Android) |
 | `apple-touch-icon.png` | 180×180 on the cream background (iOS home screen) |
 | `favicon.ico` | 48×48 legacy favicon |
-| `og.png` | 1200×630 social preview (Open Graph and Twitter) |
+| `og.png` | 1200×630 home cover (Open Graph and Twitter), made by `npm run og` |
+| `og/<game-id>.png` | 1200×630 cover for each playable game, made by `npm run og` |
 
-`src/app/layout.tsx` wires these into `metadata` (title template `%s | Kinplay`, description, icons, Open Graph, Twitter card) and `viewport.themeColor` (cream). Game pages only set `title: "Game name"`; the template adds the suffix.
+`src/app/layout.tsx` wires these into `metadata` (title template `%s | Kinplay`, description, keywords, robots, icons, Open Graph, Twitter card) and `viewport.themeColor` (cream). Game pages get their metadata and JSON-LD from `lib/seo.ts`. The manifest, `robots.txt` and `sitemap.xml` are generated from `src/app/`. Everything SEO-related, including the `npm run og` cover generator, is documented in [seo-and-metadata.md](seo-and-metadata.md).
 
 Set `NEXT_PUBLIC_SITE_URL` to the production origin so social image URLs resolve to absolute links (it defaults to `http://localhost:3000`).
 
-To change the logo, edit `logo.svg` and re-render the PNGs and `og.png` at the sizes above.
+To change the logo, edit `logo.svg`, re-render the PNGs at the sizes above, and run `npm run og` to refresh the covers.
 
 ## Routing
 

@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { Zap } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
+import JsonLd from "@/components/seo/JsonLd";
 import FastFingers from "@/games/fast-fingers";
+import { gameJsonLd, gameMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Fast Fingers",
-  description: "A two-player reflex duel. Lay the phone flat and face each other.",
-};
+export const metadata: Metadata = gameMetadata("fast-fingers");
 
 export default function Page() {
   return (
-    <GameShell title="Fast Fingers" icon={Zap} stretch>
-      <FastFingers />
-    </GameShell>
+    <>
+      <JsonLd data={gameJsonLd("fast-fingers")} />
+      <GameShell title="Fast Fingers" icon={Zap} stretch>
+        <FastFingers />
+      </GameShell>
+    </>
   );
 }

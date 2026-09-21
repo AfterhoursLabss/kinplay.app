@@ -32,18 +32,20 @@ src/games/word-nest/
 import type { Metadata } from "next";
 import { Puzzle } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
+import JsonLd from "@/components/seo/JsonLd";
 import WordNest from "@/games/word-nest";
+import { gameJsonLd, gameMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Word Nest",
-  description: "One-line pitch.",
-};
+export const metadata: Metadata = gameMetadata("word-nest");
 
 export default function Page() {
   return (
-    <GameShell title="Word Nest" icon={Puzzle}>
-      <WordNest />
-    </GameShell>
+    <>
+      <JsonLd data={gameJsonLd("word-nest")} />
+      <GameShell title="Word Nest" icon={Puzzle}>
+        <WordNest />
+      </GameShell>
+    </>
   );
 }
 ```
@@ -52,11 +54,15 @@ export default function Page() {
 
 In `src/data/games.ts`: set (or add) the entry with `status: "live"` and `href: "/play/word-nest"`. New games need an `art` kind: add a scene to `src/components/art/GameArt.tsx` and to the `ArtKind` union.
 
-## 5. Document it
+## 5. Cover image and SEO
+
+The page above already sets its metadata and structured data from the catalogue entry, and the sitemap picks the game up automatically. Generate its social cover with `npm run og` (dev server running) and commit `public/og/<id>.png`. See [seo-and-metadata.md](seo-and-metadata.md).
+
+## 6. Document it
 
 Create `docs/games/word-nest.md` using the template below, and add a row to the games table in [docs/README.md](README.md). Update any other doc the change touches.
 
-## 6. Verify
+## 7. Verify
 
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
@@ -64,7 +70,7 @@ npx tsc --noEmit && npm run lint && npm run build
 
 Then play it through at phone width (390px) in **both** themes. Check: the header stays at the top, the game is centred, buttons feel pressable, nothing overflows horizontally, and the dropdown chevron is inset.
 
-## 7. Commit and push
+## 8. Commit and push
 
 One commit per logical change, then push (see `CLAUDE.md`).
 

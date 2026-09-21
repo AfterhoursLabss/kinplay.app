@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { Puzzle } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
+import JsonLd from "@/components/seo/JsonLd";
 import TileTumble from "@/games/tile-tumble";
+import { gameJsonLd, gameMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Tile Tumble",
-  description: "Flip, remember, match. Solo or take turns with up to four.",
-};
+export const metadata: Metadata = gameMetadata("tile-tumble");
 
 export default function Page() {
   return (
-    <GameShell title="Tile Tumble" icon={Puzzle}>
-      <TileTumble />
-    </GameShell>
+    <>
+      <JsonLd data={gameJsonLd("tile-tumble")} />
+      <GameShell title="Tile Tumble" icon={Puzzle}>
+        <TileTumble />
+      </GameShell>
+    </>
   );
 }
