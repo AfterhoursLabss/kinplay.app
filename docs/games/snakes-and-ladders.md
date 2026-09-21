@@ -30,9 +30,9 @@ The classic race to square 100. Roll a die, move that many squares, climb ladder
 
 | Ladders (bottom → top) | Snakes (head → tail) |
 | --- | --- |
-| 1→38, 4→14, 9→31, 21→42, 28→84, 36→44, 51→67, 71→91, 80→100 | 16→6, 47→26, 49→11, 56→53, 62→19, 64→60, 87→24, 93→73, 95→75, 98→78 |
+| 1→38, 4→14, 9→31, 21→42, 28→84, 36→44, 51→67, 71→91, 80→92 | 16→6, 47→26, 49→11, 56→53, 62→19, 64→60, 87→24, 93→73, 95→75, 98→78 |
 
-This is the classic layout. Note that ladder 80→100 wins immediately.
+This is the classic layout with one change: **no ladder reaches 100 (or even 99)**. The last square has to be earned by walking onto it, so a lucky ladder can never win the game outright.
 
 ## Logic
 
@@ -58,7 +58,9 @@ None. The board layout is the `LADDERS` / `SNAKES` tables in `engine.ts`; the dr
 
 ## Interaction and feel
 
-- A shared `Die` component tumbles while rolling and then shows the result.
+- A real 3D `Die` (`components/game/Die.tsx`) tumbles on both axes, hops, and lands on the number rolled, with thick pips. The token starts moving once the die has landed.
+- **When someone wins, the win card replaces the whole play area** (board, player chips and roll button) and shows the final standings.
+- The player chips use one column per player (two per row on phones), so names are never squeezed. On desktop the board grows to fit the screen (up to 42 rem, limited by the viewport height).
 - Tokens are coloured to match each player's avatar. When several tokens share a square they are spread out; the current player's token has a ring.
 - Messages announce every result ("Ladder! Player 2 climbs from 4 to 14."), in a polite live region.
 - Sounds: a soft tick per step, a chime on a ladder, a buzz on a snake, a fanfare on winning.
@@ -77,7 +79,7 @@ Shared: `components/game/Die.tsx`, `PlayerSetup`, `PlayerAvatar`.
 
 ## Testing notes
 
-- **Engine:** 182 checks: board geometry (every square distinct, consecutive squares always neighbours), table validity (ladders go up, snakes go down, nothing chains), hand-worked moves (ladders, snakes, exact finish, blocked overshoot, 99+1), the three-sixes rule, a winning six, and 16,000 simulated games across all four rule combinations that all terminate with exactly one winner on 100.
+- **Engine:** 184 checks: board geometry (every square distinct, consecutive squares always neighbours), table validity (ladders go up and none reaches 100, snakes go down, nothing chains), hand-worked moves (ladders including 80→92 which climbs without winning, snakes, exact finish, blocked overshoot, 99+1), the three-sixes rule, a winning six, and 16,000 simulated games across all four rule combinations that all terminate with exactly one winner on 100.
 - **UI:** with the dice controlled in the browser, four full games (2, 3 and 4 players, exact finish and six-again on and off) were played at accelerated speed. After every roll the token positions on screen were compared with a separately written model of the rules: no mismatches, and each game ended on the win screen.
 
 ## Edge cases and decisions

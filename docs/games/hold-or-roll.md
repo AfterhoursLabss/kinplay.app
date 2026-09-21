@@ -46,7 +46,8 @@ None.
 
 ## Interaction and feel
 
-- The shared `Die` component tumbles and then shows the number.
+- A real 3D `Die` (`components/game/Die.tsx`): a cube with thick pips that tumbles on both axes, hops, and lands on the number rolled (about 0.75 s). The turn total updates when it lands.
+- **When someone wins, the win card replaces the scoreboard, die and buttons** and shows the final standings.
 - Each player card has a progress bar towards the target, and the active player shows "+N at risk".
 - Messages explain each result ("Player 1 rolled a 1 and loses 8 points."), in a polite live region.
 - Sounds: a tick per roll, a buzz on a pig-out, a chime on holding, a fanfare on winning.

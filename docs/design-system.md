@@ -123,6 +123,8 @@ Games should feel like Duolingo: chunky, bright, instant, and rewarding.
 - **One idea per screen.** Big type, one primary action full-width at the bottom of the content.
 - **Progress:** show a `ProgressBar` for anything with steps (questions, pairs, players).
 - **Feedback:** answers get an immediate colour change plus a bottom `FeedbackSheet` (mint = correct, pink = wrong) with a Continue button. Wrong answers shake, correct ones pop.
+- **Results replace the board.** When a game ends, render a `ResultCard` (`components/game/ResultCard.tsx`) *instead of* the board and controls, in the same place, not underneath them. It takes a title, subtitle, optional standings and a list of actions.
+- **Dice** are real 3D cubes (`components/game/Die.tsx`): set `value` and bump `rollKey` together and it tumbles to that face. Pips are thick (22% of a face).
 - **Rewards:** streak/combo chips (Lucide `Flame`), star ratings, trophy on the results screen.
 - **Avatars:** `PlayerAvatar index={i}` gives each player a consistent face and colour.
 - **Sound and haptics:** `sfx.*` from `lib/feedback.ts` (synthesised, no assets). Call it from event handlers. The header's sound toggle mutes it.
