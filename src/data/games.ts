@@ -3,7 +3,7 @@ export type Accent = "lavender" | "pink" | "mint" | "sun" | "peach";
 export type ArtKind =
   | "scribble" | "words" | "trivia" | "castle" | "bluff" | "tiles"
   | "fingers" | "trade" | "quiz" | "bomb" | "colors" | "picnic" | "imposter"
-  | "snake" | "ladders" | "connect" | "blocks" | "dice";
+  | "snake" | "ladders" | "connect" | "blocks" | "dice" | "tictactoe";
 
 export interface Game {
   id: string;
@@ -27,6 +27,7 @@ export const categories: ("All" | Category)[] = [
 export const games: Game[] = [
   { id: "imposter", title: "Imposter", description: "One of you got a different word. Give clues, spot the odd one out.", category: "Party", players: "3–12 Players", art: "imposter", accent: "lavender", href: "/play/imposter", status: "live" },
   { id: "snake", title: "Snake", description: "Guide the snake to the apples. Every apple makes it longer and faster.", category: "Casual", players: "1 Player", art: "snake", accent: "mint", href: "/play/snake", status: "live" },
+  { id: "tic-tac-toe", title: "Tic-Tac-Toe", description: "Three in a row wins. Play a friend, or a computer that never gives up on Hard.", category: "Strategy", players: "1–2 Players", art: "tictactoe", accent: "mint", href: "/play/tic-tac-toe", status: "live" },
   { id: "four-in-a-row", title: "Four in a Row", description: "Drop discs and line up four before your opponent does. Play a friend or the computer.", category: "Strategy", players: "1–2 Players", art: "connect", accent: "lavender", href: "/play/four-in-a-row", status: "live" },
   { id: "trivia-trail", title: "Trivia Trail", description: "Pass the phone, answer in turn and keep your streak alive. Out-know your cousins.", category: "Trivia", players: "1–8 Players", art: "trivia", accent: "lavender", href: "/play/trivia-trail", status: "live" },
   { id: "snakes-and-ladders", title: "Snakes & Ladders", description: "Roll, race to 100, climb the ladders and dodge the snakes.", category: "Multiplayer", players: "2–4 Players", art: "ladders", accent: "sun", href: "/play/snakes-and-ladders", status: "live" },

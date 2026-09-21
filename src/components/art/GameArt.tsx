@@ -145,6 +145,13 @@ function Scene({ art }: { art: ArtKind }) {
         <line x1={px(c0)} y1={py(r0)} x2={px(c1)} y2={py(r1)} stroke={C.ink} strokeWidth="4.5" strokeLinecap="round" />
       </>);
     }
+    case "tictactoe":
+      return (<>
+        <rect x="70" y="20" width="180" height="160" rx="18" fill={C.white} stroke={C.ink} strokeWidth="4" />
+        <g stroke={C.ink} strokeWidth="5" strokeLinecap="round"><path d="M130 34 V166" /><path d="M190 34 V166" /><path d="M84 76 H236" /><path d="M84 124 H236" /></g>
+        <g stroke={C.lav} strokeWidth="9" strokeLinecap="round"><path d="M92 40 l26 26 M118 40 l-26 26" /><path d="M152 88 l26 26 M178 88 l-26 26" /><path d="M92 136 l26 26 M118 136 l-26 26" /></g>
+        <g stroke="#E56A86" strokeWidth="9" fill="none"><circle cx="160" cy="53" r="14" /><circle cx="103" cy="101" r="14" /></g>
+      </>);
     case "blocks":
       return (<>
         <rect x="70" y="20" width="180" height="160" rx="18" fill={C.white} stroke={C.ink} strokeWidth="4" />

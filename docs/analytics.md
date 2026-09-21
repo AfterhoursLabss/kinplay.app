@@ -61,6 +61,7 @@ Per-game parameters:
 | Tile Tumble | `players`, `board` (`Easy`/`Medium`/`Hard`), `pairs` | `players`, `board`, `pairs`, `moves` |
 | Hold or Roll | `players`, `target` (50/100) | `players`, `target`, `winner` (1-based), `rolls` (total) |
 | 2048 | *(none)* | `score`, `best_tile`, `moves`, `won` |
+| Tic-Tac-Toe | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
 | Four in a Row | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
 | Snakes & Ladders | `players`, `exact_finish`, `six_again` | `players`, `winner` (1-based), `rolls` (total), `exact_finish`, `six_again` |
 | Snake | `difficulty` (`Easy`/`Medium`/`Hard`), `walls` (`Solid`/`Wrap`) | `score`, `difficulty`, `walls`, `result` (`over`/`won`), `cause` (`wall`/`self`), `length` |

@@ -23,6 +23,7 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | Snake | `/play/snake` | 1 | [games/snake.md](games/snake.md) |
 | Snakes & Ladders | `/play/snakes-and-ladders` | 2–4 | [games/snakes-and-ladders.md](games/snakes-and-ladders.md) |
 | Four in a Row | `/play/four-in-a-row` | 1–2 | [games/four-in-a-row.md](games/four-in-a-row.md) |
+| Tic-Tac-Toe | `/play/tic-tac-toe` | 1–2 | [games/tic-tac-toe.md](games/tic-tac-toe.md) |
 | 2048 | `/play/2048` | 1 | [games/2048.md](games/2048.md) |
 | Hold or Roll | `/play/hold-or-roll` | 2–4 | [games/hold-or-roll.md](games/hold-or-roll.md) |
 
