@@ -23,7 +23,7 @@ export default function FeedbackSheet({ tone, title, detail, actionLabel, onActi
             {detail && <p className="text-[15px] text-ink/80">{detail}</p>}
           </div>
         </div>
-        <button type="button" onClick={onAction} autoFocus className={`${button(ok ? "mint" : "pink", "lg")} mt-4 w-full`}>
+        <button type="button" onClick={onAction} className={`${button(ok ? "mint" : "pink", "lg")} mt-4 w-full`}>
           {actionLabel}
         </button>
       </div>

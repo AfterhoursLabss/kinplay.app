@@ -1,14 +1,23 @@
 "use client";
-import { Check, X } from "lucide-react";
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { Flame, RotateCcw, Trophy } from "lucide-react";
+import Enter from "@/components/game/Enter";
+import FeedbackSheet from "@/components/game/FeedbackSheet";
+import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import ProgressBar from "@/components/game/ProgressBar";
+import Segmented from "@/components/game/Segmented";
+import { sfx } from "@/lib/feedback";
 import { shuffle } from "@/lib/random";
-import { btnGhost, btnPrimary, panel } from "@/lib/ui";
+import { button, panel } from "@/lib/ui";
 import { questions } from "./questions";
 
 interface Card { topic: string; q: string; options: string[]; answer: string }
 
 const pts = (n: number) => `${n} ${n === 1 ? "pt" : "pts"}`;
+const cheers = ["Correct!", "Nice one!", "You got it!", "Big brain!", "Nailed it!"];
+const LETTERS = ["A", "B", "C", "D"];
 
 export default function TriviaTrail() {
   const [names, setNames] = useState(["Player 1", "Player 2"]);
@@ -16,112 +25,158 @@ export default function TriviaTrail() {
   const [deck, setDeck] = useState<Card[] | null>(null);
   const [players, setPlayers] = useState<string[]>([]);
   const [scores, setScores] = useState<number[]>([]);
+  const [streaks, setStreaks] = useState<number[]>([]);
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
 
   const maxPerPlayer = Math.floor(questions.length / Math.max(names.length, 1));
+  const choices = [3, 5, 8].filter((n) => n <= maxPerPlayer);
+  const perPlayerShown = Math.min(perPlayer, choices[choices.length - 1] ?? 3);
 
   function start() {
+    sfx.select();
     const list = cleanNames(names);
-    const rounds = Math.min(perPlayer, Math.floor(questions.length / list.length));
+    const rounds = Math.min(perPlayerShown, Math.floor(questions.length / list.length));
     const cards = shuffle(questions).slice(0, rounds * list.length).map((x) => ({
-      topic: x.topic, q: x.q, options: shuffle([...x.a]), answer: x.a[0],
+      topic: x.topic, q: x.q, options: shuffle(x.a), answer: x.a[0],
     }));
-    setPlayers(list); setScores(list.map(() => 0)); setDeck(cards); setStep(0); setPicked(null);
+    setPlayers(list); setScores(list.map(() => 0)); setStreaks(list.map(() => 0));
+    setDeck(cards); setStep(0); setPicked(null);
   }
 
   if (!deck) {
     return (
-      <div className={`${panel} grid gap-7`}>
-        <PlayerSetup names={names} onChange={setNames} min={1} max={8} />
-        <label className="grid gap-2 font-display text-lg font-bold">
-          Questions each
-          <select
-            value={Math.min(perPlayer, maxPerPlayer)} onChange={(e) => setPerPlayer(+e.target.value)}
-            className="min-h-11 rounded-2xl border-2 border-line bg-cream px-3 font-sans text-base font-normal"
-          >
-            {[3, 5, 8].filter((n) => n <= maxPerPlayer).map((n) => <option key={n}>{n}</option>)}
-          </select>
-        </label>
-        <button type="button" className={btnPrimary} onClick={start}>Start the trail</button>
-        <p className="text-muted">Pass the phone around. Each player answers their own question, then hands it on.</p>
-      </div>
+      <Enter key="setup" className="grid gap-6">
+        <div className="text-center">
+          <Trophy size={44} strokeWidth={1.75} className="mx-auto text-lav-text" aria-hidden="true" />
+          <p className="mt-2 font-display text-2xl font-extrabold">Who knows the most?</p>
+          <p className="mt-1 text-muted">Pass the phone. Answer in turn. Keep your streak alive.</p>
+        </div>
+        <div className={`${panel} grid gap-6`}>
+          <PlayerSetup names={names} onChange={setNames} min={1} max={8} />
+          <Segmented label="Questions each" options={choices} value={perPlayerShown} onChange={setPerPlayer} />
+        </div>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Start the trail</button>
+      </Enter>
     );
   }
 
   if (step >= deck.length) {
-    const ranked = players.map((name, i) => ({ name, score: scores[i] })).sort((a, b) => b.score - a.score);
+    const ranked = players.map((name, i) => ({ name, i, score: scores[i] })).sort((a, b) => b.score - a.score);
     const top = ranked[0].score;
-    const winners = ranked.filter((r) => r.score === top).map((r) => r.name);
+    const winners = ranked.filter((r) => r.score === top);
+    const solo = players.length === 1;
     return (
-      <div className={`${panel} text-center`}>
-        <p className="text-muted">{players.length === 1 ? "You scored" : winners.length > 1 ? "It’s a tie between" : "Winner"}</p>
-        <p className="mt-2 font-display text-4xl font-extrabold sm:text-5xl">
-          {players.length === 1 ? `${top} / ${deck.length}` : winners.join(" & ")}
-        </p>
-        {players.length > 1 && (
-          <ol className="mx-auto mt-6 grid max-w-sm gap-2 text-left">
-            {ranked.map((r, i) => (
-              <li key={r.name + i} className={`flex justify-between rounded-2xl px-4 py-3 ${r.score === top ? "bg-sun-soft font-bold" : "bg-lav-soft"}`}>
-                <span>{r.name}</span><span>{pts(r.score)}</span>
+      <Enter key="results" className="grid gap-6 text-center">
+        <div>
+          <motion.div initial={{ scale: 0.4, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 300, damping: 14 }}>
+            <Trophy size={72} strokeWidth={1.5} className="mx-auto text-sun" fill="currentColor" aria-hidden="true" />
+          </motion.div>
+          <p className="mt-3 text-muted">{solo ? "You scored" : winners.length > 1 ? "It’s a tie" : "Winner"}</p>
+          <p className="font-display text-4xl font-extrabold">
+            {solo ? `${top} / ${deck.length}` : winners.map((w) => w.name).join(" & ")}
+          </p>
+        </div>
+        {!solo && (
+          <ol className="grid gap-2 text-left">
+            {ranked.map((r, rank) => (
+              <li key={r.i} className={`relative overflow-hidden rounded-2xl border-2 bg-card ${r.score === top ? "border-sun" : "border-line"}`}>
+                <motion.div
+                  className={`absolute inset-y-0 left-0 ${r.score === top ? "bg-sun-soft" : "bg-lav-soft"}`} initial={{ width: 0 }}
+                  animate={{ width: `${(r.score / Math.max(deck.length / players.length, 1)) * 100}%` }}
+                  transition={{ delay: 0.15 + rank * 0.08, duration: 0.6, ease: "easeOut" }}
+                />
+                <div className="relative flex items-center gap-3 px-3 py-2.5">
+                  <PlayerAvatar index={r.i} size={40} />
+                  <span className="flex-1 font-bold">{r.name}</span>
+                  <span className="font-display text-lg font-extrabold">{pts(r.score)}</span>
+                </div>
               </li>
             ))}
           </ol>
         )}
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <button type="button" className={btnPrimary} onClick={start}>Play again</button>
-          <button type="button" className={btnGhost} onClick={() => setDeck(null)}>Change setup</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Play again</button>
+          <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setDeck(null); }}>
+            <RotateCcw size={18} aria-hidden="true" /> Change setup
+          </button>
         </div>
-      </div>
+      </Enter>
     );
   }
 
   const card = deck[step];
   const who = step % players.length;
   const answered = picked !== null;
+  const correct = picked === card.answer;
+  const last = step + 1 === deck.length;
 
   function choose(option: string) {
     if (answered) return;
     setPicked(option);
-    if (option === card.answer) setScores((s) => s.map((v, i) => (i === who ? v + 1 : v)));
+    const ok = option === card.answer;
+    (ok ? sfx.correct : sfx.wrong)();
+    setScores((s) => s.map((v, i) => (i === who && ok ? v + 1 : v)));
+    setStreaks((s) => s.map((v, i) => (i === who ? (ok ? v + 1 : 0) : v)));
+  }
+
+  function advance() {
+    if (last) sfx.win(); else sfx.tap();
+    setStep(step + 1); setPicked(null);
   }
 
   return (
-    <div className={panel}>
-      <div className="flex items-center justify-between text-sm font-semibold text-muted">
-        <span>Question {step + 1} of {deck.length}</span>
-        <span className="rounded-full bg-lav-soft px-3 py-1 text-ink">{card.topic}</span>
+    <Enter key={`q${step}`} className={`grid gap-5 ${answered ? "pb-44" : ""}`}>
+      <ProgressBar value={(step + (answered ? 1 : 0)) / deck.length} label={`Question ${step + 1} of ${deck.length}`} />
+      <div className="flex items-center gap-3">
+        <PlayerAvatar index={who} size={44} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-bold leading-tight">{players[who]}</p>
+          <p className="text-sm text-muted">{pts(scores[who])} · Question {step + 1} of {deck.length}</p>
+        </div>
+        {streaks[who] > 1 && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-peach-soft px-3 py-1.5 font-bold text-ink" aria-label={`${streaks[who]} in a row`}>
+            <Flame size={18} className="text-peach" fill="currentColor" aria-hidden="true" /> {streaks[who]}
+          </span>
+        )}
       </div>
-      <p className="mt-5 text-muted">{players[who]}’s turn · {pts(scores[who])}</p>
-      <h2 className="mt-1 font-display text-2xl font-bold leading-snug sm:text-3xl">{card.q}</h2>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-        {card.options.map((o) => {
+      <div className={`${panel} !p-5`}>
+        <span className="rounded-full bg-lav-soft px-3 py-1 text-sm font-bold">{card.topic}</span>
+        <h2 className="mt-3 font-display text-2xl font-extrabold leading-snug sm:text-3xl">{card.q}</h2>
+      </div>
+      <ul className="grid gap-3">
+        {card.options.map((o, i) => {
           const right = answered && o === card.answer;
-          const wrong = answered && o === picked && o !== card.answer;
+          const wrong = answered && o === picked && !right;
+          const tone = right
+            ? "border-mint bg-mint-soft [--edge:var(--mint-edge)]"
+            : wrong ? "border-pink bg-pink-soft [--edge:var(--pink-edge)]" : "border-line bg-card [--edge:var(--line)]";
           return (
             <li key={o}>
-              <button
+              <motion.button
                 type="button" onClick={() => choose(o)} aria-disabled={answered}
-                className={`flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl border-2 px-4 text-left text-base font-semibold transition ${
-                  right ? "border-mint bg-mint-soft" : wrong ? "border-pink bg-pink-soft" : "border-line bg-cream hover:border-lav"
-                }`}
+                animate={wrong ? { x: [0, -9, 9, -6, 6, 0] } : right ? { scale: [1, 1.04, 1] } : {}}
+                transition={{ duration: 0.35 }}
+                className={`btn-3d flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-3 text-left text-lg font-bold ${tone} ${answered && !right && !wrong ? "opacity-60" : ""}`}
               >
+                <span className={`grid size-9 shrink-0 place-items-center rounded-xl border-2 text-sm font-extrabold ${right ? "border-mint bg-mint text-night" : wrong ? "border-pink bg-pink text-night" : "border-line text-muted"}`}>
+                  {LETTERS[i]}
+                </span>
                 {o}
-                {right && <Check size={20} aria-label="Correct" />}
-                {wrong && <X size={20} aria-label="Wrong" />}
-              </button>
+              </motion.button>
             </li>
           );
         })}
       </ul>
-      <p className="mt-4 min-h-6 font-semibold" aria-live="polite">
-        {answered && (picked === card.answer ? "Correct! +1 point" : `Not quite. It’s ${card.answer}.`)}
-      </p>
       {answered && (
-        <button type="button" className={`${btnPrimary} mt-4`} onClick={() => { setStep(step + 1); setPicked(null); }}>
-          {step + 1 === deck.length ? "See results" : `Pass to ${players[(step + 1) % players.length]}`}
-        </button>
+        <FeedbackSheet
+          tone={correct ? "correct" : "wrong"}
+          title={correct ? cheers[step % cheers.length] : "Not quite"}
+          detail={correct ? (streaks[who] > 1 ? `${streaks[who]} in a row!` : "+1 point") : `Answer: ${card.answer}`}
+          actionLabel={last ? "See results" : `Pass to ${players[(step + 1) % players.length]}`}
+          onAction={advance}
+        />
       )}
-    </div>
+    </Enter>
   );
 }
