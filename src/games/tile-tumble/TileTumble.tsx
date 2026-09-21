@@ -1,9 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { Circle, CircleHelp, Clover, Diamond, Flame, Flower2, Heart, Moon, RotateCcw, Square, Star, Sun, Trophy, Triangle, type LucideIcon } from "lucide-react";
+import Enter from "@/components/game/Enter";
+import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
-import { Circle, CircleHelp, Clover, Diamond, Flower2, Heart, Moon, Square, Star, Sun, Triangle, type LucideIcon } from "lucide-react";
+import ProgressBar from "@/components/game/ProgressBar";
+import Segmented from "@/components/game/Segmented";
+import { sfx } from "@/lib/feedback";
 import { shuffle } from "@/lib/random";
-import { btnGhost, btnPrimary, panel } from "@/lib/ui";
+import { button, panel } from "@/lib/ui";
 
 interface Tile { id: number; label: string; Icon: LucideIcon; bg: string; matched: boolean }
 
@@ -14,7 +20,11 @@ const faces: { Icon: LucideIcon; label: string; bg: string }[] = [
   { Icon: Moon, label: "moon", bg: "#FFD98E" }, { Icon: Clover, label: "clover", bg: "#FFB7C5" },
   { Icon: Sun, label: "sun", bg: "#FFCBA4" }, { Icon: Flower2, label: "flower", bg: "#C9C1FB" },
 ];
-const sizes = [{ name: "Easy", pairs: 6, cols: 3 }, { name: "Medium", pairs: 8, cols: 4 }, { name: "Hard", pairs: 10, cols: 4 }];
+const sizes = [
+  { name: "Easy", pairs: 6, cols: "grid-cols-3" },
+  { name: "Medium", pairs: 8, cols: "grid-cols-4" },
+  { name: "Hard", pairs: 10, cols: "grid-cols-4" },
+] as const;
 
 function deal(pairs: number): Tile[] {
   const list = shuffle(faces.slice(0, pairs).flatMap((f) => [f, f]));
@@ -23,26 +33,31 @@ function deal(pairs: number): Tile[] {
 
 export default function TileTumble() {
   const [names, setNames] = useState(["Player 1"]);
-  const [size, setSize] = useState(1);
+  const [size, setSize] = useState<(typeof sizes)[number]["name"]>("Medium");
   const [tiles, setTiles] = useState<Tile[] | null>(null);
   const [players, setPlayers] = useState<string[]>([]);
   const [scores, setScores] = useState<number[]>([]);
   const [turn, setTurn] = useState(0);
   const [moves, setMoves] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [up, setUp] = useState<number[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  const cfg = sizes.find((s) => s.name === size) ?? sizes[1];
+
   function start() {
     clearTimeout(timer.current);
+    sfx.select();
     const list = cleanNames(names);
-    setPlayers(list); setScores(list.map(() => 0)); setTurn(0); setMoves(0); setUp([]);
-    setTiles(deal(sizes[size].pairs));
+    setPlayers(list); setScores(list.map(() => 0)); setTurn(0); setMoves(0); setCombo(0); setUp([]);
+    setTiles(deal(cfg.pairs));
   }
 
   function flip(i: number) {
     if (!tiles || up.length >= 2 || up.includes(i) || tiles[i].matched) return;
+    sfx.flip();
     const now = [...up, i];
     setUp(now);
     if (now.length < 2) return;
@@ -50,87 +65,122 @@ export default function TileTumble() {
     const [a, b] = now;
     if (tiles[a].label === tiles[b].label) {
       timer.current = setTimeout(() => {
-        setTiles((t) => t && t.map((x, k) => (k === a || k === b ? { ...x, matched: true } : x)));
+        const nextTiles = tiles.map((x, k) => (k === a || k === b ? { ...x, matched: true } : x));
+        setTiles(nextTiles);
         setScores((s) => s.map((v, k) => (k === turn ? v + 1 : v)));
+        setCombo((c) => c + 1);
         setUp([]);
-      }, 450);
+        if (nextTiles.every((t) => t.matched)) sfx.win(); else sfx.correct();
+      }, 420);
     } else {
-      timer.current = setTimeout(() => { setUp([]); setTurn((t) => (t + 1) % players.length); }, 900);
+      timer.current = setTimeout(() => {
+        sfx.wrong();
+        setUp([]); setCombo(0); setTurn((t) => (t + 1) % players.length);
+      }, 900);
     }
   }
 
   if (!tiles) {
     return (
-      <div className={`${panel} grid gap-7`}>
-        <PlayerSetup names={names} onChange={setNames} min={1} max={4} />
-        <fieldset>
-          <legend className="font-display text-lg font-bold">Board size</legend>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {sizes.map((s, i) => (
-              <button
-                key={s.name} type="button" aria-pressed={size === i} onClick={() => setSize(i)}
-                className={`min-h-11 rounded-full border-2 px-5 font-semibold ${size === i ? "border-lav-strong bg-lav-strong text-white" : "border-line bg-card hover:border-lav"}`}
-              >{s.name} · {s.pairs} pairs</button>
-            ))}
-          </div>
-        </fieldset>
-        <button type="button" className={btnPrimary} onClick={start}>Shuffle &amp; play</button>
-        <p className="text-muted">Flip two tiles. A match scores a point and you go again. A miss passes the turn. Play solo to beat your own move count.</p>
-      </div>
+      <Enter key="setup" className="grid gap-6">
+        <div className="text-center">
+          <CircleHelp size={44} strokeWidth={1.75} className="mx-auto text-lav-text" aria-hidden="true" />
+          <p className="mt-2 font-display text-2xl font-extrabold">Flip. Remember. Match.</p>
+          <p className="mt-1 text-muted">Play solo or take turns with up to four.</p>
+        </div>
+        <div className={`${panel} grid gap-6`}>
+          <PlayerSetup names={names} onChange={setNames} min={1} max={4} />
+          <Segmented label="Board size" options={sizes.map((s) => s.name)} value={size} onChange={setSize} />
+        </div>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Shuffle and play</button>
+      </Enter>
     );
   }
 
-  const done = tiles.every((t) => t.matched);
+  const found = tiles.filter((t) => t.matched).length / 2;
+  const done = found === cfg.pairs;
   const solo = players.length === 1;
   const top = Math.max(...scores);
   const winners = players.filter((_, i) => scores[i] === top);
+  const starCount = moves <= cfg.pairs + 2 ? 3 : moves <= Math.round(cfg.pairs * 1.6) ? 2 : 1;
 
   return (
-    <div className={panel}>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
-        <span className="rounded-full bg-lav-soft px-3 py-1.5">{done ? "All matched!" : solo ? "Your turn" : `${players[turn]}’s turn`}</span>
-        <span className="text-muted">{moves} {moves === 1 ? "move" : "moves"}</span>
+    <Enter key="board" className="grid gap-5">
+      <ProgressBar value={found / cfg.pairs} label={`${found} of ${cfg.pairs} pairs found`} />
+      <div className="flex items-center gap-3">
+        <PlayerAvatar index={turn} size={44} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-bold leading-tight">{done ? "All matched!" : solo ? "Your turn" : `${players[turn]}’s turn`}</p>
+          <p className="text-sm text-muted">{found} of {cfg.pairs} pairs · {moves} {moves === 1 ? "move" : "moves"}</p>
+        </div>
+        {combo > 1 && !done && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-peach-soft px-3 py-1.5 font-bold" aria-label={`Combo ${combo}`}>
+            <Flame size={18} className="text-peach" fill="currentColor" aria-hidden="true" /> {combo}
+          </span>
+        )}
       </div>
       {!solo && (
-        <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+        <ul className="flex flex-wrap gap-2 text-sm" aria-label="Scores">
           {players.map((n, i) => (
-            <li key={i} className={`rounded-full px-3 py-1 ${i === turn && !done ? "bg-sun-soft font-bold" : "bg-cream"}`}>{n}: {scores[i]}</li>
+            <li key={i} className={`flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 ${i === turn && !done ? "bg-sun-soft font-bold ring-2 ring-sun" : "border border-line bg-card"}`}>
+              <PlayerAvatar index={i} size={24} /> {n}: {scores[i]}
+            </li>
           ))}
         </ul>
       )}
-      <div className={`mx-auto mt-5 grid max-w-md gap-2.5 ${sizes[size].cols === 3 ? "grid-cols-3" : "grid-cols-4"}`}>
+      <div className={`mx-auto grid w-full max-w-sm gap-2.5 ${cfg.cols}`}>
         {tiles.map((t, i) => {
           const shown = t.matched || up.includes(i);
           return (
-            <button
+            <motion.button
               key={t.id} type="button" onClick={() => flip(i)}
+              animate={t.matched ? { scale: [1, 1.12, 1] } : {}} transition={{ duration: 0.3 }}
               aria-label={shown ? `${t.label}${t.matched ? ", matched" : ""}` : `Tile ${i + 1}, face down`}
               aria-disabled={t.matched}
-              className="aspect-square [perspective:600px]"
+              className={`btn-3d aspect-square rounded-2xl [--depth:4px] [perspective:600px] ${shown ? "[--edge:rgba(41,38,56,0.28)]" : "[--edge:var(--lav-edge)]"} ${t.matched ? "opacity-60" : ""}`}
             >
               <span className={`relative block size-full transition-transform duration-300 [transform-style:preserve-3d] motion-reduce:transition-none ${shown ? "[transform:rotateY(180deg)]" : ""}`}>
-                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-lav-strong text-white [backface-visibility:hidden]" aria-hidden="true"><CircleHelp size={30} strokeWidth={2} /></span>
+                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-lav-strong text-white [backface-visibility:hidden]" aria-hidden="true">
+                  <CircleHelp size={30} strokeWidth={2} />
+                </span>
                 <span
-                  data-face={t.label}
-                  className={`absolute inset-0 grid place-items-center rounded-2xl text-night [backface-visibility:hidden] [transform:rotateY(180deg)] ${t.matched ? "opacity-50" : ""}`}
-                  style={{ background: t.bg }} aria-hidden="true"
-                ><t.Icon size={34} strokeWidth={2} fill="currentColor" fillOpacity={0.15} /></span>
+                  data-face={t.label} style={{ background: t.bg }} aria-hidden="true"
+                  className="absolute inset-0 grid place-items-center rounded-2xl text-night [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                >
+                  <t.Icon size={34} strokeWidth={2} fill="currentColor" fillOpacity={0.15} />
+                </span>
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </div>
       {done && (
-        <div className="mt-6 text-center" aria-live="polite">
-          <p className="font-display text-3xl font-extrabold">
-            {solo ? `Cleared in ${moves} moves` : winners.length > 1 ? `Tie: ${winners.join(" & ")}` : `${winners[0]} wins!`}
-          </p>
-          <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
-            <button type="button" className={btnPrimary} onClick={start}>Play again</button>
-            <button type="button" className={btnGhost} onClick={() => setTiles(null)}>Change setup</button>
+        <Enter key="done" className="grid gap-4 text-center" delay={0.25}>
+          {solo ? (
+            <div>
+              <div className="flex justify-center gap-1" role="img" aria-label={`${starCount} of 3 stars`}>
+                {[0, 1, 2].map((s) => (
+                  <motion.span key={s} initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 320, damping: 14, delay: 0.3 + s * 0.15 }}>
+                    <Star size={48} strokeWidth={1.75} className={s < starCount ? "text-sun" : "text-line"} fill={s < starCount ? "currentColor" : "none"} aria-hidden="true" />
+                  </motion.span>
+                ))}
+              </div>
+              <p className="mt-2 font-display text-3xl font-extrabold">Cleared in {moves} moves</p>
+            </div>
+          ) : (
+            <div>
+              <Trophy size={56} strokeWidth={1.5} className="mx-auto text-sun" fill="currentColor" aria-hidden="true" />
+              <p className="mt-2 font-display text-3xl font-extrabold">{winners.length > 1 ? `Tie: ${winners.join(" & ")}` : `${winners[0]} wins!`}</p>
+            </div>
+          )}
+          <div className="grid gap-3">
+            <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Play again</button>
+            <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setTiles(null); }}>
+              <RotateCcw size={18} aria-hidden="true" /> Change setup
+            </button>
           </div>
-        </div>
+        </Enter>
       )}
-    </div>
+    </Enter>
   );
 }

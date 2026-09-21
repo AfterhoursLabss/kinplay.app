@@ -46,6 +46,15 @@ Ten faces (Lucide icon + pastel colour) in `TileTumble.tsx`: `Star`, `Heart`, `C
 | `index.ts` | Re-export |
 | `src/app/play/tile-tumble/page.tsx` | Route |
 
+## Interaction and feel
+
+- 3D chunky tiles that press down when tapped and flip with a CSS 3D rotation (instant under reduced motion).
+- Progress bar of pairs found, with a moves counter.
+- Combo chip (flame) when the same player makes consecutive matches.
+- Matched tiles pop, then dim. Sound and haptics on flip, match, miss and win (`lib/feedback.ts`).
+- Solo clears earn 1–3 stars: 3 for `moves ≤ pairs + 2`, 2 for `moves ≤ round(pairs × 1.6)`, otherwise 1.
+- Multiplayer shows avatar score chips; the current player's chip is highlighted.
+
 ## Edge cases and decisions
 
 - Tiles are real buttons with labels ("Tile 3, face down", "star, matched").
