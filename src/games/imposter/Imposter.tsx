@@ -6,6 +6,7 @@ import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
 import ProgressBar from "@/components/game/ProgressBar";
 import Segmented from "@/components/game/Segmented";
+import TimerRing from "@/components/game/TimerRing";
 import Select from "@/components/game/Select";
 import { sfx } from "@/lib/feedback";
 import { track } from "@/lib/analytics";
@@ -48,6 +49,7 @@ export default function Imposter() {
   const [flipped, setFlipped] = useState(false);
   const [used, setUsed] = useState<string[]>(loadUsed);
   const [secs, setSecs] = useState(DISCUSS_SECONDS);
+  const [total, setTotal] = useState(DISCUSS_SECONDS); // what the ring is measured against (grows with +30 sec)
   const [running, setRunning] = useState(false);
 
   const players = cleanNames(names);
@@ -56,11 +58,18 @@ export default function Imposter() {
   const customReady = customEntries(customPairs);
   const pool = isCustom ? customReady : builtInPool(category, level);
 
+  // The clock only ticks while it is running and time is left; hitting 0 stops it by itself.
+  const ticking = running && secs > 0;
   useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => setSecs((s) => (s <= 1 ? (setRunning(false), 0) : s - 1)), 1000);
+    if (!ticking) return;
+    const id = setInterval(() => setSecs((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(id);
-  }, [running]);
+  }, [ticking]);
+
+  // Beep once when the discussion time runs out.
+  useEffect(() => {
+    if (phase === "discuss" && secs === 0) sfx.go();
+  }, [phase, secs]);
 
   function start(replay = false) {
     if (!pool.length) return;
@@ -99,7 +108,10 @@ export default function Imposter() {
     sfx.tap();
     setFlipped(false);
     if (turn + 1 < players.length) { setTurn(turn + 1); setPhase("pass"); }
-    else { setSecs(DISCUSS_SECONDS); setRunning(false); setPhase("discuss"); }
+    else {
+      // The discussion clock starts straight away; it can be paused.
+      setSecs(DISCUSS_SECONDS); setTotal(DISCUSS_SECONDS); setRunning(true); setPhase("discuss");
+    }
   }
 
   if (phase === "setup") {
@@ -204,32 +216,30 @@ export default function Imposter() {
   if (phase === "discuss") {
     const mm = Math.floor(secs / 60);
     const ss = String(secs % 60).padStart(2, "0");
-    const R = 84;
-    const C = 2 * Math.PI * R;
     return (
       <Enter key="discuss" className="grid gap-6 text-center">
         <div className="mx-auto flex w-fit items-center gap-3 rounded-2xl bg-lav-soft py-2 pl-2 pr-5">
           <PlayerAvatar index={round.starter} size={44} />
           <p className="text-left"><span className="font-bold">{players[round.starter]}</span> goes first</p>
         </div>
-        <div className="relative mx-auto size-56" role="timer" aria-label={`${mm} minutes ${ss} seconds left`}>
-          <svg viewBox="0 0 200 200" className="size-full -rotate-90" aria-hidden="true">
-            <circle cx="100" cy="100" r={R} fill="none" strokeWidth="14" className="stroke-line" />
-            <circle
-              cx="100" cy="100" r={R} fill="none" strokeWidth="14" strokeLinecap="round"
-              className="stroke-lav-strong transition-[stroke-dashoffset] duration-1000 ease-linear motion-reduce:transition-none"
-              strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(secs / DISCUSS_SECONDS, 1))}
-            />
-          </svg>
-          <span className="absolute inset-0 grid place-items-center font-display text-5xl font-extrabold tabular-nums">{mm}:{ss}</span>
-        </div>
+        <TimerRing progress={secs / total} size={224} stroke={14} tickMs={1000} label={secs === 0 ? "Time is up" : `${mm} minutes ${ss} seconds left`}>
+          <div>
+            <span className="block font-display text-5xl font-extrabold tabular-nums">{mm}:{ss}</span>
+            <span className="block text-sm font-semibold text-muted">{secs === 0 ? "Time’s up" : ticking ? "Discussing" : "Paused"}</span>
+          </div>
+        </TimerRing>
         <p className="text-muted">One clue each about your word. Not too obvious, not too vague. Then vote out loud.</p>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" className={button("ghost")} disabled={secs === 0} onClick={() => { sfx.tap(); setRunning(!running); }}>
-            {running ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-            {running ? "Pause" : "Timer"}
+            {ticking ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+            {ticking ? "Pause" : "Resume"}
           </button>
-          <button type="button" className={button("ghost")} onClick={() => { sfx.tap(); setSecs((s) => s + 30); }}>+30 sec</button>
+          <button
+            type="button" className={button("ghost")}
+            onClick={() => { sfx.tap(); setSecs((s) => s + 30); setTotal((t) => t + 30); }}
+          >
+            +30 sec
+          </button>
         </div>
         <button type="button" className={button("primary", "xl", "w-full")} onClick={() => {
           setRunning(false); sfx.win(); setPhase("result");

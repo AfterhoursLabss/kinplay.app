@@ -6,6 +6,7 @@ import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
 import Segmented from "@/components/game/Segmented";
+import TimerRing from "@/components/game/TimerRing";
 import { sfx } from "@/lib/feedback";
 import { track } from "@/lib/analytics";
 import { randInt, shuffle } from "@/lib/random";
@@ -24,7 +25,7 @@ const prompts = [
 ];
 
 const now = () => Date.now();
-const fuseMs = () => (10 + randInt(26)) * 1000;
+const TURN_CHOICES = [5, 8, 12] as const;
 
 function Hearts({ n, total }: { n: number; total: number }) {
   return (
@@ -39,26 +40,33 @@ function Hearts({ n, total }: { n: number; total: number }) {
 export default function PassTheBomb() {
   const [names, setNames] = useState(["Player 1", "Player 2", "Player 3"]);
   const [startLives, setStartLives] = useState(3);
+  const [turnSeconds, setTurnSeconds] = useState<number>(8);
   const [phase, setPhase] = useState<Phase>("setup");
   const [players, setPlayers] = useState<string[]>([]);
   const [lives, setLives] = useState<number[]>([]);
   const [holder, setHolder] = useState(0);
   const [deck, setDeck] = useState<string[]>([]);
   const [cardIdx, setCardIdx] = useState(0);
-  const [explodeAt, setExplodeAt] = useState(0);
+  /** When the current turn runs out. Every pass moves it forward again, so each answer gets the full time. */
+  const [deadline, setDeadline] = useState(0);
+  const [left, setLeft] = useState(1); // fraction of the turn remaining (1 = full, 0 = boom)
 
   useEffect(() => {
     if (phase !== "live") return;
     const id = setInterval(() => {
-      if (now() >= explodeAt) {
+      const remaining = deadline - now();
+      if (remaining <= 0) {
         clearInterval(id);
+        setLeft(0);
         sfx.boom();
         setLives((l) => l.map((v, i) => (i === holder ? v - 1 : v)));
         setPhase("boom");
+      } else {
+        setLeft(remaining / (turnSeconds * 1000));
       }
     }, 100);
     return () => clearInterval(id);
-  }, [phase, explodeAt, holder]);
+  }, [phase, deadline, holder, turnSeconds]);
 
   const nextAlive = (from: number, l: number[]) => {
     for (let step = 1; step <= l.length; step++) {
@@ -71,12 +79,14 @@ export default function PassTheBomb() {
   function newGame(replay = false) {
     sfx.select();
     const list = cleanNames(names);
-    track("game_start", { game_id: "pass-the-bomb", replay, players: list.length, lives: startLives });
+    track("game_start", { game_id: "pass-the-bomb", replay, players: list.length, lives: startLives, turn_seconds: turnSeconds });
     setPlayers(list); setLives(list.map(() => startLives)); setHolder(randInt(list.length));
     setDeck(shuffle(prompts)); setCardIdx(0); setPhase("ready");
   }
-  const light = () => { sfx.go(); setExplodeAt(now() + fuseMs()); setPhase("live"); };
-  const pass = () => { sfx.tap(); setHolder(nextAlive(holder, lives)); setCardIdx((c) => (c + 1) % deck.length); };
+  /** Give the holder a full turn: the timer restarts and the ring refills. */
+  const startTurn = () => { setDeadline(now() + turnSeconds * 1000); setLeft(1); };
+  const light = () => { sfx.go(); startTurn(); setPhase("live"); };
+  const pass = () => { sfx.tap(); startTurn(); setHolder(nextAlive(holder, lives)); setCardIdx((c) => (c + 1) % deck.length); };
   function afterBoom() {
     sfx.tap();
     if (lives.filter((v) => v > 0).length <= 1) {
@@ -110,11 +120,12 @@ export default function PassTheBomb() {
       <Enter key="setup" className="grid gap-6">
         <div className="text-center">
           <p className="font-display text-2xl font-extrabold">Don’t be holding it!</p>
-          <p className="mt-1 text-muted">A hidden fuse is ticking. Answer fast and pass it on.</p>
+          <p className="mt-1 text-muted">Answer before the ring runs out, then pass it on.</p>
         </div>
         <div className={`${panel} grid gap-6`}>
           <PlayerSetup names={names} onChange={setNames} min={2} max={12} />
           <Segmented label="Lives each" options={[1, 2, 3, 5]} value={startLives} onChange={setStartLives} />
+          <Segmented label="Time to answer" options={TURN_CHOICES} value={turnSeconds as (typeof TURN_CHOICES)[number]} onChange={setTurnSeconds} format={(n) => `${n} sec`} />
         </div>
         <button type="button" className={button("primary", "xl", "w-full")} onClick={() => newGame()}>Start</button>
       </Enter>
@@ -138,13 +149,15 @@ export default function PassTheBomb() {
   if (phase === "live") {
     return (
       <div className="grid gap-6 text-center">
-        <motion.div
-          className="mx-auto grid size-32 place-items-center rounded-full bg-night text-white"
-          animate={{ rotate: [-4, 4, -4], scale: [1, 1.06, 1] }} transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
-          aria-hidden="true"
-        >
-          <Bomb size={64} strokeWidth={1.5} />
-        </motion.div>
+        <TimerRing progress={left} size={208} stroke={12} tickMs={100} label={`${Math.ceil(left * turnSeconds)} seconds left to answer`}>
+          <motion.div
+            className="grid size-40 place-items-center rounded-full bg-night text-white"
+            animate={{ rotate: [-4, 4, -4], scale: [1, 1.05, 1] }} transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
+            aria-hidden="true"
+          >
+            <Bomb size={72} strokeWidth={1.5} />
+          </motion.div>
+        </TimerRing>
         <div className={`${panel} !p-5`}>
           <p className="text-sm font-semibold text-muted">Name…</p>
           <AnimatePresence mode="popLayout" initial={false}>

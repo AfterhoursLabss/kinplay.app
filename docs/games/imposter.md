@@ -15,7 +15,7 @@ The related word is what makes it interesting: the imposter has enough to bluff,
 
 1. Enter player names, choose a category, a difficulty (or your own words) and the number of imposters.
 2. The phone shows "Pass the phone to *Name*" with their avatar. That player taps **I'm Name**, then taps the card to flip it and read their word and hint. **Hide and pass it on** unlocks once the card has been flipped.
-3. After the last player, the discussion screen names who speaks first and starts a 3-minute timer (optional).
+3. After the last player, the discussion screen names who speaks first and **starts a 3-minute timer automatically**. A ring around the clock clears away as the time runs out.
 4. Everyone says one clue about their word, discuss, and vote out loud.
 5. Tap **Reveal** to see the imposter(s), the crew word and the imposter word.
 
@@ -47,7 +47,7 @@ setup → pass ⇄ reveal (once per player) → discuss → result
                                    Play again ┴────────┘   (Change setup → setup)
 ```
 
-State (in `Imposter.tsx`): `phase`, `names`, `impostersWanted`, `category`, `tellImposter`, `round` (`{ entry, category, imposters[], starter }`), `turn`, `used` (words already played), `secs`/`running` for the timer.
+State (in `Imposter.tsx`): `phase`, `names`, `impostersWanted`, `category`, `tellImposter`, `round` (`{ entry, category, imposters[], starter }`), `turn`, `used` (words already played), `secs` (time left), `total` (what the ring is measured against) and `running` for the timer.
 
 ## Difficulty
 
@@ -96,7 +96,7 @@ Shared: `PlayerSetup`, `lib/ui.ts`, `lib/random.ts`.
 - Imposters are chosen with a shuffle of player indexes; the starter is random and may or may not be an imposter.
 - The number of imposters is clamped whenever players are removed.
 - Blank names fall back to "Player N".
-- The timer never blocks the game; it's advisory. It stops at 0.
+- The timer never blocks the game; it's advisory. It starts by itself, can be paused and resumed, and "+30 sec" adds time to both the clock and the ring's total (so the ring visibly refills a little). At 0 the ring clears fully, the clock says "Time's up" and a single beep plays; "+30 sec" then restarts it.
 
 ## Ideas
 

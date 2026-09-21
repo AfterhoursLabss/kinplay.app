@@ -56,7 +56,7 @@ Per-game parameters:
 | --- | --- | --- |
 | Imposter | `players`, `imposters`, `category` (`custom` for own words), `difficulty` (`Easy`/`Medium`/`Hard`/`custom`), `tell_role` | `players`, `imposters`, `category`, `difficulty` |
 | Trivia Trail | `players`, `questions_each`, `difficulty` (`Easy`/`Medium`/`Hard`) | `players`, `questions`, `top_score`, `difficulty` |
-| Pass the Bomb | `players`, `lives` | `players`, `lives` |
+| Pass the Bomb | `players`, `lives`, `turn_seconds` | `players`, `lives` |
 | Fast Fingers | `players` (2) | `players`, `winner` (1 or 2), `rounds` |
 | Tile Tumble | `players`, `board` (`Easy`/`Medium`/`Hard`), `pairs` | `players`, `board`, `pairs`, `moves` |
 

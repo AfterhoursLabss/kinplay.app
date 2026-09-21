@@ -34,7 +34,7 @@ src/
     seo/                      JsonLd (structured data script)
     analytics/                AnalyticsProvider (page views), GameAnalytics (game_open/exit)
     game/                     UI shared by games: PlayerSetup, PlayerAvatar, Select, Segmented,
-                              ProgressBar, FeedbackSheet, Enter
+                              ProgressBar, TimerRing, FeedbackSheet, Enter
   games/
     <game-id>/
       index.ts                Re-exports the game's default component
