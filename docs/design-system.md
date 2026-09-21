@@ -128,6 +128,15 @@ Games should feel like Duolingo: chunky, bright, instant, and rewarding.
 - **Sound and haptics:** `sfx.*` from `lib/feedback.ts` (synthesised, no assets). Call it from event handlers. The header's sound toggle mutes it.
 - **Transitions:** wrap each screen in `<Enter key={...}>` so it pops in (about 200ms). Keep everything under 300ms.
 
+## Sound
+
+- **Site-wide click sounds.** `components/layout/ClickSounds.tsx` (mounted once in the root layout) plays a soft click for every button, link, chip, tab, `summary` and `select` on every page, not just in games. Toggles and pressed/unpressed controls (`role="switch"`, `aria-pressed`) get a single softer tone. Plain text, disabled controls and `aria-disabled` elements are silent.
+- **No double sounds.** Games play their own sounds with `sfx.*` inside their handlers. `lib/feedback.ts` records when a game sound played, and the global listener (which runs after React's handlers) stays quiet if one just did. Controls a game does not score (e.g. `Segmented`, add/remove player) fall back to the site click.
+- **Opt out.** Put `data-sfx="off"` on a widget that reacts on `pointerdown` and plays its own sound (the Fast Fingers pads do), so the later `click` doesn't add a second sound.
+- **Mute.** The sound toggle is in the landing navbar and the game header; the choice is remembered (`localStorage["sound-muted"]`). Muting silences everything, and unmuting plays a confirmation tick.
+- Click sounds are sound only (no vibration); the game sounds also vibrate on phones.
+- The listener reads `event.composedPath()` because controls that swap their icon on click (menu, sound toggle) detach the clicked element before the document listener runs.
+
 ## Interaction
 
 - Every clickable element shows a pointer cursor; disabled ones show `not-allowed`. This is set globally in `globals.css` (Tailwind preflight otherwise resets buttons to the default cursor), so new buttons need no extra class.

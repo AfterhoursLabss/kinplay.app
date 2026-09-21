@@ -68,6 +68,7 @@ export default function FastFingers() {
         onPointerDown={() => tap(player)}
         onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tap(player); } }}
         aria-label={`Player ${player + 1} tap pad`}
+        data-sfx="off"
         className={`btn-3d flex min-h-40 flex-1 touch-none select-none flex-col items-center justify-center gap-3 rounded-[2rem] p-4 [--depth:8px] ${tone} ${player === 1 ? "rotate-180" : ""}`}
       >
         <span className="text-sm font-bold opacity-80">Player {player + 1}</span>

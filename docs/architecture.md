@@ -27,7 +27,7 @@ src/
     play/<game-id>/page.tsx   One thin route per game
   components/
     landing/                  Landing-page sections (Hero, GameGrid, GameCard, ...)
-    layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, GameShell
+    layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, ClickSounds, GameShell
     art/                      Decorative SVG: GameArt (game covers), Avatar
     motion/                   Reveal, Float, MotionRoot (Framer Motion helpers)
     seo/                      JsonLd (structured data script)
@@ -46,7 +46,7 @@ src/
     seo.ts                    gameMetadata, gameJsonLd, homeJsonLd
     ui.ts                     button(variant, size), panel, input class strings
     random.ts                 randInt, pick, shuffle
-    feedback.ts               Sound (Web Audio) and haptics: sfx.tap/flip/correct/wrong/win/boom...
+    feedback.ts               Sound (Web Audio) and haptics: sfx.click (site-wide) and tap/flip/correct/wrong/win/boom (games)
 ```
 
 **Rule of thumb:** anything used by exactly one game lives in that game's directory. Once a second game needs it, move it to `components/game/` or `lib/`.

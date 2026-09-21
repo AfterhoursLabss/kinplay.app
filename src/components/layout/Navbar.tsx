@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CircleHelp, Info, LayoutGrid, Menu, X } from "lucide-react";
 import Logo from "@/components/layout/Logo";
+import SoundToggle from "@/components/layout/SoundToggle";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { button } from "@/lib/ui";
 
@@ -44,6 +45,7 @@ export default function Navbar() {
             ))}
           </ul>
           <div className="flex shrink-0 items-center gap-2">
+            <SoundToggle />
             <ThemeToggle />
             <span className="hidden sm:block"><a href="#games" className={`${button("primary", "sm")} whitespace-nowrap`}>Play Now</a></span>
             <button
