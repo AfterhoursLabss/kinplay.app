@@ -94,6 +94,7 @@ export default function Page() {
 
 - `src/data/games.ts` is the single source for the catalogue (`Game[]`). Each entry has `status: "live" | "soon"`. `live` cards link to `href` (`/play/<id>`), `soon` cards render as non-clickable teasers.
 - `src/lib/catalogue.ts` exposes `liveGames` (status `live`), `parsePlayers` and `livePlayerRange`. Anything that should only feature playable games builds on it.
+- **Sharing:** each live game card has a `ShareButton` (native share sheet, else copy link) pointing at `/play/<id>`, whose metadata and cover are that game's own.
 - **Hero shelf:** the floating cards in `Hero.tsx` are the live games, not a fixed list. They start with the first three and swap one card every ~3.6s so every live game gets shown (the loop is skipped under reduced motion; the first render is deterministic, so there is no hydration mismatch). Making a game live adds it to the rotation automatically.
 - `GameGrid` accepts an optional `games` prop, so swapping the hardcoded array for an API later is a one-line change at the call site.
 - Game content (words, questions, prompts) is TypeScript data next to the game. Nothing is fetched.

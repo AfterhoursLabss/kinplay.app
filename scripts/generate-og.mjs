@@ -55,19 +55,23 @@ function home(games) {
   </body>`;
 }
 
-function gamePage(g) {
+function gamePage(g, others) {
   const tone = { Party: "#FFE9EE", Strategy: "#E4F3EE", Trivia: "#ECE9FD", Casual: "#FFF1D2", Multiplayer: "#FFE6D6" }[g.category] ?? "#ECE9FD";
+  const [o1, o2] = others;
+  const size = g.title.length > 12 ? 76 : 88;
   return `${FONTS}<style>${CSS}</style><body>
-    <div class="blob" style="right:-160px;top:-180px;width:660px;height:660px;background:#ECE9FD"></div>
-    <div class="blob" style="right:-40px;bottom:-170px;width:380px;height:380px;background:#FFE9EE"></div>
-    <div class="blob" style="right:92px;top:58px;width:110px;height:110px;background:#FFD98E"></div>
-    <div style="position:absolute;left:80px;top:60px" class="brand"><div style="width:52px;height:52px">${mark}</div><span class="d" style="font-size:42px">Kinplay</span></div>
-    <div style="position:absolute;left:80px;top:170px;width:560px">
-      <div class="d" style="font-size:${g.title.length > 11 ? 88 : 104}px;line-height:1">${g.title}</div>
-      <p style="margin-top:26px;font-size:31px;line-height:1.35;color:#777384">${g.description}</p>
+    <div class="blob" style="right:-140px;top:-160px;width:640px;height:640px;background:#ECE9FD"></div>
+    <div class="blob" style="right:40px;bottom:-150px;width:340px;height:340px;background:#FFE9EE"></div>
+    <div class="blob" style="right:60px;top:70px;width:110px;height:110px;background:#FFD98E"></div>
+    <div style="position:absolute;left:84px;top:64px" class="brand"><div style="width:72px;height:72px">${mark}</div><span class="d" style="font-size:60px">Kinplay</span></div>
+    <div style="position:absolute;left:84px;top:178px;width:620px">
+      <div class="d" style="font-size:${size}px;line-height:1.04;white-space:nowrap"><span style="position:relative;display:inline-block">${g.title}<svg style="position:absolute;left:0;bottom:-4px;width:100%;height:18px" viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 9 Q50 1 100 8 T198 6" stroke="#FFB7C5" stroke-width="10" stroke-linecap="round" fill="none"/></svg></span></div>
+      <p style="margin-top:38px;font-size:30px;line-height:1.35;color:#777384;max-width:540px">${g.description}</p>
     </div>
-    <div style="position:absolute;left:80px;bottom:58px;display:flex;gap:12px">${chip(g.category, tone)}${chip(g.players, "#E4F3EE")}${chip("Free · one phone", "#FFF1D2")}</div>
-    ${card(g, "left:660px;top:120px;transform:rotate(-4deg)", 470)}
+    <div style="position:absolute;left:84px;bottom:56px;display:flex;gap:12px">${chip(g.category, tone)}${chip(g.players, "#E4F3EE")}${chip("Free · one phone", "#FFF1D2")}</div>
+    ${o1 ? card(o1, "left:760px;top:34px;transform:rotate(-6deg)", 236) : ""}
+    ${o2 ? card(o2, "left:976px;top:118px;transform:rotate(6deg)", 214) : ""}
+    ${card(g, "left:712px;top:318px;transform:rotate(-3deg)", 300)}
   </body>`;
 }
 
@@ -105,7 +109,11 @@ try {
 
   await mkdir(resolve(PUBLIC, "og"), { recursive: true });
   await shoot(home(games), "og.png");
-  for (const g of games.filter((x) => x.live)) await shoot(gamePage(g), `og/${g.id}.png`);
+  const live = games.filter((x) => x.live);
+  for (const [i, g] of live.entries()) {
+    const others = [1, 2].map((n) => live[(i + n) % live.length]).filter((o) => o && o.id !== g.id);
+    await shoot(gamePage(g, others), `og/${g.id}.png`);
+  }
 } finally {
   await browser.close();
 }

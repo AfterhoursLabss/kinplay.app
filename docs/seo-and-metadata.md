@@ -42,7 +42,12 @@ Open Graph objects replace (not merge with) the parent's, so `gameMetadata` sets
 
 ## Cover images
 
-`npm run og` renders the home cover and one cover per playable game (1200×630) with the logo, tagline, chips and the real game artwork. It reads game names, descriptions, player counts and artwork from the running site's game cards, so the catalogue stays the single source of truth.
+`npm run og` renders the home cover and one cover per playable game (1200×630). All of them share one design: logo top-left, a big headline with the pink underline, a short line of copy, pill chips, and a cluster of tilted game cards on a lavender blob.
+
+- **Home cover** (`public/og.png`): headline "Games are better together." with three live games in the cluster.
+- **Game covers** (`public/og/<game-id>.png`, their own directory): the headline is the game name, the copy is its description, the chips are its category, player count and "Free · one phone", and that game is the front card of the cluster with two other live games behind it.
+
+It reads game names, descriptions, player counts and artwork from the running site's game cards, so the catalogue stays the single source of truth. **That means the wording in `src/data/games.ts` (description, `players`) is what appears in link previews, search results and structured data, so keep it accurate for each live game.**
 
 ```bash
 npm run dev                     # terminal 1
@@ -53,6 +58,12 @@ OG_BASE=http://localhost:3000 npm run og   # terminal 2
 - The script loads Bricolage Grotesque and DM Sans from Google Fonts while rendering, so it needs internet.
 - Re-run it whenever a game is added or changed, or the tagline/logo changes, and commit the PNGs.
 - Layout and colours are the template strings inside the script; they use the same palette as the app (light theme).
+
+## Sharing a game link
+
+Every live game card on the landing page has a share button (`components/landing/ShareButton.tsx`). It opens the phone's native share sheet, or copies the link on desktop ("Link copied"). The link is the game's own page (`/play/<id>`), so what people see in chats and social feeds is that game's title, description and cover from `gameMetadata` and `public/og/<id>.png`, not the home page's. This needs `NEXT_PUBLIC_SITE_URL` to be set in production so the image URL is absolute.
+
+To check a preview, paste the link into a chat app or a validator such as the Facebook Sharing Debugger or opengraph.xyz. Chat apps cache previews, so re-check after regenerating a cover with a new URL or a cache-busting query.
 
 ## Checklist when adding a game
 
