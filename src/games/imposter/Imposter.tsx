@@ -1,8 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Eye, Pause, Play, RotateCcw, VenetianMask } from "lucide-react";
+import Enter from "@/components/game/Enter";
+import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import ProgressBar from "@/components/game/ProgressBar";
+import Segmented from "@/components/game/Segmented";
+import Select from "@/components/game/Select";
+import { sfx } from "@/lib/feedback";
 import { pick, randInt, shuffle } from "@/lib/random";
-import { btnGhost, btnPrimary, panel } from "@/lib/ui";
+import { button, panel } from "@/lib/ui";
 import { ALL_CATEGORIES, wordCategories, type WordEntry } from "./words";
 
 type Phase = "setup" | "pass" | "reveal" | "discuss" | "result";
@@ -19,6 +26,7 @@ export default function Imposter() {
   const [tellImposter, setTellImposter] = useState(true);
   const [round, setRound] = useState<Round | null>(null);
   const [turn, setTurn] = useState(0);
+  const [flipped, setFlipped] = useState(false);
   const [used, setUsed] = useState<string[]>([]);
   const [secs, setSecs] = useState(DISCUSS_SECONDS);
   const [running, setRunning] = useState(false);
@@ -33,6 +41,7 @@ export default function Imposter() {
   }, [running]);
 
   function start() {
+    sfx.select();
     const pool = wordCategories
       .filter((c) => category === ALL_CATEGORIES || c.name === category)
       .flatMap((c) => c.entries.map((entry) => ({ entry, category: c.name })));
@@ -44,50 +53,46 @@ export default function Imposter() {
       imposters: shuffle(Array.from({ length: players.length }, (_, i) => i)).slice(0, imposterCount),
       starter: randInt(players.length),
     });
-    setTurn(0);
-    setPhase("pass");
+    setTurn(0); setFlipped(false); setPhase("pass");
   }
 
   function next() {
+    sfx.tap();
+    setFlipped(false);
     if (turn + 1 < players.length) { setTurn(turn + 1); setPhase("pass"); }
     else { setSecs(DISCUSS_SECONDS); setRunning(false); setPhase("discuss"); }
   }
 
   if (phase === "setup") {
-    const count = players.length;
     return (
-      <div className={`${panel} grid gap-7`}>
-        <PlayerSetup names={names} onChange={setNames} min={3} max={12} />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <label className="grid gap-2 font-display text-lg font-bold">
-            Category
-            <select
-              value={category} onChange={(e) => setCategory(e.target.value)}
-              className="min-h-11 rounded-2xl border-2 border-line bg-cream px-3 font-sans text-base font-normal"
-            >
-              {[ALL_CATEGORIES, ...wordCategories.map((c) => c.name)].map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
-          <label className="grid gap-2 font-display text-lg font-bold">
-            Imposters
-            <select
-              value={imposterCount} onChange={(e) => setImpostersWanted(+e.target.value)}
-              className="min-h-11 rounded-2xl border-2 border-line bg-cream px-3 font-sans text-base font-normal"
-            >
-              {Array.from({ length: maxImposters(count) }, (_, i) => i + 1).map((n) => <option key={n}>{n}</option>)}
-            </select>
-          </label>
+      <Enter key="setup" className="grid gap-6">
+        <div className="text-center">
+          <VenetianMask size={44} strokeWidth={1.75} className="mx-auto text-lav-text" aria-hidden="true" />
+          <p className="mt-2 font-display text-2xl font-extrabold">Who’s the odd one out?</p>
+          <p className="mt-1 text-muted">Everyone gets a word. One of you got a different one.</p>
         </div>
-        <label className="flex cursor-pointer items-start gap-3">
-          <input type="checkbox" checked={tellImposter} onChange={(e) => setTellImposter(e.target.checked)} className="mt-1 size-5 accent-[#6d5de8]" />
-          <span>
-            <span className="font-semibold">Tell imposters their role</span>
-            <span className="block text-muted">Off = sneaky mode. Imposters get a look-alike word and don’t know they’re different.</span>
-          </span>
-        </label>
-        <button type="button" className={btnPrimary} onClick={start}>Deal the words</button>
+        <div className={`${panel} grid gap-6`}>
+          <PlayerSetup names={names} onChange={setNames} min={3} max={12} />
+          <Select label="Category" value={category} onChange={setCategory}>
+            {[ALL_CATEGORIES, ...wordCategories.map((c) => c.name)].map((c) => <option key={c}>{c}</option>)}
+          </Select>
+          <Segmented label="Imposters" options={Array.from({ length: maxImposters(players.length) }, (_, i) => i + 1)} value={imposterCount} onChange={setImpostersWanted} />
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="font-semibold">Tell imposters their role</p>
+              <p className="text-sm text-muted">Off = sneaky mode. They won’t know they’re different.</p>
+            </div>
+            <button
+              type="button" role="switch" aria-checked={tellImposter} aria-label="Tell imposters their role" onClick={() => { sfx.tap(); setTellImposter(!tellImposter); }}
+              className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${tellImposter ? "bg-lav-strong" : "bg-line"}`}
+            >
+              <span className={`absolute left-1 top-1 size-6 rounded-full bg-white shadow transition-transform ${tellImposter ? "translate-x-6" : ""}`} />
+            </button>
+          </div>
+        </div>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Deal the words</button>
         <Rules />
-      </div>
+      </Enter>
     );
   }
 
@@ -96,12 +101,16 @@ export default function Imposter() {
 
   if (phase === "pass") {
     return (
-      <div className={`${panel} text-center`}>
-        <p className="text-muted">Pass the phone to</p>
-        <p className="mt-2 font-display text-5xl font-extrabold">{players[turn]}</p>
-        <p className="mt-2 text-muted">{turn + 1} of {players.length}. Make sure nobody else is looking.</p>
-        <button type="button" className={`${btnPrimary} mt-8`} onClick={() => setPhase("reveal")}>Show my word</button>
-      </div>
+      <Enter key={`pass${turn}`} className="text-center">
+        <ProgressBar value={turn / players.length} label="Players who have seen their word" />
+        <PlayerAvatar index={turn} size={128} className="mx-auto mt-10 ring-4 ring-card" />
+        <p className="mt-6 text-muted">Pass the phone to</p>
+        <p className="break-words font-display text-5xl font-extrabold">{players[turn]}</p>
+        <p className="mt-2 text-muted">{turn + 1} of {players.length}. Keep the screen hidden from everyone else.</p>
+        <button type="button" className={button("primary", "xl", "mt-8 w-full")} onClick={() => { sfx.tap(); setPhase("reveal"); }}>
+          I’m {players[turn]}
+        </button>
+      </Enter>
     );
   }
 
@@ -110,43 +119,87 @@ export default function Imposter() {
     const hint = isImposter ? round.entry.relatedHint : round.entry.hint;
     const last = turn + 1 === players.length;
     return (
-      <div className={`${panel} text-center`}>
-        <p className="text-sm font-semibold text-muted">{players[turn]}, your secret word</p>
-        {isImposter && tellImposter && (
-          <p className="mx-auto mt-3 w-fit rounded-full bg-pink-soft px-4 py-1.5 text-sm font-bold">You are the imposter. Blend in.</p>
-        )}
-        <p className="mt-4 font-display text-5xl font-extrabold text-lav-text sm:text-6xl">{word}</p>
-        <p className="mt-4 text-lg">Hint: <span className="text-muted">{hint}</span></p>
-        <p className="mt-1 text-sm text-muted">Category: {round.category}</p>
-        <button type="button" className={`${btnPrimary} mt-8`} onClick={next}>
-          {last ? "Hide & start the round" : "Hide & pass it on"}
+      <Enter key={`reveal${turn}`} className="text-center">
+        <ProgressBar value={(turn + 0.5) / players.length} label="Players who have seen their word" />
+        <p className="mt-5 font-semibold text-muted">{players[turn]}, tap the card</p>
+        <button
+          type="button" aria-pressed={flipped} aria-label={flipped ? "Hide my word" : "Reveal my word"}
+          onClick={() => { sfx.flip(); setFlipped(!flipped); }}
+          className="mt-4 block w-full [perspective:1000px]"
+        >
+          <span className={`relative block h-80 w-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:duration-0 ${flipped ? "[transform:rotateY(180deg)]" : ""}`}>
+            <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[2rem] bg-lav-strong text-white shadow-[0_6px_0_0_var(--lav-edge)] [backface-visibility:hidden]">
+              <Eye size={48} strokeWidth={1.75} aria-hidden="true" />
+              <span className="font-display text-2xl font-extrabold">Tap to reveal</span>
+            </span>
+            <span
+              aria-hidden={!flipped}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-[2rem] border-2 border-line bg-card p-6 shadow-[0_6px_0_0_var(--line)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+            >
+              {isImposter && tellImposter && (
+                <span className="mb-1 rounded-full bg-pink px-4 py-1.5 text-sm font-bold text-night">You are the imposter. Blend in.</span>
+              )}
+              <span className="text-sm font-semibold text-muted">Your word</span>
+              <span className="break-words font-display text-5xl font-extrabold text-lav-text">{word}</span>
+              <span className="mt-2 text-lg">Hint: <span className="text-muted">{hint}</span></span>
+              <span className="text-sm text-muted">Category: {round.category}</span>
+            </span>
+          </span>
         </button>
-      </div>
+        <button type="button" disabled={!flipped} className={button("primary", "xl", "mt-6 w-full")} onClick={next}>
+          {last ? "Hide and start the round" : "Hide and pass it on"}
+        </button>
+      </Enter>
     );
   }
 
   if (phase === "discuss") {
-    const mm = String(Math.floor(secs / 60)).padStart(1, "0");
+    const mm = Math.floor(secs / 60);
     const ss = String(secs % 60).padStart(2, "0");
+    const R = 84;
+    const C = 2 * Math.PI * R;
     return (
-      <div className={`${panel} text-center`}>
-        <p className="text-muted">{players[round.starter]} goes first</p>
-        <p className="mt-3 text-lg">Take turns giving one clue about your word. Not too obvious, not too vague. Then vote on who’s the odd one out.</p>
-        <p className="mt-6 font-display text-6xl font-extrabold tabular-nums" role="timer" aria-label={`${mm} minutes ${ss} seconds left`}>{mm}:{ss}</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <button type="button" className={btnGhost} onClick={() => setRunning((r) => !r)} disabled={secs === 0}>{running ? "Pause" : "Start timer"}</button>
-          <button type="button" className={btnGhost} onClick={() => setSecs((s) => s + 30)}>+30s</button>
+      <Enter key="discuss" className="grid gap-6 text-center">
+        <div className="mx-auto flex w-fit items-center gap-3 rounded-2xl bg-lav-soft py-2 pl-2 pr-5">
+          <PlayerAvatar index={round.starter} size={44} />
+          <p className="text-left"><span className="font-bold">{players[round.starter]}</span> goes first</p>
         </div>
-        <button type="button" className={`${btnPrimary} mt-8`} onClick={() => { setRunning(false); setPhase("result"); }}>We’ve voted. Reveal!</button>
-      </div>
+        <div className="relative mx-auto size-56" role="timer" aria-label={`${mm} minutes ${ss} seconds left`}>
+          <svg viewBox="0 0 200 200" className="size-full -rotate-90" aria-hidden="true">
+            <circle cx="100" cy="100" r={R} fill="none" strokeWidth="14" className="stroke-line" />
+            <circle
+              cx="100" cy="100" r={R} fill="none" strokeWidth="14" strokeLinecap="round"
+              className="stroke-lav-strong transition-[stroke-dashoffset] duration-1000 ease-linear motion-reduce:transition-none"
+              strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(secs / DISCUSS_SECONDS, 1))}
+            />
+          </svg>
+          <span className="absolute inset-0 grid place-items-center font-display text-5xl font-extrabold tabular-nums">{mm}:{ss}</span>
+        </div>
+        <p className="text-muted">One clue each about your word. Not too obvious, not too vague. Then vote out loud.</p>
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" className={button("ghost")} disabled={secs === 0} onClick={() => { sfx.tap(); setRunning(!running); }}>
+            {running ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+            {running ? "Pause" : "Timer"}
+          </button>
+          <button type="button" className={button("ghost")} onClick={() => { sfx.tap(); setSecs((s) => s + 30); }}>+30 sec</button>
+        </div>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => { setRunning(false); sfx.win(); setPhase("result"); }}>
+          We voted. Reveal!
+        </button>
+      </Enter>
     );
   }
 
   return (
-    <div className={`${panel} text-center`}>
-      <p className="text-muted">{round.imposters.length > 1 ? "The imposters were" : "The imposter was"}</p>
-      <p className="mt-2 font-display text-4xl font-extrabold sm:text-5xl">{round.imposters.map((i) => players[i]).join(" & ")}</p>
-      <dl className="mt-6 grid gap-3 text-left sm:grid-cols-2">
+    <Enter key="result" className="grid gap-6 text-center">
+      <div>
+        <p className="text-muted">{round.imposters.length > 1 ? "The imposters were" : "The imposter was"}</p>
+        <div className="mt-3 flex justify-center gap-3">
+          {round.imposters.map((i) => <PlayerAvatar key={i} index={i} size={88} className="ring-4 ring-pink" />)}
+        </div>
+        <p className="mt-3 font-display text-4xl font-extrabold">{round.imposters.map((i) => players[i]).join(" & ")}</p>
+      </div>
+      <dl className="grid gap-3 text-left">
         <div className="rounded-3xl bg-mint-soft p-5">
           <dt className="text-sm font-semibold text-muted">Crew word</dt>
           <dd className="mt-1 font-display text-2xl font-bold">{round.entry.word}</dd>
@@ -158,18 +211,20 @@ export default function Imposter() {
           <dd className="text-muted">{round.entry.relatedHint}</dd>
         </div>
       </dl>
-      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <button type="button" className={btnPrimary} onClick={start}>Play again</button>
-        <button type="button" className={btnGhost} onClick={() => setPhase("setup")}>Change setup</button>
+      <div className="grid gap-3">
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Play again</button>
+        <button type="button" className={button("ghost", "md", "w-full")} onClick={() => setPhase("setup")}>
+          <RotateCcw size={18} aria-hidden="true" /> Change setup
+        </button>
       </div>
-    </div>
+    </Enter>
   );
 }
 
 function Rules() {
   return (
     <details className="rounded-2xl bg-lav-soft px-4 py-3">
-      <summary className="cursor-pointer font-semibold">How to play</summary>
+      <summary className="font-bold">How to play</summary>
       <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted">
         <li>Pass the phone around. Everyone privately sees a word and a hint.</li>
         <li>Most players share the same word. The imposter gets a look-alike word with its own hint.</li>
