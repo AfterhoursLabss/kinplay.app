@@ -46,6 +46,7 @@ None.
 
 ## Interaction and feel
 
+- **Result:** the winning four discs pulse for about 1.5 s (0.8 s for a draw), then the result card **replaces the board**. The board also grows on desktop (up to 38 rem, limited by the window height).
 - Discs fall in with a springy drop from the top of the board; the last disc is the only one that animates.
 - Each disc carries a shape as well as a colour (player 1: a solid dot, player 2: a ring) so the players can be told apart without seeing colour.
 - Column buttons highlight on hover/focus and show a drop arrow; full columns are disabled. Keyboard: Tab to a column and press Enter, or press 1–7 anywhere.

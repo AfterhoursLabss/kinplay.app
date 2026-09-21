@@ -5,6 +5,7 @@ import { Circle, CircleHelp, Clover, Diamond, Flame, Flower2, Heart, Moon, Rotat
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import ResultCard from "@/components/game/ResultCard";
 import ProgressBar from "@/components/game/ProgressBar";
 import Segmented from "@/components/game/Segmented";
 import { sfx } from "@/lib/feedback";
@@ -108,16 +109,52 @@ export default function TileTumble() {
   const winners = players.filter((_, i) => scores[i] === top);
   const starCount = moves <= cfg.pairs + 2 ? 3 : moves <= Math.round(cfg.pairs * 1.6) ? 2 : 1;
 
+  // When every pair is found, the result card takes the place of the board.
+  if (done) {
+    const order = players.map((name, i) => ({ name, i, score: scores[i] })).sort((a, b) => b.score - a.score);
+    return (
+      <ResultCard
+        icon={solo ? (
+          <div className="flex justify-center gap-1" role="img" aria-label={`${starCount} of 3 stars`}>
+            {[0, 1, 2].map((n) => (
+              <motion.span key={n} initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 320, damping: 14, delay: 0.2 + n * 0.15 }}>
+                <Star size={52} strokeWidth={1.75} className={n < starCount ? "text-sun" : "text-line"} fill={n < starCount ? "currentColor" : "none"} aria-hidden="true" />
+              </motion.span>
+            ))}
+          </div>
+        ) : <Trophy size={64} strokeWidth={1.5} className="text-sun" fill="currentColor" aria-hidden="true" />}
+        title={solo ? `Cleared in ${moves} moves` : winners.length > 1 ? `Tie: ${winners.join(" & ")}` : `${winners[0]} wins!`}
+        subtitle={solo ? `All ${cfg.pairs} pairs found.` : `${moves} moves to find all ${cfg.pairs} pairs.`}
+        actions={[
+          { label: "Play again", onClick: () => start(true) },
+          { label: "Change setup", onClick: () => { sfx.tap(); setTiles(null); }, icon: <RotateCcw size={18} aria-hidden="true" /> },
+        ]}
+      >
+        {!solo && (
+          <ol className="grid gap-2 text-left">
+            {order.map((p) => (
+              <li key={p.i} className={`flex items-center gap-3 rounded-2xl border-2 px-3 py-2 ${p.score === top ? "border-sun bg-sun-soft" : "border-line bg-card"}`}>
+                <PlayerAvatar index={p.i} size={34} />
+                <span className="flex-1 font-bold">{p.name}</span>
+                <span className="font-display text-xl font-extrabold tabular-nums">{p.score} {p.score === 1 ? "pair" : "pairs"}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </ResultCard>
+    );
+  }
+
   return (
     <Enter key="board" className="grid gap-5">
       <ProgressBar value={found / cfg.pairs} label={`${found} of ${cfg.pairs} pairs found`} />
       <div className="flex items-center gap-3">
         <PlayerAvatar index={turn} size={44} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-bold leading-tight">{done ? "All matched!" : solo ? "Your turn" : `${players[turn]}’s turn`}</p>
+          <p className="truncate font-bold leading-tight">{solo ? "Your turn" : `${players[turn]}’s turn`}</p>
           <p className="text-sm text-muted">{found} of {cfg.pairs} pairs · {moves} {moves === 1 ? "move" : "moves"}</p>
         </div>
-        {combo > 1 && !done && (
+        {combo > 1 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-peach-soft px-3 py-1.5 font-bold" aria-label={`Combo ${combo}`}>
             <Flame size={18} className="text-peach" fill="currentColor" aria-hidden="true" /> {combo}
           </span>
@@ -126,7 +163,7 @@ export default function TileTumble() {
       {!solo && (
         <ul className="flex flex-wrap gap-2 text-sm" aria-label="Scores">
           {players.map((n, i) => (
-            <li key={i} className={`flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 ${i === turn && !done ? "bg-sun-soft font-bold ring-2 ring-sun" : "border border-line bg-card"}`}>
+            <li key={i} className={`flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 ${i === turn ? "bg-sun-soft font-bold ring-2 ring-sun" : "border border-line bg-card"}`}>
               <PlayerAvatar index={i} size={24} /> {n}: {scores[i]}
             </li>
           ))}
@@ -158,33 +195,6 @@ export default function TileTumble() {
           );
         })}
       </div>
-      {done && (
-        <Enter key="done" className="grid gap-4 text-center" delay={0.25}>
-          {solo ? (
-            <div>
-              <div className="flex justify-center gap-1" role="img" aria-label={`${starCount} of 3 stars`}>
-                {[0, 1, 2].map((s) => (
-                  <motion.span key={s} initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 320, damping: 14, delay: 0.3 + s * 0.15 }}>
-                    <Star size={48} strokeWidth={1.75} className={s < starCount ? "text-sun" : "text-line"} fill={s < starCount ? "currentColor" : "none"} aria-hidden="true" />
-                  </motion.span>
-                ))}
-              </div>
-              <p className="mt-2 font-display text-3xl font-extrabold">Cleared in {moves} moves</p>
-            </div>
-          ) : (
-            <div>
-              <Trophy size={56} strokeWidth={1.5} className="mx-auto text-sun" fill="currentColor" aria-hidden="true" />
-              <p className="mt-2 font-display text-3xl font-extrabold">{winners.length > 1 ? `Tie: ${winners.join(" & ")}` : `${winners[0]} wins!`}</p>
-            </div>
-          )}
-          <div className="grid gap-3">
-            <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start(true)}>Play again</button>
-            <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setTiles(null); }}>
-              <RotateCcw size={18} aria-hidden="true" /> Change setup
-            </button>
-          </div>
-        </Enter>
-      )}
     </Enter>
   );
 }

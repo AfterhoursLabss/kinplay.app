@@ -5,6 +5,7 @@ import { Bot, ChevronDown, Handshake, RotateCcw, Trophy } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import ResultCard from "@/components/game/ResultCard";
 import Segmented from "@/components/game/Segmented";
 import { track } from "@/lib/analytics";
 import { sfx } from "@/lib/feedback";
@@ -55,6 +56,7 @@ export default function FourInARow() {
   const [screen, setScreen] = useState<"setup" | "game">("setup");
   const [starter, setStarter] = useState<Player>(1);
   const [game, setGame] = useState<Game>(() => fresh(1, 1));
+  const [showResult, setShowResult] = useState(false); // the card appears after the winning line has been shown
   const cpu = mode === "Vs computer";
   const labels = cpu ? [cleanNames(names)[0], "Computer"] : cleanNames(names).slice(0, 2);
   const cpuTurn = cpu && game.turn === 2 && game.status === "playing";
@@ -64,6 +66,7 @@ export default function FourInARow() {
     const first: Player = replay ? other(starter) : 1;
     setStarter(first);
     setGame(fresh(first, randomSeed()));
+    setShowResult(false);
     track("game_start", { game_id: "four-in-a-row", replay, mode, difficulty: cpu ? level : undefined });
     setScreen("game");
   }
@@ -100,6 +103,13 @@ export default function FourInARow() {
     return () => window.removeEventListener("keydown", onKey);
   }, [screen, game.status, game.board, cpuTurn]);
 
+  // Give the winning line a moment to shine before the result card replaces the board.
+  useEffect(() => {
+    if (screen !== "game" || game.status === "playing") return;
+    const id = window.setTimeout(() => setShowResult(true), game.status === "won" ? 1500 : 800);
+    return () => window.clearTimeout(id);
+  }, [screen, game.status]);
+
   // Result: sound and analytics, once per finished game.
   useEffect(() => {
     if (screen !== "game" || game.status === "playing") return;
@@ -134,6 +144,24 @@ export default function FourInARow() {
   }
 
   const over = game.status !== "playing";
+
+  // When the game ends, the result card takes the place of the board.
+  if (over && showResult) {
+    const draw = game.status === "draw";
+    return (
+      <ResultCard
+        icon={draw
+          ? <Handshake size={56} strokeWidth={1.5} className="text-lav-text" aria-hidden="true" />
+          : <Trophy size={64} strokeWidth={1.5} className="text-sun" fill="currentColor" aria-hidden="true" />}
+        title={draw ? "It’s a draw!" : cpu && game.winner === 2 ? "The computer wins" : `${labels[game.winner! - 1]} wins!`}
+        subtitle={draw ? `The board filled up after ${game.moves} moves.` : `Four in a row after ${game.moves} moves.`}
+        actions={[
+          { label: "Play again", onClick: () => start(true) },
+          { label: "Change setup", onClick: () => { sfx.tap(); setScreen("setup"); }, icon: <RotateCcw size={18} aria-hidden="true" /> },
+        ]}
+      />
+    );
+  }
   const winCells = new Set(game.line.map(([r, c]) => r * COLS + c));
   const chip = (p: Player) => (
     <div className={`flex min-w-0 flex-1 items-center gap-2 rounded-2xl border-2 px-2.5 py-2 ${game.turn === p && !over ? "border-lav-strong bg-lav-soft" : "border-line bg-card"}`}>
@@ -152,7 +180,7 @@ export default function FourInARow() {
     <Enter key="game" className="grid gap-4">
       <div className="flex gap-2">{chip(1)}{chip(2)}</div>
 
-      <div className="relative mx-auto w-full max-w-md rounded-[2rem] bg-lav-strong p-2.5 shadow-[0_8px_0_0_var(--lav-edge)]" data-sfx="off">
+      <div className="relative mx-auto rounded-[2rem] bg-lav-strong p-2.5 shadow-[0_8px_0_0_var(--lav-edge)]" data-sfx="off" style={{ width: "min(100%, 38rem, calc((100dvh - 16rem) * 7 / 6))", minWidth: "min(100%, 18rem)" }}>
         <div className="grid grid-cols-7 gap-1.5 overflow-hidden rounded-3xl" role="group" aria-label="Board: choose a column to drop a disc">
           {Array.from({ length: COLS }, (_, col) => {
             const open = !over && !cpuTurn && canDrop(game.board, col);
@@ -190,26 +218,9 @@ export default function FourInARow() {
         </div>
       </div>
 
-      {over ? (
-        <div className={`${panel} grid gap-4 text-center`} role="status">
-          {game.status === "draw"
-            ? <Handshake size={44} strokeWidth={1.5} className="mx-auto text-lav-text" aria-hidden="true" />
-            : <Trophy size={48} strokeWidth={1.5} className="mx-auto text-sun" fill="currentColor" aria-hidden="true" />}
-          <p className="font-display text-3xl font-extrabold">
-            {game.status === "draw" ? "It’s a draw!" : cpu && game.winner === 2 ? "The computer wins" : `${labels[game.winner! - 1]} wins!`}
-          </p>
-          <div className="grid gap-3">
-            <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start(true)}>Play again</button>
-            <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setScreen("setup"); }}>
-              <RotateCcw size={18} aria-hidden="true" /> Change setup
-            </button>
-          </div>
-        </div>
-      ) : (
-        <p className="text-center font-semibold text-muted" aria-live="polite">
-          {cpuTurn ? "The computer is thinking…" : `${labels[game.turn - 1]}, pick a column. Keys 1 to 7 work too.`}
+      <p className="text-center font-semibold text-muted" aria-live="polite">
+          {over ? (game.status === "draw" ? "It’s a draw." : "Four in a row!") : cpuTurn ? "The computer is thinking…" : `${labels[game.turn - 1]}, pick a column. Keys 1 to 7 work too.`}
         </p>
-      )}
     </Enter>
   );
 }

@@ -52,6 +52,7 @@ Ten faces (Lucide icon + pastel colour) in `TileTumble.tsx`: `Star`, `Heart`, `C
 - Progress bar of pairs found, with a moves counter.
 - Combo chip (flame) when the same player makes consecutive matches.
 - Matched tiles pop, then dim. Sound and haptics on flip, match, miss and win (`lib/feedback.ts`).
+- When every pair is found the result card (stars or standings) **replaces the board**.
 - Solo clears earn 1–3 stars: 3 for `moves ≤ pairs + 2`, 2 for `moves ≤ round(pairs × 1.6)`, otherwise 1.
 - Multiplayer shows avatar score chips; the current player's chip is highlighted.
 

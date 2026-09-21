@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { RotateCcw, Zap } from "lucide-react";
+import { RotateCcw, Trophy, Zap } from "lucide-react";
+import ResultCard from "@/components/game/ResultCard";
 import { sfx } from "@/lib/feedback";
 import { track } from "@/lib/analytics";
 import { randInt } from "@/lib/random";
@@ -89,6 +90,21 @@ export default function FastFingers() {
     );
   }
 
+  // When the match is over, the result card takes the place of the tap pads.
+  if (phase === "over") {
+    const w = result?.winner ?? 0;
+    return (
+      <div className="flex flex-1 items-center">
+        <ResultCard
+          icon={<Trophy size={64} strokeWidth={1.5} className="text-sun" fill="currentColor" aria-hidden="true" />}
+          title={`Player ${w + 1} wins the match!`}
+          subtitle={`${scores[w]} rounds to ${scores[1 - w]}.`}
+          actions={[{ label: "Play again", onClick: () => { sfx.select(); setScores([0, 0]); setResult(null); setPhase("ready"); }, icon: <RotateCcw size={18} aria-hidden="true" /> }]}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-1 flex-col gap-4 pb-2">
       {zone(1)}
@@ -104,14 +120,6 @@ export default function FastFingers() {
           <p className="inline-flex items-center gap-2 font-display text-2xl font-extrabold"><Zap size={22} className="text-sun" fill="currentColor" aria-hidden="true" /> Now!</p>
         )}
         {phase === "round" && <button type="button" className={button("primary", "lg", "w-full")} onClick={begin}>Next round</button>}
-        {phase === "over" && (
-          <>
-            <p className="font-display text-2xl font-extrabold">Player {(result?.winner ?? 0) + 1} wins the match!</p>
-            <button type="button" className={button("primary", "lg", "w-full")} onClick={() => { sfx.select(); setScores([0, 0]); setResult(null); setPhase("ready"); }}>
-              <RotateCcw size={18} aria-hidden="true" /> Play again
-            </button>
-          </>
-        )}
       </div>
       {zone(0)}
     </div>

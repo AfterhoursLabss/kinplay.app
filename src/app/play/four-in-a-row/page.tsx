@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={gameJsonLd("four-in-a-row")} />
-      <GameShell gameId="four-in-a-row" title="Four in a Row" icon={CircleDot}>
+      <GameShell gameId="four-in-a-row" title="Four in a Row" icon={CircleDot} wide>
         <FourInARow />
       </GameShell>
     </>

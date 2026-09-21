@@ -47,6 +47,7 @@ None. The target is the `TARGET = 3` constant.
 
 - Two huge 3D pads fill the screen (the top one rotated 180° with its edge on the player's side). They turn mint on GO, mint/pink for winner/loser.
 - Three score pips per player fill as rounds are won; the winning pad shows the reaction time.
+- When the match is over the result card **replaces the tap pads** (with "Play again").
 - A short beep and vibration mark GO; success and false-start have their own sounds.
 - Needs no setup beyond **Start**; everything is thumb-sized.
 
