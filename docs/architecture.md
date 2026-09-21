@@ -34,7 +34,7 @@ src/
     seo/                      JsonLd (structured data script)
     analytics/                AnalyticsProvider (page views), GameAnalytics (game_open/exit)
     game/                     UI shared by games: PlayerSetup, PlayerAvatar, Select, Segmented,
-                              ProgressBar, TimerRing, FeedbackSheet, Enter
+                              ProgressBar, TimerRing, FeedbackSheet, Die, Enter
   games/
     <game-id>/
       index.ts                Re-exports the game's default component
@@ -50,6 +50,8 @@ src/
     seo.ts                    gameMetadata, gameJsonLd, homeJsonLd
     ui.ts                     button(variant, size), panel, input class strings
     random.ts                 randInt, pick, shuffle
+    prng.ts                   Seeded random for pure game reducers (nextRandom, randomSeed)
+    bestScore.ts              useBestScore: a personal best in localStorage
     levels.ts                 Level ("Easy" | "Medium" | "Hard") shared by Imposter and Trivia Trail
     sessionHistory.ts         loadKeys/saveKeys/takeFresh: "never repeat within a session" helpers
     feedback.ts               Sound (Web Audio) and haptics: sfx.click (site-wide) and tap/flip/correct/wrong/win/boom (games)

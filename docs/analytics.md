@@ -59,6 +59,7 @@ Per-game parameters:
 | Pass the Bomb | `players`, `lives`, `turn_seconds` | `players`, `lives` |
 | Fast Fingers | `players` (2) | `players`, `winner` (1 or 2), `rounds` |
 | Tile Tumble | `players`, `board` (`Easy`/`Medium`/`Hard`), `pairs` | `players`, `board`, `pairs`, `moves` |
+| Snakes & Ladders | `players`, `exact_finish`, `six_again` | `players`, `winner` (1-based), `rolls` (total), `exact_finish`, `six_again` |
 | Snake | `difficulty` (`Easy`/`Medium`/`Hard`), `walls` (`Solid`/`Wrap`) | `score`, `difficulty`, `walls`, `result` (`over`/`won`), `cause` (`wall`/`self`), `length` |
 
 Notes: `game_exit` fires for in-app navigation only. Closing the tab or typing a new address can't be observed reliably, so it undercounts. Fast Fingers `game_start` fires once per match (not per round).

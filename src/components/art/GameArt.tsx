@@ -113,6 +113,20 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="96" cy="58" r="17" fill={C.pink} stroke={C.ink} strokeWidth="4" />
         <path d="M96 42 q4 -12 14 -12" stroke={C.ink} strokeWidth="4" strokeLinecap="round" fill="none" />
       </>);
+    case "ladders":
+      return (<>
+        <rect x="52" y="24" width="216" height="152" rx="16" fill={C.white} stroke={C.ink} strokeWidth="4" />
+        {Array.from({ length: 24 }).map((_, i) => (
+          <rect key={i} x={60 + (i % 6) * 33} y={32 + Math.floor(i / 6) * 35} width="33" height="35" fill={(i + Math.floor(i / 6)) % 2 ? C.lav : C.white} opacity={(i + Math.floor(i / 6)) % 2 ? 0.28 : 1} />
+        ))}
+        <g stroke={C.ink} strokeWidth="4" strokeLinecap="round"><path d="M92 154 L138 52" /><path d="M116 158 L162 56" />
+          <path d="M104 132 L128 142 M115 108 L139 118 M126 84 L150 94" strokeWidth="3.5" /></g>
+        <path d="M230 46 C 270 70 190 100 226 128 S 214 152 206 150" stroke={C.ink} strokeWidth="18" strokeLinecap="round" fill="none" />
+        <path d="M230 46 C 270 70 190 100 226 128 S 214 152 206 150" stroke={C.pink} strokeWidth="10" strokeLinecap="round" fill="none" />
+        <circle cx="230" cy="46" r="11" fill={C.pink} stroke={C.ink} strokeWidth="4" />
+        <circle cx="233" cy="43" r="2.5" fill={C.ink} />
+        <circle cx="72" cy="160" r="9" fill={C.sun} stroke={C.ink} strokeWidth="4" />
+      </>);
     case "picnic":
       return (<>
         <g transform="skewX(-14) translate(38 0)">
