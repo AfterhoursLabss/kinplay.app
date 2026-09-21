@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { CircleDot } from "lucide-react";
+import GameShell from "@/components/layout/GameShell";
+import JsonLd from "@/components/seo/JsonLd";
+import FourInARow from "@/games/four-in-a-row";
+import { gameJsonLd, gameMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = gameMetadata("four-in-a-row");
+
+export default function Page() {
+  return (
+    <>
+      <JsonLd data={gameJsonLd("four-in-a-row")} />
+      <GameShell gameId="four-in-a-row" title="Four in a Row" icon={CircleDot}>
+        <FourInARow />
+      </GameShell>
+    </>
+  );
+}

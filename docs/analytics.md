@@ -59,6 +59,7 @@ Per-game parameters:
 | Pass the Bomb | `players`, `lives`, `turn_seconds` | `players`, `lives` |
 | Fast Fingers | `players` (2) | `players`, `winner` (1 or 2), `rounds` |
 | Tile Tumble | `players`, `board` (`Easy`/`Medium`/`Hard`), `pairs` | `players`, `board`, `pairs`, `moves` |
+| Four in a Row | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
 | Snakes & Ladders | `players`, `exact_finish`, `six_again` | `players`, `winner` (1-based), `rolls` (total), `exact_finish`, `six_again` |
 | Snake | `difficulty` (`Easy`/`Medium`/`Hard`), `walls` (`Solid`/`Wrap`) | `score`, `difficulty`, `walls`, `result` (`over`/`won`), `cause` (`wall`/`self`), `length` |
 

@@ -127,6 +127,16 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="233" cy="43" r="2.5" fill={C.ink} />
         <circle cx="72" cy="160" r="9" fill={C.sun} stroke={C.ink} strokeWidth="4" />
       </>);
+    case "connect":
+      return (<>
+        <rect x="62" y="22" width="196" height="160" rx="18" fill={C.lav} stroke={C.ink} strokeWidth="4" />
+        {Array.from({ length: 30 }).map((_, i) => {
+          const c = i % 6, r = Math.floor(i / 6);
+          const fill = [[4, 0], [3, 1], [2, 2], [1, 3]].some(([rr, cc]) => rr === r && cc === c) ? C.pink : (i * 7) % 5 === 0 ? C.sun : (i * 3) % 4 === 0 ? C.pink : C.white;
+          return <circle key={i} cx={88 + c * 29} cy={46 + r * 29} r="11.5" fill={fill} stroke={C.ink} strokeWidth="2.5" />;
+        })}
+        <path d="M88 133 L175 46" stroke={C.ink} strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" />
+      </>);
     case "picnic":
       return (<>
         <g transform="skewX(-14) translate(38 0)">
