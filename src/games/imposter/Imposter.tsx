@@ -10,12 +10,27 @@ import Select from "@/components/game/Select";
 import { sfx } from "@/lib/feedback";
 import { pick, randInt, shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
-import { ALL_CATEGORIES, wordCategories, type WordEntry } from "./words";
+import CustomPairs, { customEntries, emptyPair, type CustomPair } from "./CustomPairs";
+import { ALL_CATEGORIES, CUSTOM_CATEGORY, LEVELS, builtInPool, wordCategories, type Level, type WordEntry } from "./words";
 
 type Phase = "setup" | "pass" | "reveal" | "discuss" | "result";
-interface Round { entry: WordEntry; category: string; imposters: number[]; starter: number }
+interface Round { entry: WordEntry; category: string; level: Level | null; imposters: number[]; starter: number }
+
+/** Pairs already played this browser session, so a pair never repeats until its set is used up. */
+const USED_KEY = "imposter-used-pairs";
+const loadUsed = (): string[] => {
+  try { return JSON.parse(sessionStorage.getItem(USED_KEY) ?? "[]"); } catch { return []; }
+};
+const saveUsed = (keys: string[]) => {
+  try { sessionStorage.setItem(USED_KEY, JSON.stringify(keys)); } catch {}
+};
 
 const DISCUSS_SECONDS = 180;
+const LEVEL_HELP: Record<Level, string> = {
+  Easy: "Everyday words that are easy to tell apart.",
+  Medium: "Familiar words from the same family.",
+  Hard: "Near-identical pairs with vague hints.",
+};
 const maxImposters = (n: number) => Math.max(1, Math.floor((n - 1) / 2));
 
 export default function Imposter() {
@@ -23,16 +38,22 @@ export default function Imposter() {
   const [names, setNames] = useState(["Player 1", "Player 2", "Player 3", "Player 4"]);
   const [impostersWanted, setImpostersWanted] = useState(1);
   const [category, setCategory] = useState(ALL_CATEGORIES);
+  const [level, setLevel] = useState<Level>("Easy");
+  const [customPairs, setCustomPairs] = useState<CustomPair[]>([emptyPair()]);
+  const [notice, setNotice] = useState<string | null>(null);
   const [tellImposter, setTellImposter] = useState(true);
   const [round, setRound] = useState<Round | null>(null);
   const [turn, setTurn] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [used, setUsed] = useState<string[]>([]);
+  const [used, setUsed] = useState<string[]>(loadUsed);
   const [secs, setSecs] = useState(DISCUSS_SECONDS);
   const [running, setRunning] = useState(false);
 
   const players = cleanNames(names);
   const imposterCount = Math.min(impostersWanted, maxImposters(players.length));
+  const isCustom = category === CUSTOM_CATEGORY;
+  const customReady = customEntries(customPairs);
+  const pool = isCustom ? customReady : builtInPool(category, level);
 
   useEffect(() => {
     if (!running) return;
@@ -41,15 +62,28 @@ export default function Imposter() {
   }, [running]);
 
   function start() {
+    if (!pool.length) return;
     sfx.select();
-    const pool = wordCategories
-      .filter((c) => category === ALL_CATEGORIES || c.name === category)
-      .flatMap((c) => c.entries.map((entry) => ({ entry, category: c.name })));
-    const fresh = pool.filter((p) => !used.includes(p.entry.word));
-    const chosen = pick(fresh.length ? fresh : pool);
-    setUsed(fresh.length ? [...used, chosen.entry.word] : [chosen.entry.word]);
+    let fresh = pool.filter((p) => !used.includes(p.key));
+    let base = used;
+    let message: string | null = null;
+    if (!fresh.length) {
+      // Every pair in this set has been played: shuffle them back in.
+      base = used.filter((k) => !pool.some((p) => p.key === k));
+      // Don't immediately replay the pair that was just used.
+      const last = used[used.length - 1];
+      fresh = pool.length > 1 ? pool.filter((p) => p.key !== last) : pool;
+      message = "You’ve played every pair in this set, so they’re shuffled back in.";
+    }
+    const chosen = pick(fresh);
+    const nextUsed = [...base, chosen.key];
+    setUsed(nextUsed);
+    saveUsed(nextUsed);
+    setNotice(message);
     setRound({
-      ...chosen,
+      entry: chosen,
+      category: chosen.key.split("|")[0],
+      level: isCustom ? null : level,
       imposters: shuffle(Array.from({ length: players.length }, (_, i) => i)).slice(0, imposterCount),
       starter: randInt(players.length),
     });
@@ -74,8 +108,16 @@ export default function Imposter() {
         <div className={`${panel} grid gap-6`}>
           <PlayerSetup names={names} onChange={setNames} min={3} max={12} />
           <Select label="Category" value={category} onChange={setCategory}>
-            {[ALL_CATEGORIES, ...wordCategories.map((c) => c.name)].map((c) => <option key={c}>{c}</option>)}
+            {[ALL_CATEGORIES, ...wordCategories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => <option key={c}>{c}</option>)}
           </Select>
+          {isCustom ? (
+            <CustomPairs pairs={customPairs} onChange={setCustomPairs} />
+          ) : (
+            <div>
+              <Segmented label="Difficulty" options={LEVELS} value={level} onChange={setLevel} />
+              <p className="mt-2 text-sm text-muted">{LEVEL_HELP[level]} {pool.length} pairs in this set.</p>
+            </div>
+          )}
           <Segmented label="Imposters" options={Array.from({ length: maxImposters(players.length) }, (_, i) => i + 1)} value={imposterCount} onChange={setImpostersWanted} />
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -90,7 +132,8 @@ export default function Imposter() {
             </button>
           </div>
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Deal the words</button>
+        <button type="button" className={button("primary", "xl", "w-full")} disabled={!pool.length} onClick={start}>Deal the words</button>
+        {isCustom && !pool.length && <p className="text-center text-sm text-muted">Fill in both words of at least one pair to start.</p>}
         <Rules />
       </Enter>
     );
@@ -107,6 +150,7 @@ export default function Imposter() {
         <p className="mt-6 text-muted">Pass the phone to</p>
         <p className="break-words font-display text-5xl font-extrabold">{players[turn]}</p>
         <p className="mt-2 text-muted">{turn + 1} of {players.length}. Keep the screen hidden from everyone else.</p>
+        {notice && turn === 0 && <p role="status" className="mx-auto mt-4 w-fit rounded-2xl bg-sun-soft px-4 py-2 text-sm font-semibold">{notice}</p>}
         <button type="button" className={button("primary", "xl", "mt-8 w-full")} onClick={() => { sfx.tap(); setPhase("reveal"); }}>
           I’m {players[turn]}
         </button>
@@ -141,8 +185,8 @@ export default function Imposter() {
               )}
               <span className="text-sm font-semibold text-muted">Your word</span>
               <span className="break-words font-display text-5xl font-extrabold text-lav-text">{word}</span>
-              <span className="mt-2 text-lg">Hint: <span className="text-muted">{hint}</span></span>
-              <span className="text-sm text-muted">Category: {round.category}</span>
+              {hint && <span className="mt-2 text-lg">Hint: <span className="text-muted">{hint}</span></span>}
+              <span className="text-sm text-muted">{round.level ? `${round.category} · ${round.level}` : round.category}</span>
             </span>
           </span>
         </button>
@@ -203,12 +247,12 @@ export default function Imposter() {
         <div className="rounded-3xl bg-mint-soft p-5">
           <dt className="text-sm font-semibold text-muted">Crew word</dt>
           <dd className="mt-1 font-display text-2xl font-bold">{round.entry.word}</dd>
-          <dd className="text-muted">{round.entry.hint}</dd>
+          {round.entry.hint && <dd className="text-muted">{round.entry.hint}</dd>}
         </div>
         <div className="rounded-3xl bg-pink-soft p-5">
           <dt className="text-sm font-semibold text-muted">Imposter word</dt>
           <dd className="mt-1 font-display text-2xl font-bold">{round.entry.related}</dd>
-          <dd className="text-muted">{round.entry.relatedHint}</dd>
+          {round.entry.relatedHint && <dd className="text-muted">{round.entry.relatedHint}</dd>}
         </div>
       </dl>
       <div className="grid gap-3">
