@@ -1,9 +1,14 @@
 "use client";
-import { Bomb, Flame, Heart, PartyPopper } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Bomb, Flame, Heart, HeartCrack, RotateCcw, Trophy } from "lucide-react";
+import Enter from "@/components/game/Enter";
+import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import Segmented from "@/components/game/Segmented";
+import { sfx } from "@/lib/feedback";
 import { randInt, shuffle } from "@/lib/random";
-import { btnGhost, btnPrimary, panel } from "@/lib/ui";
+import { button, panel } from "@/lib/ui";
 
 type Phase = "setup" | "ready" | "live" | "boom" | "over";
 
@@ -20,13 +25,15 @@ const prompts = [
 const now = () => Date.now();
 const fuseMs = () => (10 + randInt(26)) * 1000;
 
-const Hearts = ({ n, total }: { n: number; total: number }) => (
-  <span role="img" aria-label={`${n} of ${total} lives left`} className="inline-flex gap-0.5 align-middle">
-    {Array.from({ length: total }, (_, i) => (
-      <Heart key={i} size={13} fill={i < n ? "currentColor" : "none"} aria-hidden="true" />
-    ))}
-  </span>
-);
+function Hearts({ n, total }: { n: number; total: number }) {
+  return (
+    <span role="img" aria-label={`${n} of ${total} lives left`} className="inline-flex gap-0.5">
+      {Array.from({ length: total }, (_, i) => (
+        <Heart key={i} size={13} className={i < n ? "text-pink" : "text-muted"} fill={i < n ? "currentColor" : "none"} aria-hidden="true" />
+      ))}
+    </span>
+  );
+}
 
 export default function PassTheBomb() {
   const [names, setNames] = useState(["Player 1", "Player 2", "Player 3"]);
@@ -44,6 +51,7 @@ export default function PassTheBomb() {
     const id = setInterval(() => {
       if (now() >= explodeAt) {
         clearInterval(id);
+        sfx.boom();
         setLives((l) => l.map((v, i) => (i === holder ? v - 1 : v)));
         setPhase("boom");
       }
@@ -60,67 +68,93 @@ export default function PassTheBomb() {
   };
 
   function newGame() {
+    sfx.select();
     const list = cleanNames(names);
     setPlayers(list); setLives(list.map(() => startLives)); setHolder(randInt(list.length));
     setDeck(shuffle(prompts)); setCardIdx(0); setPhase("ready");
   }
-  const light = () => { setExplodeAt(now() + fuseMs()); setPhase("live"); };
-  const pass = () => { setHolder(nextAlive(holder, lives)); setCardIdx((c) => (c + 1) % deck.length); };
+  const light = () => { sfx.go(); setExplodeAt(now() + fuseMs()); setPhase("live"); };
+  const pass = () => { sfx.tap(); setHolder(nextAlive(holder, lives)); setCardIdx((c) => (c + 1) % deck.length); };
   function afterBoom() {
-    if (lives.filter((v) => v > 0).length <= 1) { setPhase("over"); return; }
+    sfx.tap();
+    if (lives.filter((v) => v > 0).length <= 1) { sfx.win(); setPhase("over"); return; }
     if (lives[holder] <= 0) setHolder(nextAlive(holder, lives));
     setCardIdx((c) => (c + 1) % deck.length);
     setPhase("ready");
   }
 
-  if (phase === "setup") {
-    return (
-      <div className={`${panel} grid gap-7`}>
-        <PlayerSetup names={names} onChange={setNames} min={2} max={12} />
-        <label className="grid gap-2 font-display text-lg font-bold">
-          Lives each
-          <select
-            value={startLives} onChange={(e) => setStartLives(+e.target.value)}
-            className="min-h-11 rounded-2xl border-2 border-line bg-cream px-3 font-sans text-base font-normal"
-          >
-            {[1, 2, 3, 5].map((n) => <option key={n}>{n}</option>)}
-          </select>
-        </label>
-        <button type="button" className={btnPrimary} onClick={newGame}>Start</button>
-        <p className="text-muted">A hidden fuse is ticking. Say something that fits the prompt, then pass the phone. Don’t be holding it when it goes off.</p>
-      </div>
-    );
-  }
-
   const roster = (
-    <ul className="mt-8 flex flex-wrap justify-center gap-2 text-sm">
+    <ul className="flex flex-wrap justify-center gap-2" aria-label="Players and lives">
       {players.map((n, i) => (
-        <li key={i} className={`rounded-full px-3 py-1.5 ${i === holder && phase !== "over" ? "bg-lav-soft font-bold" : "bg-cream"} ${lives[i] <= 0 ? "line-through opacity-50" : ""}`}>
-          {n} <span className="text-pink"><Hearts n={Math.max(lives[i], 0)} total={startLives} /></span>
+        <li
+          key={i}
+          className={`flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-sm ${
+            i === holder && (phase === "live" || phase === "ready") ? "bg-lav-soft font-bold ring-2 ring-lav-strong" : "border border-line bg-card"
+          } ${lives[i] <= 0 ? "line-through opacity-40" : ""}`}
+        >
+          <PlayerAvatar index={i} size={26} /> {n} <Hearts n={Math.max(lives[i], 0)} total={startLives} />
         </li>
       ))}
     </ul>
   );
 
+  if (phase === "setup") {
+    return (
+      <Enter key="setup" className="grid gap-6">
+        <div className="text-center">
+          <Bomb size={44} strokeWidth={1.75} className="mx-auto text-lav-text" aria-hidden="true" />
+          <p className="mt-2 font-display text-2xl font-extrabold">Don’t be holding it!</p>
+          <p className="mt-1 text-muted">A hidden fuse is ticking. Answer fast and pass it on.</p>
+        </div>
+        <div className={`${panel} grid gap-6`}>
+          <PlayerSetup names={names} onChange={setNames} min={2} max={12} />
+          <Segmented label="Lives each" options={[1, 2, 3, 5]} value={startLives} onChange={setStartLives} />
+        </div>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={newGame}>Start</button>
+      </Enter>
+    );
+  }
+
   if (phase === "ready") {
     return (
-      <div className={`${panel} text-center`}>
-        <p className="text-muted">Bomb goes to</p>
-        <p className="mt-2 font-display text-5xl font-extrabold">{players[holder]}</p>
-        <button type="button" className={`${btnPrimary} mt-8`} onClick={light}>Light the fuse</button>
+      <Enter key={`ready${holder}${cardIdx}`} className="grid gap-8 text-center">
+        <div>
+          <p className="text-muted">Bomb goes to</p>
+          <PlayerAvatar index={holder} size={112} className="mx-auto mt-4 ring-4 ring-card" />
+          <p className="mt-4 break-words font-display text-5xl font-extrabold">{players[holder]}</p>
+        </div>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={light}>Light the fuse</button>
         {roster}
-      </div>
+      </Enter>
     );
   }
 
   if (phase === "live") {
     return (
-      <div className={`${panel} text-center`}>
-        <div className="mx-auto grid size-28 place-items-center rounded-full bg-night motion-safe:animate-pulse" aria-hidden="true"><Bomb size={56} strokeWidth={1.5} className="text-white" /></div>
-        <p className="mt-5 text-muted">Name…</p>
-        <p className="font-display text-3xl font-extrabold sm:text-4xl" aria-live="polite">{deck[cardIdx]}</p>
-        <p className="mt-4 text-lg"><span className="font-bold">{players[holder]}</span>, you’re holding it!</p>
-        <button type="button" className={`${btnPrimary} mt-6 min-h-16 w-full text-xl sm:w-72`} onClick={pass}>Answered. Pass it!</button>
+      <div className="grid gap-6 text-center">
+        <motion.div
+          className="mx-auto grid size-32 place-items-center rounded-full bg-night text-white"
+          animate={{ rotate: [-4, 4, -4], scale: [1, 1.06, 1] }} transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
+          aria-hidden="true"
+        >
+          <Bomb size={64} strokeWidth={1.5} />
+        </motion.div>
+        <div className={`${panel} !p-5`}>
+          <p className="text-sm font-semibold text-muted">Name…</p>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.p
+              key={cardIdx} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.18 }} className="mt-1 font-display text-3xl font-extrabold leading-tight" aria-live="polite"
+            >
+              {deck[cardIdx]}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+        <div className="flex items-center justify-center gap-3">
+          <PlayerAvatar index={holder} size={44} />
+          <p className="text-lg"><span className="font-bold">{players[holder]}</span> has the bomb</p>
+        </div>
+        <button type="button" className={button("primary", "xl", "min-h-20! w-full text-2xl")} onClick={pass}>Answered. Pass it!</button>
         {roster}
       </div>
     );
@@ -129,27 +163,52 @@ export default function PassTheBomb() {
   if (phase === "boom") {
     const out = lives[holder] <= 0;
     return (
-      <div className={`${panel} text-center`}>
-        <Flame size={64} strokeWidth={1.5} className="mx-auto text-pink" aria-hidden="true" />
-        <p className="mt-3 font-display text-4xl font-extrabold">Boom!</p>
-        <p className="mt-2 text-lg"><span className="font-bold">{players[holder]}</span> was holding it. {out ? "They’re out." : "They lose a life."}</p>
-        <button type="button" className={`${btnPrimary} mt-8`} onClick={afterBoom}>Continue</button>
-        {roster}
-      </div>
+      <>
+        <motion.div
+          className="pointer-events-none fixed inset-0 z-50 bg-pink" aria-hidden="true"
+          initial={{ opacity: 0.85 }} animate={{ opacity: 0 }} transition={{ duration: 0.6 }}
+        />
+        <motion.div
+          className="grid gap-6 text-center" initial={{ x: 0 }} animate={{ x: [0, -14, 14, -10, 10, -4, 4, 0] }} transition={{ duration: 0.5 }}
+        >
+          <motion.div initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 12 }}>
+            <span className="mx-auto grid size-28 place-items-center rounded-full bg-pink text-night" aria-hidden="true"><Flame size={60} strokeWidth={1.75} fill="currentColor" fillOpacity={0.25} /></span>
+          </motion.div>
+          <div>
+            <p className="font-display text-5xl font-extrabold">Boom!</p>
+            <div className="mt-4 flex items-center justify-center gap-3">
+              <PlayerAvatar index={holder} size={44} />
+              <p className="text-lg"><span className="font-bold">{players[holder]}</span> was holding it</p>
+            </div>
+            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-pink-soft px-4 py-1.5 font-bold">
+              <HeartCrack size={18} aria-hidden="true" /> {out ? "Out of lives" : "Lost a life"}
+            </p>
+          </div>
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={afterBoom}>Continue</button>
+          {roster}
+        </motion.div>
+      </>
     );
   }
 
   const winner = lives.findIndex((v) => v > 0);
   return (
-    <div className={`${panel} text-center`}>
-      <p className="text-muted">Last one standing</p>
-      <p className="mt-2 font-display text-5xl font-extrabold">{players[winner] ?? "Nobody"}</p>
-      <PartyPopper size={40} strokeWidth={1.5} className="mx-auto mt-3 text-lav-text" aria-hidden="true" />
-      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <button type="button" className={btnPrimary} onClick={newGame}>Play again</button>
-        <button type="button" className={btnGhost} onClick={() => setPhase("setup")}>Change setup</button>
+    <Enter key="over" className="grid gap-6 text-center">
+      <div>
+        <motion.div initial={{ scale: 0.4, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 300, damping: 14 }}>
+          <Trophy size={72} strokeWidth={1.5} className="mx-auto text-sun" fill="currentColor" aria-hidden="true" />
+        </motion.div>
+        <p className="mt-3 text-muted">Last one standing</p>
+        {winner >= 0 && <PlayerAvatar index={winner} size={96} className="mx-auto mt-3 ring-4 ring-sun" />}
+        <p className="mt-3 font-display text-5xl font-extrabold">{players[winner] ?? "Nobody"}</p>
+      </div>
+      <div className="grid gap-3">
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={newGame}>Play again</button>
+        <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setPhase("setup"); }}>
+          <RotateCcw size={18} aria-hidden="true" /> Change setup
+        </button>
       </div>
       {roster}
-    </div>
+    </Enter>
   );
 }
