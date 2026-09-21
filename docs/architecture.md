@@ -60,7 +60,7 @@ Assets live in `public/`. `public/logo.svg` is the source of truth for the logo 
 | `favicon.ico` | 48×48 legacy favicon |
 | `og.png` | 1200×630 social preview (Open Graph and Twitter) |
 
-`src/app/layout.tsx` wires these into `metadata` (title template `%s | Kinplay`, description, icons, Open Graph, Twitter card) and `viewport.themeColor` (cream in light, deep aubergine in dark). Game pages only set `title: "Game name"`; the template adds the suffix.
+`src/app/layout.tsx` wires these into `metadata` (title template `%s | Kinplay`, description, icons, Open Graph, Twitter card) and `viewport.themeColor` (cream). Game pages only set `title: "Game name"`; the template adds the suffix.
 
 Set `NEXT_PUBLIC_SITE_URL` to the production origin so social image URLs resolve to absolute links (it defaults to `http://localhost:3000`).
 
@@ -102,7 +102,7 @@ export default function Page() {
 
 ## Theming
 
-The theme lives on `<html data-theme="light|dark">`. An inline script in `layout.tsx` sets it before first paint (saved choice, else system preference), so there's no flash. `ThemeToggle` flips the attribute and saves it. CSS variables switch values; Tailwind's `dark:` variant is bound to the same attribute. Full details in [design-system.md](design-system.md).
+The theme lives on `<html data-theme="light|dark">`. An inline script in `layout.tsx` sets it before first paint (light by default; dark only if the visitor chose it with the toggle, which is remembered in `localStorage`; the system colour scheme is ignored), so there's no flash. `ThemeToggle` flips the attribute and saves it. CSS variables switch values; Tailwind's `dark:` variant is bound to the same attribute. Full details in [design-system.md](design-system.md).
 
 ## Motion
 

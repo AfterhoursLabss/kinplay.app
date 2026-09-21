@@ -22,7 +22,7 @@ Groups hanging out together: cousins at a family gathering, friends on a weekend
 ## Current scope
 
 - Static landing page with hero, value strip, filterable game grid, "made for together" section, how-it-works and a closing CTA.
-- Light and dark theme with a toggle (system preference on first visit, then remembered).
+- Light and dark theme with a toggle (light by default, dark only when the visitor picks it, then remembered).
 - Five playable, **single-device** games (see [README](README.md)).
 - Catalogue of 12 games; unfinished ones render as "Coming soon".
 
