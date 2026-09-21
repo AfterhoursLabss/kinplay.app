@@ -47,6 +47,13 @@ State (in `TriviaTrail.tsx`): `names`, `perPlayer`, `deck` (`null` = setup), `pl
 
 Options are shuffled when a game starts, so keep the correct answer first in the data. To add questions, append objects; use factual, unambiguous answers with plausible distractors.
 
+## Interaction and feel
+
+- Progress bar across the whole deck, current player's avatar, points and a flame streak chip after two correct answers in a row.
+- Options are chunky 3D buttons with A–D badges. Correct answers pop; wrong ones shake.
+- A bottom `FeedbackSheet` slides up (mint for correct, pink for wrong) with the correct answer and a **Pass to *Name*** button.
+- The results screen has an animated trophy and a leaderboard with bars filling in; sounds for correct, wrong and win.
+
 ## Files
 
 | File | Responsibility |

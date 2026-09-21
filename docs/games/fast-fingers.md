@@ -43,6 +43,13 @@ ready → wait → go → round → (wait → go → round)* → over → ready
 
 None. The target is the `TARGET = 3` constant.
 
+## Interaction and feel
+
+- Two huge 3D pads fill the screen (the top one rotated 180° with its edge on the player's side). They turn mint on GO, mint/pink for winner/loser.
+- Three score pips per player fill as rounds are won; the winning pad shows the reaction time.
+- A short beep and vibration mark GO; success and false-start have their own sounds.
+- Needs no setup beyond **Start**; everything is thumb-sized.
+
 ## Files
 
 | File | Responsibility |
@@ -53,7 +60,7 @@ None. The target is the `TARGET = 3` constant.
 
 ## Edge cases and decisions
 
-- The GO state uses text ("TAP!") and colour so it doesn't depend on colour perception.
+- The GO state uses text ("TAP!") and colour so it doesn't depend on colour perception. Pads react to `pointerdown`, so there is no 300ms tap delay.
 - `touch-none select-none` on zones stops scrolling, zoom and text selection mid-duel.
 - Rounds and matches never end in a tie: a simultaneous tap goes to whichever event arrives first.
 

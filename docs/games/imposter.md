@@ -14,7 +14,7 @@ The related word is what makes it interesting: the imposter has enough to bluff,
 ## How to play
 
 1. Enter player names, choose a category and the number of imposters.
-2. The phone shows "Pass the phone to *Name*". That player taps **Show my word**, reads their word and hint, then taps **Hide** and passes it on.
+2. The phone shows "Pass the phone to *Name*" with their avatar. That player taps **I'm Name**, then taps the card to flip it and read their word and hint. **Hide and pass it on** unlocks once the card has been flipped.
 3. After the last player, the discussion screen names who speaks first and starts a 3-minute timer (optional).
 4. Everyone says one clue about their word, discuss, and vote out loud.
 5. Tap **Reveal** to see the imposter(s), the crew word and the imposter word.
@@ -57,6 +57,13 @@ State (in `Imposter.tsx`): `phase`, `names`, `impostersWanted`, `category`, `tel
 ```
 
 To add words: append `e(word, hint, related, relatedHint)` to a category. Good pairs share a domain but differ in specifics; hints should be true and non-obvious, never the word itself. Add a category by adding an object to `wordCategories`; the setup dropdown builds itself from that array.
+
+## Interaction and feel
+
+- The word card is a 3D flip card (tap to reveal, tap again to hide); the button below stays disabled until it has been flipped, like Duolingo's Continue.
+- A progress bar shows how many players have seen their word; each player gets an avatar.
+- The discussion timer is a ring that drains, with Timer/Pause and +30 sec buttons.
+- Sound on select, flip and reveal (`lib/feedback.ts`). Category uses the shared `Select`; imposter count uses `Segmented`; role reveal is a `role="switch"`.
 
 ## Files
 

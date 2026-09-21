@@ -27,10 +27,11 @@ src/
     play/<game-id>/page.tsx   One thin route per game
   components/
     landing/                  Landing-page sections (Hero, GameGrid, GameCard, ...)
-    layout/                   Navbar, Footer, Logo, ThemeToggle, GameShell
+    layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, GameShell
     art/                      Decorative SVG: GameArt (game covers), Avatar
     motion/                   Reveal, Float, MotionRoot (Framer Motion helpers)
-    game/                     UI shared by several games (PlayerSetup)
+    game/                     UI shared by games: PlayerSetup, PlayerAvatar, Select, Segmented,
+                              ProgressBar, FeedbackSheet, Enter
   games/
     <game-id>/
       index.ts                Re-exports the game's default component
@@ -39,8 +40,9 @@ src/
   data/
     games.ts                  Catalogue shown on the landing page
   lib/
-    ui.ts                     Shared class strings (buttons, panel, input)
+    ui.ts                     button(variant, size), panel, input class strings
     random.ts                 randInt, pick, shuffle
+    feedback.ts               Sound (Web Audio) and haptics: sfx.tap/flip/correct/wrong/win/boom...
 ```
 
 **Rule of thumb:** anything used by exactly one game lives in that game's directory. Once a second game needs it, move it to `components/game/` or `lib/`.
@@ -71,12 +73,12 @@ To change the logo, edit `logo.svg` and re-render the PNGs and `og.png` at the s
 | `/` | `src/app/page.tsx` | Static landing page |
 | `/play/<id>` | `src/app/play/<id>/page.tsx` | Server component: sets `metadata`, renders `GameShell` around the client game |
 
-All routes are statically prerendered. Game pages are deliberately tiny:
+All routes are statically prerendered. Game pages are deliberately tiny (title in the shell, description in `metadata`):
 
 ```tsx
 export default function Page() {
   return (
-    <GameShell title="…" blurb="…">
+    <GameShell title="…">
       <TheGame />
     </GameShell>
   );
@@ -93,6 +95,7 @@ export default function Page() {
 ## State and logic conventions
 
 - Each game is one client component using `useState`, with a `phase`/step variable driving a small state machine (setup → play → result).
+- **Feedback:** call `sfx.*` from event handlers (browsers need a user gesture before audio starts). Sounds are synthesised, so there are no audio assets. Mute state lives in `localStorage["sound-muted"]` and is read with `useSyncExternalStore`.
 - **Randomness:** call `randInt` / `pick` / `shuffle` from `lib/random.ts` **inside event handlers**, never during render. The React purity lint rule rejects `Math.random()` in render.
 - **Time:** wrap `Date.now()` in a module-level helper if a lint rule complains, and keep timers in `useEffect` (with cleanup) or `useRef`.
 - Use `aria-live="polite"` for text that changes as the game progresses.

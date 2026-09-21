@@ -17,7 +17,9 @@ src/games/word-nest/
   words.ts          content, if any
 ```
 
-- Reuse `PlayerSetup`, `cleanNames`, `btnPrimary`, `btnGhost`, `panel`, `input`, and `lib/random.ts`.
+- Reuse the shared pieces: `PlayerSetup`/`cleanNames`, `PlayerAvatar`, `Select`, `Segmented`, `ProgressBar`, `FeedbackSheet`, `Enter`, `button()`/`panel` from `lib/ui.ts`, `sfx` from `lib/feedback.ts`, and `lib/random.ts`.
+- Follow the "Game feel" rules in the [design system](design-system.md#game-feel): centred stage, big primary action, progress, instant feedback, sound and haptics.
+- Every button comes from `button()` (3D style). Dropdowns use `Select`, never a bare `<select>`.
 - Randomness only in event handlers ([architecture.md](architecture.md#state-and-logic-conventions)).
 - Support light and dark by using tokens, not raw colours.
 
@@ -30,11 +32,14 @@ import type { Metadata } from "next";
 import GameShell from "@/components/layout/GameShell";
 import WordNest from "@/games/word-nest";
 
-export const metadata: Metadata = { title: "Word Nest — Kinplay" };
+export const metadata: Metadata = {
+  title: "Word Nest",
+  description: "One-line pitch.",
+};
 
 export default function Page() {
   return (
-    <GameShell title="Word Nest" blurb="One-line pitch.">
+    <GameShell title="Word Nest">
       <WordNest />
     </GameShell>
   );
@@ -55,7 +60,7 @@ Create `docs/games/word-nest.md` using the template below, and add a row to the 
 npx tsc --noEmit && npm run lint && npm run build
 ```
 
-Then play it through at phone width (390px) in **both** themes.
+Then play it through at phone width (390px) in **both** themes. Check: the header stays at the top, the game is centred, buttons feel pressable, nothing overflows horizontally, and the dropdown chevron is inset.
 
 ## 7. Commit and push
 
@@ -79,6 +84,9 @@ Numbered steps a player would follow.
 
 ## Options
 Every setup choice and its default.
+
+## Interaction and feel
+How it responds: transitions, feedback, rewards, sound.
 
 ## Flow / state machine
 Phases and transitions.

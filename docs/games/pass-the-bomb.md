@@ -41,6 +41,13 @@ State (in `PassTheBomb.tsx`): `phase`, `players`, `lives[]`, `holder`, `deck` (s
 
 The 35 prompts are the `prompts` array at the top of `PassTheBomb.tsx`, phrased to complete "Name…". The deck is reshuffled per game and cycles when exhausted. Add more by appending strings.
 
+## Interaction and feel
+
+- The bomb wiggles and pulses at a constant rate (it does not speed up, so the fuse can't be guessed).
+- The prompt card swaps with a quick slide when you pass. **Answered. Pass it!** is a tall 3D button in easy thumb reach.
+- On explosion: screen flash, shake, a springing flame, a boom sound and a vibration.
+- A roster of avatar chips shows lives (hearts) and highlights the holder. The winner screen shows an avatar and trophy.
+
 ## Files
 
 | File | Responsibility |

@@ -66,9 +66,8 @@ Large radii (`rounded-3xl`, `rounded-[2rem]`), pill tags and buttons (`rounded-f
 
 | Export | Use |
 | --- | --- |
-| `btnPrimary` | Main action (lavender, white text) |
-| `btnGhost` | Secondary action (outlined) |
-| `btn` | Base for custom buttons |
+| `button(variant, size, extra)` | The way to build any button (see above) |
+| `btnPrimary` / `btnGhost` | Shorthands for `button("primary")` / `button("ghost")` |
 | `panel` | Rounded card container for a game screen |
 | `input` | Text input |
 
@@ -76,8 +75,9 @@ Other shared components: `GameShell` (game page chrome), `PlayerSetup` (name lis
 
 ## Mobile first
 
-- Write the base classes for a **~390px wide phone**, then add `sm:` / `md:` / `lg:` for larger screens.
-- Tap targets at least 44px high (`min-h-11` / `min-h-12`).
+- Write the base classes for a **~390px wide phone**, then add `sm:` / `md:` / `lg:` for larger screens. Game screens stay in a single centred column even on desktop.
+- Tap targets at least 44px high (the `md` button is 48px). Put the main action where a thumb reaches it.
+- Use `min-h-dvh` (not `vh`) so mobile browser toolbars don't cut the layout, and respect `env(safe-area-inset-bottom)` for bottom-fixed UI.
 - Single-column layouts by default; grids expand at `sm:`.
 - No horizontal page overflow. Horizontally scrollable strips (like the category filter) are contained.
 - Primary actions are large, full-width on phones where it helps.
@@ -90,6 +90,37 @@ Other shared components: `GameShell` (game page chrome), `PlayerSetup` (name lis
 - Decorative icons get `aria-hidden` (Lucide does this by default); icons that carry meaning need an `aria-label` or adjacent text.
 - Prefer no icon over a decorative arrow on a button. Primary CTAs are plain text.
 - Exceptions: the brand logo (`public/logo.svg`), the game cover illustrations in `components/art/GameArt.tsx`, and the avatar faces. These are illustrations, not UI icons.
+
+## Buttons (3D, Duolingo-style)
+
+Every button has a solid "edge" beneath its face and sinks into it when pressed, so a tap feels physical.
+
+- Never hand-roll button classes. Use `button(variant, size, extra)` from `src/lib/ui.ts`.
+  - Variants: `primary` (lavender), `ghost` (outlined card), `ink`, `mint` (correct), `pink` (wrong).
+  - Sizes: `sm`, `md`, `lg`, `xl` (`xl` is the big primary action on game screens).
+- Custom pressables (tiles, pads, chips) add `btn-3d` and set `--edge` (edge colour) and `--depth` (thickness), e.g. `btn-3d [--depth:4px] [--edge:var(--lav-edge)]`.
+- Edge tokens: `--lav-edge`, `--mint-edge`, `--pink-edge`, `--line`.
+- Buttons are `rounded-2xl` (filter chips are `rounded-full`). Text is bold, sentence case.
+- The press effect is a small translate and is kept under reduced motion; only the transition is shortened.
+
+## Form controls
+
+- **Dropdowns:** use `components/game/Select.tsx`. It hides the native arrow (`appearance-none`) and draws a Lucide chevron inset 16px from the edge. Do not use a bare `<select>`.
+- **Small option sets** (lives, board size, questions each): use `Segmented` chips instead of a dropdown.
+- Toggles use `role="switch"`.
+
+## Game feel
+
+Games should feel like Duolingo: chunky, bright, instant, and rewarding.
+
+- **Layout:** the shell pins a compact header (back, title, sound, theme) to the top. The game is centred in the remaining space, in a `max-w-lg` column. Split-screen games pass `stretch` to fill it.
+- **One idea per screen.** Big type, one primary action full-width at the bottom of the content.
+- **Progress:** show a `ProgressBar` for anything with steps (questions, pairs, players).
+- **Feedback:** answers get an immediate colour change plus a bottom `FeedbackSheet` (mint = correct, pink = wrong) with a Continue button. Wrong answers shake, correct ones pop.
+- **Rewards:** streak/combo chips (Lucide `Flame`), star ratings, trophy on the results screen.
+- **Avatars:** `PlayerAvatar index={i}` gives each player a consistent face and colour.
+- **Sound and haptics:** `sfx.*` from `lib/feedback.ts` (synthesised, no assets). Call it from event handlers. The header's sound toggle mutes it.
+- **Transitions:** wrap each screen in `<Enter key={...}>` so it pops in (about 200ms). Keep everything under 300ms.
 
 ## Interaction
 
