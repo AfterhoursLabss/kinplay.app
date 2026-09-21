@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { motion } from "framer-motion";
-import { RotateCcw, Trophy, Undo2 } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RotateCcw, Trophy, Undo2 } from "lucide-react";
 import Enter from "@/components/game/Enter";
+import ResultCard from "@/components/game/ResultCard";
 import { track } from "@/lib/analytics";
 import { useBestScore } from "@/lib/bestScore";
 import { sfx } from "@/lib/feedback";
@@ -61,6 +62,39 @@ function TileView({ t, ghost = false }: { t: Tile; ghost?: boolean }) {
     </div>
   );
 }
+
+/** A tiny example tile for the how-to-play illustration. */
+function Mini({ v }: { v: number }) {
+  return v ? (
+    <span className={`grid size-11 place-items-center rounded-xl border-2 border-line font-display text-lg font-extrabold ${tileStyle(v)}`}>{v}</span>
+  ) : (
+    <span className="size-11 rounded-xl bg-card/50" />
+  );
+}
+
+/** Before and after one move, so it's obvious that every tile slides together and equal tiles merge. */
+function Example() {
+  return (
+    <figure className="grid gap-2 rounded-2xl bg-lav-soft p-4" aria-label="Example: pressing left slides every tile left and merges the two 2s into a 4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="w-14 text-xs font-bold text-muted">Before</span>
+        <div className="flex gap-1.5"><Mini v={2} /><Mini v={2} /><Mini v={4} /><Mini v={0} /></div>
+      </div>
+      <div className="flex items-center justify-center gap-2 text-sm font-bold text-lav-text">
+        <ChevronDown size={16} aria-hidden="true" /> press left (or A): every tile slides left <ChevronDown size={16} aria-hidden="true" />
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="w-14 text-xs font-bold text-muted">After</span>
+        <div className="flex gap-1.5"><Mini v={4} /><Mini v={4} /><Mini v={0} /><Mini v={0} /></div>
+      </div>
+      <figcaption className="text-sm text-muted">The two 2s touched, so they merged into a 4. A new tile then appears somewhere on the board.</figcaption>
+    </figure>
+  );
+}
+
+const Key = ({ children }: { children: React.ReactNode }) => (
+  <kbd className="inline-grid min-w-7 place-items-center rounded-lg border-2 border-line bg-card px-1.5 py-0.5 font-sans text-xs font-bold shadow-[0_2px_0_0_var(--line)]">{children}</kbd>
+);
 
 export default function Game2048() {
   const [screen, setScreen] = useState<"setup" | "game">("setup");
@@ -130,13 +164,15 @@ export default function Game2048() {
           <p className="font-display text-2xl font-extrabold">Join the tiles. Reach 2048.</p>
           <p className="mt-1 text-muted">Slide the board. Matching tiles merge into one that’s worth double.</p>
         </div>
-        <div className={`${panel} grid gap-3`}>
+        <div className={`${panel} grid gap-4`}>
+          <p className="font-semibold">Every move slides <span className="text-lav-text">all the tiles at once</span>, in the direction you choose, as far as they can go. You can’t move one tile on its own. That’s the whole idea.</p>
+          <Example />
           <ol className="list-decimal space-y-1.5 pl-5 text-muted">
-            <li>Swipe (or use the arrow keys) to slide every tile as far as it will go.</li>
-            <li>When two tiles with the same number touch, they merge into one.</li>
-            <li>A new tile appears after every move. Keep going until you make 2048.</li>
+            <li>Pick a direction with the arrow keys, <Key>W</Key> <Key>A</Key> <Key>S</Key> <Key>D</Key>, a swipe, or the on-screen arrows.</li>
+            <li>Tiles with the <strong>same number</strong> that touch merge into one tile with double the value.</li>
+            <li>Keep merging to make a <strong>2048</strong> tile. The game ends when the board is full and nothing can merge.</li>
           </ol>
-          <p className="mt-2 flex items-center gap-2 rounded-2xl bg-sun-soft px-4 py-3 font-semibold">
+          <p className="flex items-center gap-2 rounded-2xl bg-sun-soft px-4 py-3 font-semibold">
             <Trophy size={18} aria-hidden="true" /> Your best score: {best}
           </p>
         </div>
@@ -145,9 +181,47 @@ export default function Game2048() {
     );
   }
 
+  if (over || (won && !keepGoing)) {
+    const reached = won && !keepGoing;
+    return (
+      <ResultCard
+        icon={reached ? <Trophy size={64} strokeWidth={1.5} className="text-sun" fill="currentColor" aria-hidden="true" /> : undefined}
+        title={reached ? `You made ${GOAL}!` : "No moves left"}
+        subtitle={reached ? "Keep going for a higher score, or start again." : "The board is full and nothing can merge."}
+        actions={reached
+          ? [
+              { label: "Keep going", onClick: () => { sfx.tap(); dispatch({ type: "keep" }); } },
+              { label: "New game", onClick: () => start(true), icon: <RotateCcw size={18} aria-hidden="true" /> },
+            ]
+          : [
+              { label: "New game", onClick: () => start(true), icon: <RotateCcw size={18} aria-hidden="true" /> },
+              ...(state.prev ? [{ label: "Undo last move", onClick: () => { sfx.tap(); dispatch({ type: "undo" }); }, icon: <Undo2 size={18} aria-hidden="true" /> }] : []),
+            ]}
+      >
+        <dl className="grid grid-cols-3 gap-2">
+          {[["Score", score], ["Best", Math.max(best, score)], ["Top tile", bestTile(state)]].map(([label, value]) => (
+            <div key={label as string} className="rounded-2xl bg-lav-soft px-2 py-3">
+              <dt className="text-xs font-bold text-muted">{label}</dt>
+              <dd className="font-display text-2xl font-extrabold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </ResultCard>
+    );
+  }
+
+  const arrow = (dir: Dir, Icon: typeof ChevronUp, label: string, pos: string) => (
+    <button
+      type="button" aria-label={label} onPointerDown={(e) => { e.preventDefault(); dispatch({ type: "move", dir }); }}
+      className={`btn-3d grid size-12 touch-none place-items-center rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)] ${pos}`}
+    >
+      <Icon size={24} strokeWidth={2.5} aria-hidden="true" />
+    </button>
+  );
+
   return (
     <Enter key="game" className="grid gap-4">
-      <div className="flex items-center gap-2">
+      <div className="mx-auto flex w-full items-center gap-2" style={{ maxWidth: "min(100%, 38rem, calc(100dvh - 25rem))" }}>
         <p className="min-w-0 flex-1 rounded-2xl bg-lav-soft px-3 py-2 text-center" aria-live="polite">
           <span className="block text-xs font-bold text-muted">Score</span>
           <span className="block font-display text-xl font-extrabold tabular-nums">{score}</span>
@@ -173,7 +247,8 @@ export default function Game2048() {
       <div
         role="application" aria-label="2048 board. Swipe or use the arrow keys to slide the tiles." data-sfx="off"
         onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipe.current = null)}
-        className="relative mx-auto aspect-square w-full max-w-sm touch-none select-none rounded-3xl bg-lav-soft p-2 shadow-[0_6px_0_0_var(--line)]"
+        className="relative mx-auto aspect-square touch-none select-none rounded-3xl bg-lav-soft p-2 shadow-[0_6px_0_0_var(--line)]"
+        style={{ width: "min(100%, 38rem, calc(100dvh - 25rem))", minWidth: "min(100%, 18rem)" }}
       >
         <div className="relative size-full">
           {Array.from({ length: SIZE * SIZE }, (_, i) => (
@@ -188,25 +263,19 @@ export default function Game2048() {
           {state.tiles.map((t) => <TileView key={t.id} t={t} />)}
         </div>
 
-        {(over || (won && !keepGoing)) && (
-          <div className="absolute inset-0 z-20 grid place-items-center rounded-3xl bg-card/85 p-6 text-center backdrop-blur-[2px]" role="status">
-            <div>
-              {won && !keepGoing && <Trophy size={44} strokeWidth={1.5} className="mx-auto text-sun" fill="currentColor" aria-hidden="true" />}
-              <p className="font-display text-3xl font-extrabold">{won && !keepGoing ? `You made ${GOAL}!` : "No moves left"}</p>
-              <p className="mt-1 text-lg">Score <span className="font-bold tabular-nums">{score}</span></p>
-              <div className="mt-4 grid gap-2">
-                {won && !keepGoing && (
-                  <button type="button" className={button("primary", "md")} onClick={() => { sfx.tap(); dispatch({ type: "keep" }); }}>Keep going</button>
-                )}
-                <button type="button" className={button(won && !keepGoing ? "ghost" : "primary", "md")} onClick={() => start(true)}>
-                  <RotateCcw size={18} aria-hidden="true" /> New game
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
-      <p className="text-center text-sm text-muted">Swipe, or use the arrow keys or WASD.</p>
+      <p className="text-center text-sm text-muted">
+        Every move slides <strong>all</strong> the tiles the same way. Same numbers merge.
+      </p>
+      <div data-sfx="off" className="mx-auto grid grid-cols-3 gap-2" aria-label="Move the tiles">
+        {arrow("up", ChevronUp, "Slide up", "col-start-2")}
+        {arrow("left", ChevronLeft, "Slide left", "col-start-1 row-start-2")}
+        {arrow("down", ChevronDown, "Slide down", "col-start-2 row-start-2")}
+        {arrow("right", ChevronRight, "Slide right", "col-start-3 row-start-2")}
+      </div>
+      <p className="hidden text-center text-xs text-muted [@media(pointer:fine)]:block">
+        Keys: <Key>W</Key> <Key>A</Key> <Key>S</Key> <Key>D</Key> or the arrow keys. Swipe on touch screens.
+      </p>
     </Enter>
   );
 }

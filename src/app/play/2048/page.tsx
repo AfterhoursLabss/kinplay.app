@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={gameJsonLd("2048")} />
-      <GameShell gameId="2048" title="2048" icon={Grid2x2}>
+      <GameShell gameId="2048" title="2048" icon={Grid2x2} wide>
         <Game2048 />
       </GameShell>
     </>
