@@ -29,6 +29,7 @@ Play any changed game through in the browser at phone width in both themes.
 - No backend, database or auth. Game data is hardcoded in the frontend (`src/data/games.ts`, `src/games/<id>/…`).
 - Call randomness (`lib/random.ts`) only inside event handlers, never during render.
 - Every clickable element already plays a click sound via `ClickSounds` (no per-button code needed). Games use `sfx.*` in their handlers; a widget that plays its own sound on `pointerdown` needs `data-sfx="off"`. See "Sound" in [docs/design-system.md](docs/design-system.md).
+- Track meaningful interactions with `track()` from `src/lib/analytics.ts` (never send player names or other personal data). A new game must send `game_start` and `game_end`. Every event is listed in [docs/analytics.md](docs/analytics.md); keep it in sync.
 - Prefer existing shared pieces (`PlayerSetup`, `GameShell`, `lib/ui.ts`) over new ones.
 - Accessibility: semantic HTML, visible focus, don't rely on colour alone, `aria-hidden` on decoration, respect reduced motion.
 - Commit messages: conventional style (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`).

@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { Moon, Sun } from "lucide-react";
 
 /** Icon visibility is driven by CSS off <html data-theme>, so there's no hydration flash. */
@@ -7,6 +8,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("theme", next); } catch {}
+    track("theme_change", { theme: next });
   };
   return (
     <button

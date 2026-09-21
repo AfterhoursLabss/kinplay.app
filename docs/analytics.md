@@ -1,0 +1,105 @@
+# Analytics (Firebase / Google Analytics 4)
+
+Kinplay uses Firebase Analytics, which reports into Google Analytics 4 (measurement ID `G-8DE7JF82HT`, Firebase project `kinplayy-119b7`). The main use is to measure **how often each game is opened, started, finished and replayed**.
+
+## How it works
+
+| Piece | File |
+| --- | --- |
+| Firebase web config (env-overridable) | `src/lib/firebase.ts` |
+| `track(event, params)` helper and the list of event names | `src/lib/analytics.ts` |
+| `page_view` on load and every route change | `src/components/analytics/AnalyticsProvider.tsx` |
+| `game_open` / `game_exit` for every game page | `src/components/analytics/GameAnalytics.tsx` (rendered by `GameShell`) |
+| Everything else | `track(...)` calls next to the interaction |
+
+- **Lazy.** The Firebase SDK is loaded with a dynamic `import()` the first time it is needed (warmed up when the browser is idle), so it never blocks first paint.
+- **Sent only in production on a real domain.** In development, and on `localhost` even for a production build, `track()` just prints `[analytics] <event> {params}` to the browser console. Set `NEXT_PUBLIC_ANALYTICS_FORCE=1` to send from anywhere (it also turns on GA `debug_mode` so events show up in DebugView). Set `NEXT_PUBLIC_ANALYTICS_DISABLED=1` to turn everything off.
+- **Do Not Track** is respected (`navigator.doNotTrack === "1"` sends nothing). If Analytics isn't supported (cookies off, some blockers) nothing happens and nothing breaks.
+- `page_view` is sent manually (automatic page views are switched off) so client-side navigation is counted once per route.
+- **No personal data.** Player names are never sent. Only counts and option choices are.
+
+## Configuration
+
+The Firebase web config is in `src/lib/firebase.ts` with the current values as defaults, so it works with no setup. These values identify the project and are safe to be public. To use another project, set the `NEXT_PUBLIC_FIREBASE_*` variables in `.env.example` (they are baked in at build time, so rebuild after changing them). Do restrict the API key to your domains in the Google Cloud console (APIs & Services → Credentials).
+
+## Events
+
+`AnalyticsEvent` in `src/lib/analytics.ts` is the source of truth for names; adding an event means adding it there, at the call site, and in this table.
+
+### Platform
+
+| Event | When | Parameters |
+| --- | --- | --- |
+| `page_view` | Load and every route change | `page_path`, `page_title`, `page_location` |
+| `cta_click` | Navbar/hero/closing call-to-action | `cta_id` (`play_now`, `explore_games`, `how_it_works`), `location` (`navbar`, `navbar_menu`, `hero`, `final_cta`) |
+| `nav_click` | Navbar link | `item` (`games`, `how_it_works`, `about`), `location` (`navbar`, `navbar_menu`) |
+| `filter_games` | Category chip on the game grid | `category` |
+| `game_card_click` | Opening a game from the grid | `game_id`, `game_title`, `category`, `position` (1-based), `list` (`grid`) |
+| `share` (GA4 recommended) | Share button on a game card | `method` (`native`, `copy`), `content_type` (`game`), `item_id` (game id) |
+| `theme_change` | Theme toggle | `theme` (`light`, `dark`) |
+| `sound_toggle` | Sound toggle | `muted` (true/false) |
+
+### Games (use these to compare games)
+
+`game_id` is the catalogue id: `imposter`, `trivia-trail`, `pass-the-bomb`, `fast-fingers`, `tile-tumble`.
+
+| Event | When | Parameters |
+| --- | --- | --- |
+| `game_open` | A game page is shown | `game_id`, `game_title` |
+| `game_start` | A round/match is started (setup screen, or "Play again") | `game_id`, `replay` (true when started via "Play again"), plus the game's options below |
+| `game_end` | A round/match reaches its results | `game_id`, plus the game's outcome below |
+| `game_exit` | The visitor leaves the game inside the app | `game_id`, `duration_sec` |
+
+Per-game parameters:
+
+| Game | `game_start` | `game_end` |
+| --- | --- | --- |
+| Imposter | `players`, `imposters`, `category` (`custom` for own words), `difficulty` (`Easy`/`Medium`/`Hard`/`custom`), `tell_role` | `players`, `imposters`, `category`, `difficulty` |
+| Trivia Trail | `players`, `questions_each` | `players`, `questions`, `top_score` |
+| Pass the Bomb | `players`, `lives` | `players`, `lives` |
+| Fast Fingers | `players` (2) | `players`, `winner` (1 or 2), `rounds` |
+| Tile Tumble | `players`, `board` (`Easy`/`Medium`/`Hard`), `pairs` | `players`, `board`, `pairs`, `moves` |
+
+Notes: `game_exit` fires for in-app navigation only. Closing the tab or typing a new address can't be observed reliably, so it undercounts. Fast Fingers `game_start` fires once per match (not per round).
+
+## Answering "how often is each game played?"
+
+**Works immediately (no setup):** GA4 → Reports → Engagement → *Pages and screens*, filter the page path to `/play/`. Views per game page = visits per game.
+
+**Per-game event counts:** GA4 only reports custom parameters after you register them.
+
+1. GA4 → Admin → Data display → **Custom definitions** → *Create custom dimension*, scope **Event**, once for each parameter you want to slice by. Start with: `game_id`, `replay`, `players`, `difficulty`, `category`, `board`, `lives`, `cta_id`, `location`, `method`, `theme`. Use the parameter name as the *Event parameter* (data appears from the day you register it, not retroactively).
+2. Also create a custom **metric** for `duration_sec` (unit: seconds) to get average time spent.
+3. Build the report in GA4 → **Explore** → *Free form*: rows = `game_id`, columns/values = *Event count*, filter *Event name* = `game_open` (popularity), `game_start` (rounds played) or `game_end` (finished).
+
+Useful ratios per game:
+
+| Question | How |
+| --- | --- |
+| Which game is opened most? | `game_open` count by `game_id` |
+| How many rounds are played? | `game_start` count by `game_id` |
+| How often do people finish? | `game_end` ÷ `game_start` |
+| Do people play again? | `game_start` where `replay = true` ÷ all `game_start` |
+| Group size | `game_start` by `players` |
+| Which options are popular? | `difficulty`, `category`, `board`, `lives` on `game_start` |
+| Time spent | average `duration_sec` on `game_exit` |
+| Which cards convert? | `game_card_click` by `game_id` and `position`; compare with `game_open` |
+| Share rate | `share` by `item_id` and `method` |
+
+Firebase console → Analytics shows the same data (Events, DebugView). For deeper analysis, link the property to BigQuery in Firebase project settings → Integrations.
+
+## Debugging
+
+- **Console (dev):** open any page in development and watch `[analytics]` lines.
+- **DebugView:** run with `NEXT_PUBLIC_ANALYTICS_FORCE=1` (or on a deployed site with it set) and open Firebase console → Analytics → DebugView. Remove the flag afterwards, since forced events from your own machine pollute real numbers.
+- **Network:** in production, requests to `google-analytics.com/g/collect` with `tid=G-8DE7JF82HT` are the events (later ones are batched in the request body).
+- Ad blockers and Do Not Track visitors are not counted, so expect GA numbers to be a little lower than real usage.
+
+## Privacy and consent
+
+The site sends no personal data and honours Do Not Track, but Google Analytics on the web sets first-party cookies. Depending on where your visitors are (for example the EU/UK), you may need a consent banner before sending anything. That is not built yet; when it is, gate `shouldSend()` in `src/lib/analytics.ts` on the visitor's choice and call Firebase's consent settings.
+
+## Adding tracking
+
+- **A new game:** add `game_start` and `game_end` calls (see the existing games), pass `gameId` to `GameShell` (it sends `game_open`/`game_exit`), and document its parameters above. See [adding-a-game.md](adding-a-game.md).
+- **A new interaction worth measuring:** add the name to `AnalyticsEvent`, call `track(...)` from the handler, and add a row here. Keep names snake_case and under 40 characters, at most 25 parameters, values under 100 characters, and no personal data.

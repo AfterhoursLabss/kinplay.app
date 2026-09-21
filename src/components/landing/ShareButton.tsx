@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Check, Share2 } from "lucide-react";
+import { track } from "@/lib/analytics";
 
 /**
  * Shares a link to a game page. Uses the native share sheet where available (phones)
@@ -8,7 +9,7 @@ import { Check, Share2 } from "lucide-react";
  * title, description and cover image for link previews.
  */
 /** `className` must position the button (e.g. `absolute right-6 top-6`); the "Link copied" label is placed relative to it. */
-export default function ShareButton({ title, path, className = "" }: { title: string; path: string; className?: string }) {
+export default function ShareButton({ gameId, title, path, className = "" }: { gameId: string; title: string; path: string; className?: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -18,9 +19,11 @@ export default function ShareButton({ title, path, className = "" }: { title: st
     try {
       if (navigator.share) {
         await navigator.share({ title: `${title} on Kinplay`, text: `Play ${title} with me on Kinplay`, url });
+        track("share", { method: "native", content_type: "game", item_id: gameId });
         return;
       }
       await navigator.clipboard.writeText(url);
+      track("share", { method: "copy", content_type: "game", item_id: gameId });
       setCopied(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);

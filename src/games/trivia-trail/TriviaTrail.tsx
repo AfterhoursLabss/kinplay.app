@@ -9,6 +9,7 @@ import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
 import ProgressBar from "@/components/game/ProgressBar";
 import Segmented from "@/components/game/Segmented";
 import { sfx } from "@/lib/feedback";
+import { track } from "@/lib/analytics";
 import { shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import { questions } from "./questions";
@@ -33,10 +34,11 @@ export default function TriviaTrail() {
   const choices = [3, 5, 8].filter((n) => n <= maxPerPlayer);
   const perPlayerShown = Math.min(perPlayer, choices[choices.length - 1] ?? 3);
 
-  function start() {
+  function start(replay = false) {
     sfx.select();
     const list = cleanNames(names);
     const rounds = Math.min(perPlayerShown, Math.floor(questions.length / list.length));
+    track("game_start", { game_id: "trivia-trail", replay, players: list.length, questions_each: rounds });
     const cards = shuffle(questions).slice(0, rounds * list.length).map((x) => ({
       topic: x.topic, q: x.q, options: shuffle(x.a), answer: x.a[0],
     }));
@@ -55,7 +57,7 @@ export default function TriviaTrail() {
           <PlayerSetup names={names} onChange={setNames} min={1} max={8} />
           <Segmented label="Questions each" options={choices} value={perPlayerShown} onChange={setPerPlayer} />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Start the trail</button>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the trail</button>
       </Enter>
     );
   }
@@ -95,7 +97,7 @@ export default function TriviaTrail() {
           </ol>
         )}
         <div className="grid gap-3">
-          <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Play again</button>
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start(true)}>Play again</button>
           <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setDeck(null); }}>
             <RotateCcw size={18} aria-hidden="true" /> Change setup
           </button>
@@ -120,7 +122,10 @@ export default function TriviaTrail() {
   }
 
   function advance() {
-    if (last) sfx.win(); else sfx.tap();
+    if (last) {
+      sfx.win();
+      track("game_end", { game_id: "trivia-trail", players: players.length, questions: deck!.length, top_score: Math.max(...scores) });
+    } else sfx.tap();
     setStep(step + 1); setPicked(null);
   }
 

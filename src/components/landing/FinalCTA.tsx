@@ -2,6 +2,7 @@
 import { Sparkles } from "lucide-react";
 import { Float, Reveal } from "@/components/motion/Reveal";
 import { button } from "@/lib/ui";
+import { track } from "@/lib/analytics";
 
 export default function FinalCTA() {
   return (
@@ -17,7 +18,7 @@ export default function FinalCTA() {
         <div className="relative">
           <h2 id="cta-h" className="font-display text-5xl font-extrabold tracking-tight text-night sm:text-7xl">Got your people?</h2>
           <p className="mt-4 text-xl font-medium text-night sm:text-2xl">Now you just need a game.</p>
-          <a href="#games" className={button("ink", "lg", "mt-9")}>
+          <a href="#games" onClick={() => track("cta_click", { cta_id: "explore_games", location: "final_cta" })} className={button("ink", "lg", "mt-9")}>
             Explore Games
           </a>
         </div>

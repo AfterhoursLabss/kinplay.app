@@ -4,15 +4,17 @@ import { ChevronLeft, type LucideIcon } from "lucide-react";
 import SoundToggle from "./SoundToggle";
 import ThemeToggle from "./ThemeToggle";
 import { MotionRoot } from "@/components/motion/Reveal";
+import GameAnalytics from "@/components/analytics/GameAnalytics";
 
 /**
  * Page chrome for every playable game: a compact header pinned to the top
  * (back, icon + title, sound, theme) and the game centred in the space below.
  * Pass `stretch` for games that should fill the whole area (e.g. split-screen).
  */
-export default function GameShell({ title, icon: Icon, children, stretch = false }: { title: string; icon?: LucideIcon; children: ReactNode; stretch?: boolean }) {
+export default function GameShell({ gameId, title, icon: Icon, children, stretch = false }: { gameId: string; title: string; icon?: LucideIcon; children: ReactNode; stretch?: boolean }) {
   return (
     <MotionRoot>
+      <GameAnalytics gameId={gameId} title={title} />
       <div className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur-sm">
           <div className="mx-auto grid max-w-lg grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5">

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
+import AnalyticsProvider from "@/components/analytics/AnalyticsProvider";
 import ClickSounds from "@/components/layout/ClickSounds";
 import { SITE, SITE_URL } from "@/lib/site";
 
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body suppressHydrationWarning>
         {children}
         <ClickSounds />
+        <AnalyticsProvider />
       </body>
     </html>
   );

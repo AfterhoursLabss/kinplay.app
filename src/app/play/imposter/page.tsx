@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={gameJsonLd("imposter")} />
-      <GameShell title="Imposter" icon={VenetianMask}>
+      <GameShell gameId="imposter" title="Imposter" icon={VenetianMask}>
         <Imposter />
       </GameShell>
     </>

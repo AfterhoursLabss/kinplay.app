@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={gameJsonLd("trivia-trail")} />
-      <GameShell title="Trivia Trail" icon={Trophy}>
+      <GameShell gameId="trivia-trail" title="Trivia Trail" icon={Trophy}>
         <TriviaTrail />
       </GameShell>
     </>

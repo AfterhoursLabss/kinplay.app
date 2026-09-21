@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={gameJsonLd("fast-fingers")} />
-      <GameShell title="Fast Fingers" icon={Zap} stretch>
+      <GameShell gameId="fast-fingers" title="Fast Fingers" icon={Zap} stretch>
         <FastFingers />
       </GameShell>
     </>

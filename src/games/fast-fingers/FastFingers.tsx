@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, Zap } from "lucide-react";
 import { sfx } from "@/lib/feedback";
+import { track } from "@/lib/analytics";
 import { randInt } from "@/lib/random";
 import { button } from "@/lib/ui";
 
@@ -18,11 +19,13 @@ export default function FastFingers() {
   const [result, setResult] = useState<Result | null>(null);
   const goAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const matches = useRef(0); // matches finished so far, to flag replays
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function begin() {
     sfx.select();
+    if (phase === "ready") track("game_start", { game_id: "fast-fingers", replay: matches.current > 0, players: 2 });
     setResult(null); setPhase("wait");
     timer.current = setTimeout(() => { goAt.current = now(); sfx.go(); setPhase("go"); }, delay());
   }
@@ -32,6 +35,10 @@ export default function FastFingers() {
     setScores(next); setResult(r);
     const over = next[r.winner] >= TARGET;
     (r.falseStart ? sfx.wrong : over ? sfx.win : sfx.correct)();
+    if (over) {
+      matches.current += 1;
+      track("game_end", { game_id: "fast-fingers", players: 2, winner: r.winner + 1, rounds: next[0] + next[1] });
+    }
     setPhase(over ? "over" : "round");
   }
 

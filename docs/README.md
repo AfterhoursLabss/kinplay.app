@@ -9,6 +9,7 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | [design-system.md](design-system.md) | Colour tokens, light/dark theme, mobile-first rules, shared UI classes |
 | [adding-a-game.md](adding-a-game.md) | Step-by-step checklist for shipping a new game |
 | [seo-and-metadata.md](seo-and-metadata.md) | Metadata, structured data, sitemap, manifest and the cover-image generator |
+| [analytics.md](analytics.md) | Firebase Analytics setup, every event and parameter, and how to measure each game |
 
 ## Games
 

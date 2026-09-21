@@ -7,6 +7,7 @@
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS v4 (tokens in `src/app/globals.css`) |
 | Icons | `lucide-react` (only; see design-system.md) |
+| Analytics | Firebase Analytics (GA4), see [analytics.md](analytics.md) |
 | Motion | Framer Motion, wrapped in `MotionConfig reducedMotion="user"` |
 | Fonts | Bricolage Grotesque (display) and DM Sans (body) via `next/font` |
 | Backend / DB / auth | None |
@@ -31,6 +32,7 @@ src/
     art/                      Decorative SVG: GameArt (game covers), Avatar
     motion/                   Reveal, Float, MotionRoot (Framer Motion helpers)
     seo/                      JsonLd (structured data script)
+    analytics/                AnalyticsProvider (page views), GameAnalytics (game_open/exit)
     game/                     UI shared by games: PlayerSetup, PlayerAvatar, Select, Segmented,
                               ProgressBar, FeedbackSheet, Enter
   games/
@@ -42,6 +44,8 @@ src/
     games.ts                  Catalogue shown on the landing page
   lib/
     catalogue.ts              liveGames, parsePlayers, livePlayerRange
+    analytics.ts              track(event, params): Firebase Analytics, lazy-loaded
+    firebase.ts               Firebase web config (env-overridable)
     site.ts                   Site name, tagline, description, URL (SEO constants)
     seo.ts                    gameMetadata, gameJsonLd, homeJsonLd
     ui.ts                     button(variant, size), panel, input class strings

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import type { Accent, Game } from "@/data/games";
 import GameArt from "@/components/art/GameArt";
 import ShareButton from "./ShareButton";
+import { track } from "@/lib/analytics";
 
 const tone: Record<Accent, { tag: string; hover: string; arrow: string }> = {
   lavender: { tag: "bg-lav-soft", hover: "hover:bg-lav-soft/60", arrow: "group-hover:bg-lav" },
@@ -46,6 +47,7 @@ export default function GameCard({ game, index }: { game: Game; index: number })
     >
       <a
         href={game.href}
+        onClick={() => track("game_card_click", { game_id: game.id, game_title: game.title, category: game.category, position: index + 1, list: "grid" })}
         className={`group flex h-full flex-col rounded-[2rem] border border-line bg-card p-3 shadow-[0_2px_10px_rgba(41,38,56,0.04)] transition duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(41,38,56,0.09)] ${t.hover}`}
       >
         <div className="overflow-hidden rounded-3xl">
@@ -64,7 +66,7 @@ export default function GameCard({ game, index }: { game: Game; index: number })
           </span>
         </div>
       </a>
-      <ShareButton title={game.title} path={game.href} className="absolute right-6 top-6 z-10" />
+      <ShareButton gameId={game.id} title={game.title} path={game.href} className="absolute right-6 top-6 z-10" />
     </motion.li>
   );
 }

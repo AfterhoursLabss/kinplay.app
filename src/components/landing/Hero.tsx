@@ -8,6 +8,7 @@ import GameArt from "@/components/art/GameArt";
 import Avatar from "@/components/art/Avatar";
 import { Float } from "@/components/motion/Reveal";
 import { button } from "@/lib/ui";
+import { track } from "@/lib/analytics";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const rise = (i: number) => ({
@@ -97,10 +98,10 @@ export default function Hero() {
           Discover fun games to play with your cousins, friends, and everyone in between. Pick a game and start playing.
         </motion.p>
         <motion.div {...rise(3)} className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="#games" className={button("primary", "lg")}>
+          <a href="#games" onClick={() => track("cta_click", { cta_id: "explore_games", location: "hero" })} className={button("primary", "lg")}>
             Explore Games
           </a>
-          <a href="#how" className={button("ghost", "lg")}>
+          <a href="#how" onClick={() => track("cta_click", { cta_id: "how_it_works", location: "hero" })} className={button("ghost", "lg")}>
             How It Works
           </a>
         </motion.div>

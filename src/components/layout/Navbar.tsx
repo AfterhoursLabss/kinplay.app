@@ -6,11 +6,12 @@ import Logo from "@/components/layout/Logo";
 import SoundToggle from "@/components/layout/SoundToggle";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { button } from "@/lib/ui";
+import { track } from "@/lib/analytics";
 
 const links = [
-  { href: "#games", label: "Games", Icon: LayoutGrid },
-  { href: "#how", label: "How it works", Icon: CircleHelp },
-  { href: "#about", label: "About", Icon: Info },
+  { id: "games", href: "#games", label: "Games", Icon: LayoutGrid },
+  { id: "how_it_works", href: "#how", label: "How it works", Icon: CircleHelp },
+  { id: "about", href: "#about", label: "About", Icon: Info },
 ];
 
 export default function Navbar() {
@@ -41,13 +42,13 @@ export default function Navbar() {
           <a href="#top" aria-label="Kinplay home" className="shrink-0 rounded-full"><Logo /></a>
           <ul className="hidden items-center gap-8 text-[15px] font-medium text-ink md:flex">
             {links.map((l) => (
-              <li key={l.href}><a href={l.href} className="transition-colors hover:text-lav-text">{l.label}</a></li>
+              <li key={l.href}><a href={l.href} onClick={() => track("nav_click", { item: l.id, location: "navbar" })} className="transition-colors hover:text-lav-text">{l.label}</a></li>
             ))}
           </ul>
           <div className="flex shrink-0 items-center gap-2">
             <SoundToggle />
             <ThemeToggle />
-            <span className="hidden sm:block"><a href="#games" className={`${button("primary", "sm")} whitespace-nowrap`}>Play Now</a></span>
+            <span className="hidden sm:block"><a href="#games" onClick={() => track("cta_click", { cta_id: "play_now", location: "navbar" })} className={`${button("primary", "sm")} whitespace-nowrap`}>Play Now</a></span>
             <button
               type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => setOpen((o) => !o)}
@@ -67,10 +68,10 @@ export default function Navbar() {
               className="absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-line bg-card p-2 shadow-[0_12px_32px_rgba(41,38,56,0.14)] md:hidden"
             >
               <ul className="grid gap-1">
-                {links.map(({ href, label, Icon }) => (
+                {links.map(({ id, href, label, Icon }) => (
                   <li key={href}>
                     <a
-                      href={href} onClick={() => setOpen(false)}
+                      href={href} onClick={() => { setOpen(false); track("nav_click", { item: id, location: "navbar_menu" }); }}
                       className="flex min-h-13 items-center gap-3 rounded-2xl px-3 font-display text-lg font-bold hover:bg-lav-soft active:bg-lav-soft"
                     >
                       <span className="grid size-9 place-items-center rounded-xl bg-lav-soft text-lav-text"><Icon size={18} aria-hidden="true" /></span>
@@ -79,7 +80,7 @@ export default function Navbar() {
                   </li>
                 ))}
               </ul>
-              <a href="#games" onClick={() => setOpen(false)} className={`${button("primary", "lg")} mt-2 w-full`}>Play Now</a>
+              <a href="#games" onClick={() => { setOpen(false); track("cta_click", { cta_id: "play_now", location: "navbar_menu" }); }} className={`${button("primary", "lg")} mt-2 w-full`}>Play Now</a>
             </motion.div>
           )}
         </AnimatePresence>

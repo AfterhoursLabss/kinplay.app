@@ -7,6 +7,7 @@ import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
 import Segmented from "@/components/game/Segmented";
 import { sfx } from "@/lib/feedback";
+import { track } from "@/lib/analytics";
 import { randInt, shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 
@@ -67,9 +68,10 @@ export default function PassTheBomb() {
     return from;
   };
 
-  function newGame() {
+  function newGame(replay = false) {
     sfx.select();
     const list = cleanNames(names);
+    track("game_start", { game_id: "pass-the-bomb", replay, players: list.length, lives: startLives });
     setPlayers(list); setLives(list.map(() => startLives)); setHolder(randInt(list.length));
     setDeck(shuffle(prompts)); setCardIdx(0); setPhase("ready");
   }
@@ -77,7 +79,12 @@ export default function PassTheBomb() {
   const pass = () => { sfx.tap(); setHolder(nextAlive(holder, lives)); setCardIdx((c) => (c + 1) % deck.length); };
   function afterBoom() {
     sfx.tap();
-    if (lives.filter((v) => v > 0).length <= 1) { sfx.win(); setPhase("over"); return; }
+    if (lives.filter((v) => v > 0).length <= 1) {
+      sfx.win();
+      track("game_end", { game_id: "pass-the-bomb", players: players.length, lives: startLives });
+      setPhase("over");
+      return;
+    }
     if (lives[holder] <= 0) setHolder(nextAlive(holder, lives));
     setCardIdx((c) => (c + 1) % deck.length);
     setPhase("ready");
@@ -109,7 +116,7 @@ export default function PassTheBomb() {
           <PlayerSetup names={names} onChange={setNames} min={2} max={12} />
           <Segmented label="Lives each" options={[1, 2, 3, 5]} value={startLives} onChange={setStartLives} />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={newGame}>Start</button>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => newGame()}>Start</button>
       </Enter>
     );
   }
@@ -202,7 +209,7 @@ export default function PassTheBomb() {
         <p className="mt-3 font-display text-5xl font-extrabold">{players[winner] ?? "Nobody"}</p>
       </div>
       <div className="grid gap-3">
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={newGame}>Play again</button>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => newGame(true)}>Play again</button>
         <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setPhase("setup"); }}>
           <RotateCcw size={18} aria-hidden="true" /> Change setup
         </button>

@@ -8,6 +8,7 @@ import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
 import ProgressBar from "@/components/game/ProgressBar";
 import Segmented from "@/components/game/Segmented";
 import { sfx } from "@/lib/feedback";
+import { track } from "@/lib/analytics";
 import { shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 
@@ -47,10 +48,11 @@ export default function TileTumble() {
 
   const cfg = sizes.find((s) => s.name === size) ?? sizes[1];
 
-  function start() {
+  function start(replay = false) {
     clearTimeout(timer.current);
     sfx.select();
     const list = cleanNames(names);
+    track("game_start", { game_id: "tile-tumble", replay, players: list.length, board: size, pairs: cfg.pairs });
     setPlayers(list); setScores(list.map(() => 0)); setTurn(0); setMoves(0); setCombo(0); setUp([]);
     setTiles(deal(cfg.pairs));
   }
@@ -70,7 +72,10 @@ export default function TileTumble() {
         setScores((s) => s.map((v, k) => (k === turn ? v + 1 : v)));
         setCombo((c) => c + 1);
         setUp([]);
-        if (nextTiles.every((t) => t.matched)) sfx.win(); else sfx.correct();
+        if (nextTiles.every((t) => t.matched)) {
+          sfx.win();
+          track("game_end", { game_id: "tile-tumble", players: players.length, board: size, pairs: cfg.pairs, moves: moves + 1 });
+        } else sfx.correct();
       }, 420);
     } else {
       timer.current = setTimeout(() => {
@@ -91,7 +96,7 @@ export default function TileTumble() {
           <PlayerSetup names={names} onChange={setNames} min={1} max={4} />
           <Segmented label="Board size" options={sizes.map((s) => s.name)} value={size} onChange={setSize} />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Shuffle and play</button>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Shuffle and play</button>
       </Enter>
     );
   }
@@ -173,7 +178,7 @@ export default function TileTumble() {
             </div>
           )}
           <div className="grid gap-3">
-            <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Play again</button>
+            <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start(true)}>Play again</button>
             <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setTiles(null); }}>
               <RotateCcw size={18} aria-hidden="true" /> Change setup
             </button>

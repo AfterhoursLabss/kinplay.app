@@ -8,6 +8,7 @@ import ProgressBar from "@/components/game/ProgressBar";
 import Segmented from "@/components/game/Segmented";
 import Select from "@/components/game/Select";
 import { sfx } from "@/lib/feedback";
+import { track } from "@/lib/analytics";
 import { pick, randInt, shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import CustomPairs, { customEntries, emptyPair, type CustomPair } from "./CustomPairs";
@@ -61,9 +62,13 @@ export default function Imposter() {
     return () => clearInterval(id);
   }, [running]);
 
-  function start() {
+  function start(replay = false) {
     if (!pool.length) return;
     sfx.select();
+    track("game_start", {
+      game_id: "imposter", replay, players: players.length, imposters: imposterCount,
+      category: isCustom ? "custom" : category, difficulty: isCustom ? "custom" : level, tell_role: tellImposter,
+    });
     let fresh = pool.filter((p) => !used.includes(p.key));
     let base = used;
     let message: string | null = null;
@@ -131,7 +136,7 @@ export default function Imposter() {
             </button>
           </div>
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} disabled={!pool.length} onClick={start}>Deal the words</button>
+        <button type="button" className={button("primary", "xl", "w-full")} disabled={!pool.length} onClick={() => start()}>Deal the words</button>
         {isCustom && !pool.length && <p className="text-center text-sm text-muted">Fill in both words of at least one pair to start.</p>}
         <Rules />
       </Enter>
@@ -226,7 +231,13 @@ export default function Imposter() {
           </button>
           <button type="button" className={button("ghost")} onClick={() => { sfx.tap(); setSecs((s) => s + 30); }}>+30 sec</button>
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => { setRunning(false); sfx.win(); setPhase("result"); }}>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => {
+          setRunning(false); sfx.win(); setPhase("result");
+          track("game_end", {
+            game_id: "imposter", players: players.length, imposters: imposterCount,
+            category: isCustom ? "custom" : category, difficulty: isCustom ? "custom" : level,
+          });
+        }}>
           We voted. Reveal!
         </button>
       </Enter>
@@ -255,7 +266,7 @@ export default function Imposter() {
         </div>
       </dl>
       <div className="grid gap-3">
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={start}>Play again</button>
+        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start(true)}>Play again</button>
         <button type="button" className={button("ghost", "md", "w-full")} onClick={() => setPhase("setup")}>
           <RotateCcw size={18} aria-hidden="true" /> Change setup
         </button>

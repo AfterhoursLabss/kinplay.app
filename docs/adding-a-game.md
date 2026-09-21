@@ -54,15 +54,19 @@ export default function Page() {
 
 In `src/data/games.ts`: set (or add) the entry with `status: "live"` and `href: "/play/word-nest"`. New games need an `art` kind: add a scene to `src/components/art/GameArt.tsx` and to the `ArtKind` union.
 
-## 5. Cover image and SEO
+## 5. Analytics
+
+Pass `gameId` to `GameShell` (it sends `game_open` and `game_exit`). Call `track("game_start", { game_id, replay, ...options })` when a round starts and `track("game_end", { game_id, ...outcome })` when it reaches its results, using `start(replay = false)` so "Play again" is flagged as a replay. Never send player names. Add the game's parameters to the tables in [analytics.md](analytics.md).
+
+## 6. Cover image and SEO
 
 The page above already sets its metadata and structured data from the catalogue entry, and the sitemap picks the game up automatically. Generate its social cover with `npm run og` (dev server running) and commit `public/og/<id>.png`. See [seo-and-metadata.md](seo-and-metadata.md).
 
-## 6. Document it
+## 7. Document it
 
 Create `docs/games/word-nest.md` using the template below, and add a row to the games table in [docs/README.md](README.md). Update any other doc the change touches.
 
-## 7. Verify
+## 8. Verify
 
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
@@ -70,7 +74,7 @@ npx tsc --noEmit && npm run lint && npm run build
 
 Then play it through at phone width (390px) in **both** themes. Check: the header stays at the top, the game is centred, buttons feel pressable, nothing overflows horizontally, and the dropdown chevron is inset.
 
-## 8. Commit and push
+## 9. Commit and push
 
 One commit per logical change, then push (see `CLAUDE.md`).
 
