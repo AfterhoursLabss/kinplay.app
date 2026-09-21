@@ -25,6 +25,7 @@ export const categories: ("All" | Category)[] = [
 ];
 
 export const games: Game[] = [
+  { id: "2048", title: "2048", description: "Slide and merge matching tiles to make 2048. Easy to learn, hard to stop.", category: "Casual", players: "1 Player", art: "blocks", accent: "peach", href: "/play/2048", status: "live" },
   { id: "four-in-a-row", title: "Four in a Row", description: "Drop discs and line up four before your opponent does. Play a friend or the computer.", category: "Strategy", players: "1–2 Players", art: "connect", accent: "lavender", href: "/play/four-in-a-row", status: "live" },
   { id: "snakes-and-ladders", title: "Snakes & Ladders", description: "Roll, race to 100, climb the ladders and dodge the snakes.", category: "Multiplayer", players: "2–4 Players", art: "ladders", accent: "sun", href: "/play/snakes-and-ladders", status: "live" },
   { id: "snake", title: "Snake", description: "Guide the snake to the apples. Every apple makes it longer and faster.", category: "Casual", players: "1 Player", art: "snake", accent: "mint", href: "/play/snake", status: "live" },

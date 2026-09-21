@@ -137,6 +137,16 @@ function Scene({ art }: { art: ArtKind }) {
         })}
         <path d="M88 133 L175 46" stroke={C.ink} strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" />
       </>);
+    case "blocks":
+      return (<>
+        <rect x="70" y="20" width="180" height="160" rx="18" fill={C.white} stroke={C.ink} strokeWidth="4" />
+        {[[0, 0, "2", C.white], [1, 0, "4", "#ECE9FD"], [2, 0, "8", C.pink], [0, 1, "", ""], [1, 1, "16", C.peach], [2, 1, "32", C.sun], [0, 2, "64", C.mint], [1, 2, "", ""], [2, 2, "128", C.lav]].map(([c, r, label, fill], i) => (
+          <g key={i}>
+            <rect x={82 + (c as number) * 52} y={32 + (r as number) * 48} width="46" height="42" rx="10" fill={(fill as string) || "#ECE9FD"} opacity={fill ? 1 : 0.5} stroke={C.ink} strokeWidth={fill ? 3 : 0} />
+            {label && <text x={105 + (c as number) * 52} y={60 + (r as number) * 48} textAnchor="middle" fontSize={(label as string).length > 2 ? 17 : 22} fontWeight="800" fill={C.ink}>{label as string}</text>}
+          </g>
+        ))}
+      </>);
     case "picnic":
       return (<>
         <g transform="skewX(-14) translate(38 0)">
