@@ -154,7 +154,7 @@ Games should feel like Duolingo: chunky, bright, instant, and rewarding.
 
 ## Launch animation (splash)
 
-On the first page load of a browser session, `components/layout/Splash.tsx` plays the Kinplay logo animation over the page: the two-circle blob sways left and right twice, then the dark dot drops in from the top of the screen and settles in the middle with a small squash. It is about 3.6 seconds long and then fades out.
+On the first page load of a browser session, `components/layout/Splash.tsx` plays the Kinplay logo animation over the page: the two blobs start on opposite sides (lavender left, pink right), pass through each other and swap sides, then come back to their own places. While they return, the dark dot drops in from the top of the screen and lands in the middle just as they arrive, with a small squash. It is about 3.6 seconds long and then fades out.
 
 - It is pure CSS (the `splash` block in `globals.css`), so it plays and hides without JavaScript. The page underneath is still server-rendered, so crawlers see the content.
 - The inline script in `app/layout.tsx` sets `data-splash="off"` after the first visit of a session (`sessionStorage`), so navigating or reloading does not replay it. Reduced-motion users never see it.

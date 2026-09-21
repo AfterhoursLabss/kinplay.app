@@ -126,24 +126,27 @@ body {
   background: var(--color-cream);
   animation: kp-splash-out 0.4s ease 3.2s both;
 }
-.kp-splash__logo { --s: 128px; position: relative; width: var(--s); height: var(--s); animation: kp-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.kp-splash__bump { position: absolute; inset: 0; transform-origin: 50% 85%; animation: kp-bump 0.4s ease-out 2.7s both; }
-.kp-splash__pair { position: absolute; inset: 0; animation: kp-sway 1.6s ease-in-out 0.35s both; }
+.kp-splash__logo { --s: 128px; position: relative; width: var(--s); height: var(--s); animation: kp-fade 0.3s ease-out both; }
+.kp-splash__bump { position: absolute; inset: 0; transform-origin: 50% 85%; animation: kp-bump 0.4s ease-out 2.2s both; }
+.kp-splash__pair { position: absolute; inset: 0; }
 .kp-splash__blob { position: absolute; top: 18.75%; width: 62.5%; aspect-ratio: 1; border-radius: 9999px; }
-.kp-splash__blob--lav { left: 6.25%; background: #8b7cf6; }
-.kp-splash__blob--pink { left: 31.25%; background: #ffb7c5; opacity: 0.92; }
-.kp-splash__dot { position: absolute; left: 40.625%; top: 40.625%; width: 18.75%; aspect-ratio: 1; border-radius: 9999px; background: #292638; box-shadow: 0 0 0 2px var(--kp-dot-ring, transparent); animation: kp-drop 0.8s ease-in 1.95s both; }
+.kp-splash__blob--lav { left: 6.25%; background: #8b7cf6; animation: kp-cross-right 1.9s ease-in-out 0.3s both; }
+.kp-splash__blob--pink { left: 31.25%; background: #ffb7c5; opacity: 0.92; animation: kp-cross-left 1.9s ease-in-out 0.3s both; }
+.kp-splash__dot { position: absolute; left: 40.625%; top: 40.625%; width: 18.75%; aspect-ratio: 1; border-radius: 9999px; background: #292638; box-shadow: 0 0 0 2px var(--kp-dot-ring, transparent); animation: kp-drop 0.8s ease-in 1.76s both; }
 
-/* The blob sways left and right twice, then settles. */
-@keyframes kp-pop { from { transform: scale(0); } to { transform: scale(1); } }
-@keyframes kp-sway {
-  0%, 100% { transform: translateX(0); }
-  14% { transform: translateX(calc(var(--s) * -0.24)); }
-  38% { transform: translateX(calc(var(--s) * 0.24)); }
-  62% { transform: translateX(calc(var(--s) * -0.24)); }
-  86% { transform: translateX(calc(var(--s) * 0.24)); }
+/* Two blobs start on opposite sides, pass through each other to swap sides, then come back to their places. */
+@keyframes kp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kp-cross-right {
+  0%, 8% { transform: translateX(calc(var(--s) * -0.6)); }
+  46%, 54% { transform: translateX(calc(var(--s) * 0.6)); }
+  100% { transform: translateX(0); }
 }
-/* Then the dot falls from the top of the screen and settles in the middle. */
+@keyframes kp-cross-left {
+  0%, 8% { transform: translateX(calc(var(--s) * 0.6)); }
+  46%, 54% { transform: translateX(calc(var(--s) * -0.6)); }
+  100% { transform: translateX(0); }
+}
+/* As they return, the dot falls from the top of the screen and lands in the middle just as they arrive. */
 @keyframes kp-drop {
   0% { transform: translateY(-60vh); animation-timing-function: cubic-bezier(0.3, 0.2, 0.8, 0.7); }
   55% { transform: translateY(0) scale(1); animation-timing-function: ease-out; }
