@@ -1,5 +1,6 @@
-export type Level = "Easy" | "Medium" | "Hard";
-export const LEVELS: readonly Level[] = ["Easy", "Medium", "Hard"];
+import { LEVELS, type Level } from "@/lib/levels";
+
+export { LEVELS, type Level };
 
 export interface WordEntry {
   /** Stable id, used to avoid repeating a pair during a session. */

@@ -22,7 +22,22 @@ A pass-the-phone quiz. Each player answers their own multiple-choice question in
 | Option | Values | Default |
 | --- | --- | --- |
 | Players | 1–8 | 2 |
-| Questions each | 3, 5 or 8 (only values that fit the bank: `≤ floor(34 / players)`) | 3 |
+| Difficulty | Easy, Medium, Hard | Easy |
+| Questions each | 3, 5 or 8 (only values that fit the level's bank: `players × n ≤ questions at that level`) | 3 |
+
+## Difficulty
+
+| Level | Questions | Wrong answers |
+| --- | --- | --- |
+| Easy | Common knowledge anyone can answer (largest planet, capital of India, national bird) | Clearly wrong |
+| Medium | General knowledge most adults know (who was the first PM of India, what is the capital of Canada) | Tempting |
+| Hard | Specific facts that take real knowledge (which star is closest to the Sun, who won the 2020 Best Picture Oscar) | Every option looks right |
+
+## No repeats in a session
+
+Each question has a stable key (its text). Keys already asked are stored in `sessionStorage["trivia-used-questions"]` (oldest first), so a question is not repeated for the rest of the browser session, including across "Play again", "Change setup" and reloads. Each game draws from the unplayed questions at the chosen level (`takeFresh` in `src/lib/sessionHistory.ts`).
+
+When fewer unplayed questions remain than a game needs, all the unplayed ones are used first, the **least recently played** ones fill the gap, that level's history starts over, and a notice ("You've played most questions at this level…") is shown on the first question. So the questions you saw most recently are the last to come back. Levels are tracked separately.
 
 ## Flow
 
@@ -30,22 +45,22 @@ A pass-the-phone quiz. Each player answers their own multiple-choice question in
 setup → question (answer → feedback → next) × N → results → Play again / Change setup
 ```
 
-- Total questions = players × questions each. The deck is a shuffled slice of the bank.
+- Total questions = players × questions each. The deck is drawn as above and shuffled.
 - Whose turn: `step % players.length`.
 - One point per correct answer. Answers lock after the first tap.
 
-State (in `TriviaTrail.tsx`): `names`, `perPlayer`, `deck` (`null` = setup), `players`, `scores`, `step`, `picked`.
+State (in `TriviaTrail.tsx`): `names`, `perPlayer`, `level`, `used`, `notice`, `deck` (`null` = setup), `players`, `scores`, `streaks`, `step`, `picked`.
 
 ## Content
 
-`src/games/trivia-trail/questions.ts` holds 34 questions across Space, Geography, Science, Nature, Culture, Fun & games and Maths.
+`src/games/trivia-trail/questions.ts` holds 260 questions (84 Easy, 91 Medium, 85 Hard) across Space, Geography, Science, Nature, History, Culture, Movies, Food, Sports, Tech, Maths, India and Fun & games.
 
 ```ts
-{ topic: "Space", q: "Which planet is known as the Red Planet?",
-  a: ["Mars", "Venus", "Mercury", "Jupiter"] }   // a[0] is ALWAYS the correct answer
+["Space", "Which planet is known as the Red Planet?",   // topic, question
+ "Mars", "Venus", "Mercury", "Jupiter"]                  // correct answer FIRST, then 3 wrong
 ```
 
-Options are shuffled when a game starts, so keep the correct answer first in the data. To add questions, append objects; use factual, unambiguous answers with plausible distractors.
+The correct answer is always first in the data; options are shuffled when a game starts. To add questions, append a tuple to the right tier. Rules: question text must be unique across the whole bank (it is the key); the four options must differ; only factual, unambiguous answers (avoid "largest/first/most" questions that have changed or are disputed); keep the level guide above in mind. Each level needs at least 64 questions so 8 players × 8 questions works.
 
 ## Interaction and feel
 
@@ -65,12 +80,12 @@ Options are shuffled when a game starts, so keep the correct answer first in the
 
 ## Edge cases and decisions
 
-- With many players the per-player choices shrink so no question repeats within a game.
+- The "questions each" choices shrink with more players so a game never needs more questions than the level has.
 - Correct/wrong feedback uses Lucide `Check` / `X` icons and text as well as colour.
 - Solo mode shows `score / total` instead of a leaderboard.
 
 ## Ideas
 
-- Category picker, difficulty levels, timers per question.
+- Topic picker, timers per question.
 - Streak bonuses.
 - Larger or user-supplied question packs.

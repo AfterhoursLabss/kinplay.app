@@ -12,17 +12,28 @@ import { sfx } from "@/lib/feedback";
 import { track } from "@/lib/analytics";
 import { shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
-import { questions } from "./questions";
+import { questionsFor } from "./questions";
+import { LEVELS, type Level } from "@/lib/levels";
+import { loadKeys, saveKeys, takeFresh } from "@/lib/sessionHistory";
 
 interface Card { topic: string; q: string; options: string[]; answer: string }
 
 const pts = (n: number) => `${n} ${n === 1 ? "pt" : "pts"}`;
 const cheers = ["Correct!", "Nice one!", "You got it!", "Big brain!", "Nailed it!"];
 const LETTERS = ["A", "B", "C", "D"];
+const USED_KEY = "trivia-used-questions";
+const LEVEL_HELP: Record<Level, string> = {
+  Easy: "Common knowledge that anyone can answer.",
+  Medium: "General knowledge with tempting wrong answers.",
+  Hard: "Tough questions where every option looks right.",
+};
 
 export default function TriviaTrail() {
   const [names, setNames] = useState(["Player 1", "Player 2"]);
   const [perPlayer, setPerPlayer] = useState(3);
+  const [level, setLevel] = useState<Level>("Easy");
+  const [used, setUsed] = useState<string[]>(() => loadKeys(USED_KEY));
+  const [notice, setNotice] = useState<string | null>(null);
   const [deck, setDeck] = useState<Card[] | null>(null);
   const [players, setPlayers] = useState<string[]>([]);
   const [scores, setScores] = useState<number[]>([]);
@@ -30,16 +41,22 @@ export default function TriviaTrail() {
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
 
-  const maxPerPlayer = Math.floor(questions.length / Math.max(names.length, 1));
+  const pool = questionsFor(level);
+  const maxPerPlayer = Math.floor(pool.length / Math.max(names.length, 1));
   const choices = [3, 5, 8].filter((n) => n <= maxPerPlayer);
   const perPlayerShown = Math.min(perPlayer, choices[choices.length - 1] ?? 3);
 
   function start(replay = false) {
     sfx.select();
     const list = cleanNames(names);
-    const rounds = Math.min(perPlayerShown, Math.floor(questions.length / list.length));
-    track("game_start", { game_id: "trivia-trail", replay, players: list.length, questions_each: rounds });
-    const cards = shuffle(questions).slice(0, rounds * list.length).map((x) => ({
+    const rounds = Math.min(perPlayerShown, Math.floor(pool.length / list.length));
+    track("game_start", { game_id: "trivia-trail", replay, players: list.length, questions_each: rounds, difficulty: level });
+    // Questions already played this session are skipped until the whole set has been used.
+    const draw = takeFresh(pool, used, rounds * list.length);
+    setUsed(draw.used);
+    saveKeys(USED_KEY, draw.used);
+    setNotice(draw.reshuffled ? "You’ve played most questions at this level, so the oldest ones are coming back." : null);
+    const cards = shuffle(draw.picked).map((x) => ({
       topic: x.topic, q: x.q, options: shuffle(x.a), answer: x.a[0],
     }));
     setPlayers(list); setScores(list.map(() => 0)); setStreaks(list.map(() => 0));
@@ -55,6 +72,10 @@ export default function TriviaTrail() {
         </div>
         <div className={`${panel} grid gap-6`}>
           <PlayerSetup names={names} onChange={setNames} min={1} max={8} />
+          <div>
+            <Segmented label="Difficulty" options={LEVELS} value={level} onChange={setLevel} />
+            <p className="mt-2 text-sm text-muted">{LEVEL_HELP[level]} {pool.length} questions in this set.</p>
+          </div>
           <Segmented label="Questions each" options={choices} value={perPlayerShown} onChange={setPerPlayer} />
         </div>
         <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the trail</button>
@@ -124,7 +145,7 @@ export default function TriviaTrail() {
   function advance() {
     if (last) {
       sfx.win();
-      track("game_end", { game_id: "trivia-trail", players: players.length, questions: deck!.length, top_score: Math.max(...scores) });
+      track("game_end", { game_id: "trivia-trail", players: players.length, questions: deck!.length, top_score: Math.max(...scores), difficulty: level });
     } else sfx.tap();
     setStep(step + 1); setPicked(null);
   }
@@ -132,6 +153,7 @@ export default function TriviaTrail() {
   return (
     <Enter key={`q${step}`} className={`grid gap-5 ${answered ? "pb-44" : ""}`}>
       <ProgressBar value={(step + (answered ? 1 : 0)) / deck.length} label={`Question ${step + 1} of ${deck.length}`} />
+      {notice && step === 0 && <p role="status" className="mx-auto w-fit rounded-2xl bg-sun-soft px-4 py-2 text-center text-sm font-semibold">{notice}</p>}
       <div className="flex items-center gap-3">
         <PlayerAvatar index={who} size={44} />
         <div className="min-w-0 flex-1">
