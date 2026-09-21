@@ -2,7 +2,8 @@ export type Category = "Party" | "Strategy" | "Trivia" | "Casual" | "Multiplayer
 export type Accent = "lavender" | "pink" | "mint" | "sun" | "peach";
 export type ArtKind =
   | "scribble" | "words" | "trivia" | "castle" | "bluff" | "tiles"
-  | "fingers" | "trade" | "quiz" | "bomb" | "colors" | "picnic" | "imposter";
+  | "fingers" | "trade" | "quiz" | "bomb" | "colors" | "picnic" | "imposter"
+  | "snake" | "ladders" | "connect" | "blocks" | "dice";
 
 export interface Game {
   id: string;
@@ -24,6 +25,7 @@ export const categories: ("All" | Category)[] = [
 ];
 
 export const games: Game[] = [
+  { id: "snake", title: "Snake", description: "Guide the snake to the apples. Every apple makes it longer and faster.", category: "Casual", players: "1 Player", art: "snake", accent: "mint", href: "/play/snake", status: "live" },
   { id: "imposter", title: "Imposter", description: "One of you got a different word. Give clues, spot the odd one out.", category: "Party", players: "3–12 Players", art: "imposter", accent: "lavender", href: "/play/imposter", status: "live" },
   { id: "doodle-dash", title: "Doodle Dash", description: "Draw it, guess it, laugh at it. Terrible artists welcome.", category: "Party", players: "3–10 Players", art: "scribble", accent: "pink", href: "#play/doodle-dash", status: "soon" },
   { id: "word-nest", title: "Word Nest", description: "Race to build the longest word from a shared pile of tiles.", category: "Casual", players: "2–6 Players", art: "words", accent: "sun", href: "#play/word-nest", status: "soon" },

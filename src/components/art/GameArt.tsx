@@ -102,6 +102,17 @@ function Scene({ art }: { art: ArtKind }) {
         ))}
         <text x="160" y="98" textAnchor="middle" fontSize="34" fontWeight="800" fill={C.lav}>?</text>
       </>);
+    case "snake":
+      return (<>
+        <path d="M58 150 C 58 92 128 156 162 104 S 246 64 256 112" stroke={C.ink} strokeWidth="36" strokeLinecap="round" fill="none" />
+        <path d="M58 150 C 58 92 128 156 162 104 S 246 64 256 112" stroke={C.lav} strokeWidth="26" strokeLinecap="round" fill="none" />
+        <circle cx="258" cy="112" r="24" fill={C.lav} stroke={C.ink} strokeWidth="4" />
+        <circle cx="264" cy="102" r="6" fill={C.white} /><circle cx="266" cy="102" r="3" fill={C.ink} />
+        <circle cx="264" cy="124" r="6" fill={C.white} /><circle cx="266" cy="124" r="3" fill={C.ink} />
+        <path d="M282 112 h22 m-6 -6 l6 6 l-6 6" stroke={C.pink} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <circle cx="96" cy="58" r="17" fill={C.pink} stroke={C.ink} strokeWidth="4" />
+        <path d="M96 42 q4 -12 14 -12" stroke={C.ink} strokeWidth="4" strokeLinecap="round" fill="none" />
+      </>);
     case "picnic":
       return (<>
         <g transform="skewX(-14) translate(38 0)">
