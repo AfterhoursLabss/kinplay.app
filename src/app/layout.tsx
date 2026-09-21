@@ -4,7 +4,7 @@ import "./globals.css";
 import AnalyticsProvider from "@/components/analytics/AnalyticsProvider";
 import ClickSounds from "@/components/layout/ClickSounds";
 import Splash from "@/components/layout/Splash";
-import { SITE, SITE_URL } from "@/lib/site";
+import { SITE, SITE_URL, TWITTER_HANDLE, VERIFICATION } from "@/lib/site";
 
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], display: "swap" });
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
@@ -26,6 +26,11 @@ export const metadata: Metadata = {
   category: "games",
   formatDetection: { telephone: false, email: false, address: false },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  verification: {
+    google: VERIFICATION.google,
+    yandex: VERIFICATION.yandex,
+    other: VERIFICATION.bing ? { "msvalidate.01": VERIFICATION.bing } : undefined,
+  },
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
   icons: {
     icon: [
@@ -39,7 +44,7 @@ export const metadata: Metadata = {
     type: "website", siteName: SITE.name, locale: SITE.locale, url: "/",
     title: SITE.title, description: SITE.description, images: [ogImage],
   },
-  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description, images: [ogImage.url] },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description, images: [ogImage.url], ...(TWITTER_HANDLE ? { site: TWITTER_HANDLE, creator: TWITTER_HANDLE } : {}) },
 };
 
 export const viewport: Viewport = {

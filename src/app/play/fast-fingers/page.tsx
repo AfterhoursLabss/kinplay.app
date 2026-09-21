@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Zap } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
+import GameInfo from "@/components/seo/GameInfo";
 import JsonLd from "@/components/seo/JsonLd";
 import FastFingers from "@/games/fast-fingers";
 import { gameJsonLd, gameMetadata } from "@/lib/seo";
@@ -14,6 +15,7 @@ export default function Page() {
       <GameShell gameId="fast-fingers" title="Fast Fingers" icon={Zap} stretch>
         <FastFingers />
       </GameShell>
+      <GameInfo id="fast-fingers" />
     </>
   );
 }

@@ -5,6 +5,7 @@ import ValueStrip from "@/components/landing/ValueStrip";
 import GameGrid from "@/components/landing/GameGrid";
 import Together from "@/components/landing/Together";
 import HowItWorks from "@/components/landing/HowItWorks";
+import HomeFaq from "@/components/landing/HomeFaq";
 import FinalCTA from "@/components/landing/FinalCTA";
 import Footer from "@/components/layout/Footer";
 import { MotionRoot } from "@/components/motion/Reveal";
@@ -24,6 +25,7 @@ export default function Home() {
         <GameGrid />
         <Together />
         <HowItWorks />
+        <HomeFaq />
         <FinalCTA />
       </main>
       <Footer />

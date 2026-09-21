@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hand } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
+import GameInfo from "@/components/seo/GameInfo";
 import JsonLd from "@/components/seo/JsonLd";
 import HoldOrRoll from "@/games/hold-or-roll";
 import { gameJsonLd, gameMetadata } from "@/lib/seo";
@@ -14,6 +15,7 @@ export default function Page() {
       <GameShell gameId="hold-or-roll" title="Hold or Roll" icon={Hand}>
         <HoldOrRoll />
       </GameShell>
+      <GameInfo id="hold-or-roll" />
     </>
   );
 }

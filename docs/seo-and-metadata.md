@@ -85,11 +85,36 @@ To check a preview, paste the link into a chat app or a validator such as the Fa
 
 ## Checklist when adding a game
 
-1. The game's page calls `gameMetadata("<id>")` and renders `<JsonLd data={gameJsonLd("<id>")} />`.
+1. The game's page calls `gameMetadata("<id>")`, renders `<JsonLd data={gameJsonLd("<id>")} />` and `<GameInfo id="<id>" />`, and `src/data/seo.ts` has an entry for it (`gameMetadata` throws without one).
 2. The catalogue entry has `status: "live"` and a real `href` (so it enters the sitemap and the cover run).
 3. Run `npm run og` and commit `public/og/<id>.png`.
 
+## Search copy and topic pages
+
+People search for a game by name ("snake game", "imposter word game") or by need ("games to play with cousins", "two player games on one phone"). A page can only rank for words it contains, so each page carries real text.
+
+- **Per game:** `src/data/seo.ts` holds the title, description, alternative names, keywords, intro, how-to steps, tips, FAQ and related games. `components/seo/GameInfo.tsx` renders it under the game (server-rendered, so crawlers see it) and `gameJsonLd` adds `FAQPage` markup from the same FAQ. Keep titles under about 50 characters before the ` | Kinplay` suffix and descriptions 110 to 155 characters. Every claim must match the game (counts, rules, controls); re-check the copy when a game changes.
+- **Topic pages:** `src/data/collections.ts` defines `/games/<slug>` pages (party games, family games, two player games, board games, brain games, single player games), each with an intro, its games, a FAQ and `CollectionPage` markup. Add a topic there and it appears in the sitemap, footer, home page and `llms.txt`.
+- **Home page:** `components/landing/HomeFaq.tsx` shows the FAQ from `homeFaq` (also sent as `FAQPage` markup) and links to every topic. The footer links to every game and topic so each page is reachable in two clicks.
+- **Sitemap:** `app/sitemap.ts` lists the home page, games (with cover image) and topics. `lastModified` is `CONTENT_UPDATED` in `lib/site.ts`; bump it when copy or games change. Do not use `new Date()`, which claims every page changed on every build.
+- **robots.txt** (`app/robots.ts`) allows all crawlers and points at the sitemap. **`/llms.txt`** (`app/llms.txt/route.ts`) is a plain-text summary for AI assistants. `app/not-found.tsx` is a helpful, non-indexed 404 that links to the games.
+
+### Search console setup (env vars, all optional)
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | The real domain. Required for correct canonicals, sitemap and previews. |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console verification token (adds `google-site-verification`). |
+| `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Bing Webmaster Tools token (adds `msvalidate.01`). |
+| `NEXT_PUBLIC_YANDEX_SITE_VERIFICATION` | Yandex Webmaster token. |
+| `NEXT_PUBLIC_SOCIAL_URLS` | Comma-separated social profile URLs, added to the Organization `sameAs`. |
+| `NEXT_PUBLIC_TWITTER_HANDLE` | Adds `twitter:site` and `twitter:creator`. |
+
+After deploying, add the site to Search Console and Bing Webmaster Tools, verify it, and submit `<domain>/sitemap.xml`. Rankings cannot be guaranteed; they depend on the domain's age, links from other sites and how people use the pages.
+
 ## Verifying
+
+- Run `npm run check:seo -- <url>` against a running site. It checks every sitemap page for status, title and description length, one `h1`, a canonical link, enough text and valid JSON-LD, and that `robots.txt`, `sitemap.xml`, `llms.txt` and the manifest respond.
 
 - Run `npm run check:social -- <your domain>` (above), or view source of `/` and `/play/<id>` and check `<title>`, description, canonical, `og:*`, `twitter:*` and the two `application/ld+json` scripts.
 - Open `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`.

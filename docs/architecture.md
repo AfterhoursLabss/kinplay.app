@@ -31,7 +31,7 @@ src/
     layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, ClickSounds, GameShell
     art/                      Decorative SVG: GameArt (game covers), Avatar
     motion/                   Reveal, Float, MotionRoot (Framer Motion helpers)
-    seo/                      JsonLd (structured data script)
+    seo/                      JsonLd (structured data), GameInfo (per-game search copy), FaqList
     analytics/                AnalyticsProvider (page views), GameAnalytics (game_open/exit)
     game/                     UI shared by games: PlayerSetup, PlayerAvatar, Select, Segmented,
                               ProgressBar, TimerRing, FeedbackSheet, Die (3D), ResultCard, Enter
@@ -42,12 +42,14 @@ src/
       <data>.ts               Game-specific content (word bank, questions, ...)
   data/
     games.ts                  Catalogue shown on the landing page
+    seo.ts                    Per-game search copy (title, intro, how-to, FAQ, related)
+    collections.ts            Topic pages (/games/<slug>) and the home FAQ
   lib/
     catalogue.ts              liveGames, parsePlayers, livePlayerRange
     analytics.ts              track(event, params): Firebase Analytics, lazy-loaded
     firebase.ts               Firebase web config (env-overridable)
     site.ts                   Site name, tagline, description, URL (SEO constants)
-    seo.ts                    gameMetadata, gameJsonLd, homeJsonLd
+    seo.ts                    gameMetadata, gameJsonLd, homeJsonLd, collectionMetadata, collectionJsonLd
     ui.ts                     button(variant, size), panel, input class strings
     random.ts                 randInt, pick, shuffle
     prng.ts                   Seeded random for pure game reducers (nextRandom, randomSeed)

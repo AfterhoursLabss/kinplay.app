@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { VenetianMask } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
+import GameInfo from "@/components/seo/GameInfo";
 import JsonLd from "@/components/seo/JsonLd";
 import Imposter from "@/games/imposter";
 import { gameJsonLd, gameMetadata } from "@/lib/seo";
@@ -14,6 +15,7 @@ export default function Page() {
       <GameShell gameId="imposter" title="Imposter" icon={VenetianMask}>
         <Imposter />
       </GameShell>
+      <GameInfo id="imposter" />
     </>
   );
 }

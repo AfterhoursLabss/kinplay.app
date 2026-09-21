@@ -56,7 +56,7 @@ export const gameSeo: Record<string, GameSeo> = {
     intro:
       "Trivia Trail is a free trivia quiz for one to eight players on a single phone. Pass the phone, answer your question, and keep your streak alive. Pick Easy, Medium or Hard from a bank of 260 general knowledge questions covering space, geography, science, nature, history, movies, food, sports, tech, maths and India. Questions do not repeat during a session until the level has been used up, so every game feels fresh.",
     howTo: [
-      "Add players, choose Easy, Medium or Hard, and choose how many questions each player gets.",
+      "Add players, choose Easy, Medium or Hard, and choose how many questions each player gets (3, 5 or 8).",
       "Read the question, then tap one of the four answers. Correct answers turn green, wrong ones turn pink and show the right answer.",
       "Tap the button to pass the phone to the next player. Two correct answers in a row start a streak.",
       "After the last question the leaderboard shows who knows the most.",
@@ -77,7 +77,7 @@ export const gameSeo: Record<string, GameSeo> = {
     aka: ["Hot potato word game", "Category bomb game"],
     keywords: ["pass the bomb game", "hot potato game", "party game with timer", "category party game", "quick party game", "word bomb game", "game for a group", "pass the phone game"],
     intro:
-      "Pass the Bomb is a fast, free party game for 2 to 12 players. A timer ring drains around the bomb. When it is your turn you must say something that fits the prompt, such as a fruit or a Bollywood movie, before the time runs out, then pass the phone on. If the ring empties while you are holding the bomb, it explodes and you lose a life. Choose 1 to 5 lives and 5, 8 or 12 seconds per turn. The last player standing wins.",
+      "Pass the Bomb is a fast, free party game for 2 to 12 players. A timer ring drains around the bomb. When it is your turn you must say something that fits the prompt, such as a fruit or a Bollywood movie, before the time runs out, then pass the phone on. If the ring empties while you are holding the bomb, it explodes and you lose a life. Choose 1, 2, 3 or 5 lives and 5, 8 or 12 seconds per turn. The last player standing wins.",
     howTo: [
       "Add 2 to 12 players and choose how many lives each player has and how long each turn lasts.",
       "Tap Light the fuse. A prompt appears, like a type of pasta or an animal that lives in water.",
@@ -267,7 +267,7 @@ export const gameSeo: Record<string, GameSeo> = {
     faq: [
       { q: "How do you play the dice game Pig?", a: "Roll a die repeatedly to build a turn total. A 1 loses the turn total and ends your turn. Hold to bank the total. First to the target score wins." },
       { q: "What happens when I roll a 1?", a: "You lose everything you built up this turn and the turn passes. Points you already banked are safe." },
-      { q: "What is a good Pig strategy?", a: "A common rule is to hold once your turn total reaches about 20. In 6,000 simulated games that rule beat a hold-at-8 player about 79% of the time." },
+      { q: "What is a good Pig strategy?", a: "A common rule is to hold once your turn total reaches about 20." },
       { q: "Should I play to 50 or 100?", a: "Fifty is a quick game of a few minutes. One hundred is the traditional full-length game." },
     ],
     related: ["snakes-and-ladders", "pass-the-bomb", "imposter"],
