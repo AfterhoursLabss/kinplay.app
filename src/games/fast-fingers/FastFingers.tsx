@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { RotateCcw, Zap } from "lucide-react";
+import { sfx } from "@/lib/feedback";
 import { randInt } from "@/lib/random";
-import { btnPrimary } from "@/lib/ui";
+import { button } from "@/lib/ui";
 
 type Phase = "ready" | "wait" | "go" | "round" | "over";
 interface Result { winner: 0 | 1; ms?: number; falseStart?: boolean }
@@ -20,14 +22,17 @@ export default function FastFingers() {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function begin() {
+    sfx.select();
     setResult(null); setPhase("wait");
-    timer.current = setTimeout(() => { goAt.current = now(); setPhase("go"); }, delay());
+    timer.current = setTimeout(() => { goAt.current = now(); sfx.go(); setPhase("go"); }, delay());
   }
 
   function finish(r: Result) {
     const next: [number, number] = [scores[0] + (r.winner === 0 ? 1 : 0), scores[1] + (r.winner === 1 ? 1 : 0)];
     setScores(next); setResult(r);
-    setPhase(next[r.winner] >= TARGET ? "over" : "round");
+    const over = next[r.winner] >= TARGET;
+    (r.falseStart ? sfx.wrong : over ? sfx.win : sfx.correct)();
+    setPhase(over ? "over" : "round");
   }
 
   function tap(player: 0 | 1) {
@@ -44,52 +49,63 @@ export default function FastFingers() {
     if (phase === "wait") return "Wait…";
     if (phase === "go") return "TAP!";
     if (!result) return "";
-    if (result.winner === player) return result.falseStart ? "They jumped the gun. You win it!" : `You win! ${result.ms} ms`;
+    if (result.winner === player) return result.falseStart ? "They jumped early. Yours!" : `${result.ms} ms`;
     return result.falseStart ? "Too early!" : "Too slow!";
   }
 
   function zone(player: 0 | 1) {
-    const won = result?.winner === player && (phase === "round" || phase === "over");
-    const lost = result && result.winner !== player && (phase === "round" || phase === "over");
-    const tone = phase === "go" ? "bg-mint text-night" : won ? "bg-mint-soft" : lost ? "bg-pink-soft" : "bg-lav-soft";
+    const ended = phase === "round" || phase === "over";
+    const won = ended && result?.winner === player;
+    const lost = ended && result && result.winner !== player;
+    const tone =
+      phase === "go" ? "bg-mint text-night [--edge:var(--mint-edge)]"
+      : won ? "bg-mint text-night [--edge:var(--mint-edge)]"
+      : lost ? "bg-pink text-night [--edge:var(--pink-edge)]"
+      : "bg-lav-strong text-white [--edge:var(--lav-edge)]";
     return (
       <button
         type="button"
-        onPointerDown={(e) => { e.preventDefault(); tap(player); }}
+        onPointerDown={() => tap(player)}
         onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tap(player); } }}
-        aria-label={`Player ${player + 1} tap zone`}
-        className={`flex h-full min-h-48 w-full touch-none select-none flex-col items-center justify-center gap-2 rounded-[2rem] p-4 transition-colors duration-100 ${tone} ${player === 1 ? "rotate-180" : ""}`}
+        aria-label={`Player ${player + 1} tap pad`}
+        className={`btn-3d flex min-h-40 flex-1 touch-none select-none flex-col items-center justify-center gap-3 rounded-[2rem] p-4 [--depth:8px] ${tone} ${player === 1 ? "rotate-180" : ""}`}
       >
-        <span className="text-sm font-semibold text-muted [.bg-mint_&]:text-night">Player {player + 1}</span>
-        <span className="text-center font-display text-3xl font-extrabold sm:text-4xl">{label(player)}</span>
-        <span className="font-display text-xl font-bold tabular-nums" aria-label={`${scores[player]} points`}>{scores[player]} / {TARGET}</span>
+        <span className="text-sm font-bold opacity-80">Player {player + 1}</span>
+        <span className="text-center font-display text-4xl font-extrabold leading-tight sm:text-5xl">{label(player)}</span>
+        <span className="flex gap-2" role="img" aria-label={`${scores[player]} of ${TARGET} rounds won`}>
+          {Array.from({ length: TARGET }, (_, i) => (
+            <span key={i} className={`size-4 rounded-full border-2 border-current ${i < scores[player] ? "bg-current" : ""}`} />
+          ))}
+        </span>
       </button>
     );
   }
 
   return (
-    <div className="grid gap-3">
-      <div className="grid h-[min(70vh,34rem)] grid-rows-[1fr_auto_1fr] gap-3">
-        {zone(1)}
-        <div className="flex flex-col items-center gap-2 px-2 py-1 text-center" aria-live="polite">
-          {phase === "ready" && (
-            <>
-              <p className="text-muted">Two players, one phone. First to {TARGET} wins. Tap your side when it says TAP! Tap early and you lose the round.</p>
-              <button type="button" className={btnPrimary} onClick={begin}>Start</button>
-            </>
-          )}
-          {phase === "wait" && <p className="font-semibold text-muted">Wait for TAP! …</p>}
-          {phase === "go" && <p className="font-display text-xl font-extrabold">Now!</p>}
-          {phase === "round" && <button type="button" className={btnPrimary} onClick={begin}>Next round</button>}
-          {phase === "over" && (
-            <>
-              <p className="font-display text-2xl font-extrabold">Player {(result?.winner ?? 0) + 1} wins the match!</p>
-              <button type="button" className={btnPrimary} onClick={() => { setScores([0, 0]); setResult(null); setPhase("ready"); }}>Play again</button>
-            </>
-          )}
-        </div>
-        {zone(0)}
+    <div className="flex flex-1 flex-col gap-4 pb-2">
+      {zone(1)}
+      <div className="flex min-h-16 flex-col items-center justify-center gap-2 text-center" aria-live="polite">
+        {phase === "ready" && (
+          <>
+            <p className="text-muted">Phone flat between you. First to {TARGET} wins. Tap early and you lose the round.</p>
+            <button type="button" className={button("primary", "lg", "w-full")} onClick={begin}>Start</button>
+          </>
+        )}
+        {phase === "wait" && <p className="font-semibold text-muted">Wait for it…</p>}
+        {phase === "go" && (
+          <p className="inline-flex items-center gap-2 font-display text-2xl font-extrabold"><Zap size={22} className="text-sun" fill="currentColor" aria-hidden="true" /> Now!</p>
+        )}
+        {phase === "round" && <button type="button" className={button("primary", "lg", "w-full")} onClick={begin}>Next round</button>}
+        {phase === "over" && (
+          <>
+            <p className="font-display text-2xl font-extrabold">Player {(result?.winner ?? 0) + 1} wins the match!</p>
+            <button type="button" className={button("primary", "lg", "w-full")} onClick={() => { sfx.select(); setScores([0, 0]); setResult(null); setPhase("ready"); }}>
+              <RotateCcw size={18} aria-hidden="true" /> Play again
+            </button>
+          </>
+        )}
       </div>
+      {zone(0)}
     </div>
   );
 }
