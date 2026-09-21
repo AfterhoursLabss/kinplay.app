@@ -1,7 +1,9 @@
 "use client";
+import { useEffect, useState } from "react";
 import { Dice5 } from "lucide-react";
-import { motion } from "framer-motion";
-import { games } from "@/data/games";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import type { Game } from "@/data/games";
+import { liveGames } from "@/lib/catalogue";
 import GameArt from "@/components/art/GameArt";
 import Avatar from "@/components/art/Avatar";
 import { Float } from "@/components/motion/Reveal";
@@ -14,19 +16,65 @@ const rise = (i: number) => ({
   transition: { duration: 0.7, delay: 0.08 * i, ease },
 });
 
-function MiniCard({ id, className, rotate, delay }: { id: string; className: string; rotate: number; delay: number }) {
-  const g = games.find((x) => x.id === id)!;
+const SLOTS = [
+  { className: "left-0 top-4", rotate: -6, delay: 0 },
+  { className: "right-0 top-[8.5rem] sm:top-40", rotate: 5, delay: 0.8 },
+  { className: "bottom-2 left-[14%]", rotate: -3, delay: 1.6 },
+];
+const ROTATE_MS = 3600;
+
+/**
+ * Which live games the hero cards show. Starts with the first few and then swaps
+ * one card at a time so the shelf keeps changing. Adding a live game to the
+ * catalogue makes it appear here automatically.
+ */
+function useShelf(count: number) {
+  const size = Math.min(count, liveGames.length);
+  const [slots, setSlots] = useState(() => Array.from({ length: size }, (_, i) => i));
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced || liveGames.length <= size) return;
+    let turn = 0;
+    const id = setInterval(() => {
+      setSlots((prev) => {
+        const slot = turn++ % prev.length;
+        let next = (prev[slot] + 1) % liveGames.length;
+        while (prev.includes(next)) next = (next + 1) % liveGames.length;
+        return prev.map((v, i) => (i === slot ? next : v));
+      });
+    }, ROTATE_MS);
+    return () => clearInterval(id);
+  }, [reduced, size]);
+
+  return slots.map((i) => liveGames[i]);
+}
+
+function MiniCard({ game, className, rotate, delay }: { game: Game; className: string; rotate: number; delay: number }) {
   return (
     <Float className={`absolute ${className}`} rotate={rotate} delay={delay} amp={12} dur={5 + delay}>
       <div className="w-[9.5rem] overflow-hidden rounded-3xl border border-line bg-card p-2 shadow-[0_8px_24px_rgba(41,38,56,0.08)] sm:w-48" style={{ transform: `rotate(${rotate}deg)` }}>
-        <GameArt art={g.art} accent={g.accent} className="aspect-[8/5] w-full rounded-2xl" />
-        <div className="flex items-center justify-between px-1.5 pb-1 pt-2.5">
-          <span className="font-display text-sm font-bold sm:text-base">{g.title}</span>
-          <span className="text-xs text-muted">{g.players.split(" ")[0]}</span>
-        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={game.id}
+            initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }}
+            transition={{ duration: 0.25 }}
+          >
+            <GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full rounded-2xl" />
+            <div className="flex items-center justify-between px-1.5 pb-1 pt-2.5">
+              <span className="font-display text-sm font-bold sm:text-base">{game.title}</span>
+              <span className="text-xs text-muted">{game.players.split(" ")[0]}</span>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </Float>
   );
+}
+
+function Shelf() {
+  const shown = useShelf(SLOTS.length);
+  return shown.map((game, i) => <MiniCard key={i} game={game} {...SLOTS[i]} />);
 }
 
 export default function Hero() {
@@ -80,9 +128,7 @@ export default function Hero() {
             <Dice5 size={30} aria-hidden="true" />
           </div>
         </Float>
-        <MiniCard id="doodle-dash" className="left-0 top-4" rotate={-6} delay={0} />
-        <MiniCard id="trivia-trail" className="right-0 top-[8.5rem] sm:top-40" rotate={5} delay={0.8} />
-        <MiniCard id="castle-gambit" className="bottom-2 left-[14%]" rotate={-3} delay={1.6} />
+        <Shelf />
         <Float className="absolute right-[10%] top-2" dur={4} delay={0.4}><Avatar bg="#FFB7C5" variant={1} size={52} className="ring-4 ring-white" /></Float>
         <Float className="absolute bottom-24 right-2" dur={4.5} delay={1}><Avatar bg="#A8D8C8" variant={0} skin={2} size={48} className="ring-4 ring-white" /></Float>
         <Float className="absolute left-2 top-[46%]" dur={5} delay={0.2}><Avatar bg="#FFD98E" variant={2} size={44} className="ring-4 ring-white" /></Float>

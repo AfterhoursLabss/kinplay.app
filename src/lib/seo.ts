@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { games } from "@/data/games";
+import { parsePlayers } from "./catalogue";
 import { SITE, SITE_URL } from "./site";
 
 const find = (id: string) => {
@@ -7,12 +8,6 @@ const find = (id: string) => {
   if (!g) throw new Error(`Unknown game: ${id}`);
   return g;
 };
-
-/** "3–12 Players" -> { min: 3, max: 12 } */
-function playerRange(players: string) {
-  const m = players.match(/(\d+)\D+(\d+)/);
-  return m ? { min: Number(m[1]), max: Number(m[2]) } : { min: 1, max: 1 };
-}
 
 /** Page metadata for /play/<id>, built from the catalogue so titles and descriptions stay in sync. */
 export function gameMetadata(id: string): Metadata {
@@ -34,7 +29,7 @@ export function gameMetadata(id: string): Metadata {
 /** schema.org markup for a game page: the game itself plus its place in the site. */
 export function gameJsonLd(id: string) {
   const g = find(id);
-  const { min, max } = playerRange(g.players);
+  const { min, max } = parsePlayers(g.players);
   const url = `${SITE_URL}/play/${id}`;
   return [
     {
