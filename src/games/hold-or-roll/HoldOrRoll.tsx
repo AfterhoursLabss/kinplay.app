@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Dices, Hand, RotateCcw, Trophy } from "lucide-react";
+import ResultCard from "@/components/game/ResultCard";
 import Die from "@/components/game/Die";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
@@ -13,7 +14,7 @@ import { randInt } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import { TARGETS, hold, newGame, roll, type State } from "./engine";
 
-const ROLL_MS = 600;
+const ROLL_MS = 850; // how long the die tumbles
 
 export default function HoldOrRoll() {
   const [names, setNames] = useState(["Player 1", "Player 2"]);
@@ -23,6 +24,7 @@ export default function HoldOrRoll() {
   const [game, setGame] = useState<State>(() => newGame(2, 50));
   const [rolling, setRolling] = useState(false);
   const [face, setFace] = useState<number | null>(null);
+  const [rollKey, setRollKey] = useState(0);
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -32,7 +34,7 @@ export default function HoldOrRoll() {
     clearTimeout(timer.current);
     const list = cleanNames(names);
     track("game_start", { game_id: "hold-or-roll", replay, players: list.length, target });
-    setPlayers(list); setGame(newGame(list.length, target)); setRolling(false); setFace(null); setMessage(""); setScreen("game");
+    setPlayers(list); setGame(newGame(list.length, target)); setRolling(false); setFace(null); setRollKey(0); setMessage(""); setScreen("game");
   }
 
   function doRoll() {
@@ -41,9 +43,10 @@ export default function HoldOrRoll() {
     const who = players[game.turn];
     const lost = game.turnTotal;
     const out = roll(game, die);
-    setRolling(true); setMessage(""); sfx.flip();
+    // The die starts tumbling towards the number it will show; the result is applied when it lands.
+    setRolling(true); setMessage(""); setFace(die); setRollKey((k) => k + 1); sfx.flip();
     timer.current = setTimeout(() => {
-      setRolling(false); setFace(die); setGame(out.state);
+      setRolling(false); setGame(out.state);
       if (out.event === "pig") {
         sfx.wrong();
         setMessage(lost > 0 ? `${who} rolled a 1 and loses ${lost} points.` : `${who} rolled a 1. Turn over.`);
@@ -96,11 +99,36 @@ export default function HoldOrRoll() {
   const over = game.winner !== null && !rolling;
   const current = game.turn;
 
+  if (over) {
+    const order = players.map((name, i) => ({ name, i, score: game.scores[i], rolls: game.rolls[i] })).sort((a, b) => b.score - a.score);
+    return (
+      <ResultCard
+        icon={<Trophy size={64} strokeWidth={1.5} className="text-sun" fill="currentColor" aria-hidden="true" />}
+        title={`${players[game.winner!]} wins!`}
+        subtitle={`Reached ${game.scores[game.winner!]} points in ${game.rolls[game.winner!]} rolls.`}
+        actions={[
+          { label: "Play again", onClick: () => start(true) },
+          { label: "Change setup", onClick: () => { sfx.tap(); setScreen("setup"); }, icon: <RotateCcw size={18} aria-hidden="true" /> },
+        ]}
+      >
+        <ol className="grid gap-2 text-left">
+          {order.map((p) => (
+            <li key={p.i} className={`flex items-center gap-3 rounded-2xl border-2 px-3 py-2 ${p.i === game.winner ? "border-sun bg-sun-soft" : "border-line bg-card"}`}>
+              <PlayerAvatar index={p.i} size={34} />
+              <span className="flex-1 font-bold">{p.name}</span>
+              <span className="font-display text-xl font-extrabold tabular-nums">{p.score}</span>
+            </li>
+          ))}
+        </ol>
+      </ResultCard>
+    );
+  }
+
   return (
     <Enter key="game" className="grid gap-4">
       <ul className="grid grid-cols-2 gap-2" aria-label="Scores">
         {players.map((name, i) => {
-          const active = i === current && !over;
+          const active = i === current;
           return (
             <li key={i} className={`rounded-2xl border-2 p-2.5 ${active ? "border-lav-strong bg-lav-soft" : "border-line bg-card"}`}>
               <div className="flex items-center gap-2">
@@ -115,24 +143,9 @@ export default function HoldOrRoll() {
         })}
       </ul>
 
-      {over ? (
-        <div className={`${panel} grid gap-4 text-center`}>
-          <Trophy size={48} strokeWidth={1.5} className="mx-auto text-sun" fill="currentColor" aria-hidden="true" />
-          <div>
-            <p className="font-display text-3xl font-extrabold">{players[game.winner!]} wins!</p>
-            <p className="mt-1 text-muted">with {game.scores[game.winner!]} points in {game.rolls[game.winner!]} rolls.</p>
-          </div>
-          <div className="grid gap-3">
-            <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start(true)}>Play again</button>
-            <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setScreen("setup"); }}>
-              <RotateCcw size={18} aria-hidden="true" /> Change setup
-            </button>
-          </div>
-        </div>
-      ) : (
-        <>
+      <>
           <div className={`${panel} flex items-center justify-around gap-4 !p-4`}>
-            <Die value={face} rolling={rolling} size={104} />
+            <Die value={face} rollKey={rollKey} size={104} durationMs={ROLL_MS - 100} />
             <div className="text-center">
               <p className="text-sm font-bold text-muted">Turn total</p>
               <p className="font-display text-6xl font-extrabold tabular-nums" aria-live="polite">{game.turnTotal}</p>
@@ -148,8 +161,7 @@ export default function HoldOrRoll() {
               <Hand size={22} aria-hidden="true" /> Hold
             </button>
           </div>
-        </>
-      )}
+      </>
     </Enter>
   );
 }

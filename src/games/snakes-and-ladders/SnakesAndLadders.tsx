@@ -5,6 +5,7 @@ import Die from "@/components/game/Die";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
+import ResultCard from "@/components/game/ResultCard";
 import { track } from "@/lib/analytics";
 import { sfx } from "@/lib/feedback";
 import { randInt } from "@/lib/random";
@@ -51,8 +52,8 @@ export default function SnakesAndLadders() {
   const [game, setGame] = useState<GameState>(() => newGame(2, { exactFinish: true, sixAgain: true }));
   const [display, setDisplay] = useState<number[]>([0, 0]); // where tokens are drawn (moves step by step)
   const [anim, setAnim] = useState<Anim | null>(null);
-  const [rolling, setRolling] = useState(false);
   const [face, setFace] = useState<number | null>(null);
+  const [rollKey, setRollKey] = useState(0);
   const [moveMs, setMoveMs] = useState(190);
   const [message, setMessage] = useState("");
 
@@ -61,7 +62,7 @@ export default function SnakesAndLadders() {
     const list = cleanNames(names);
     track("game_start", { game_id: "snakes-and-ladders", replay, players: list.length, exact_finish: rules.exactFinish, six_again: rules.sixAgain });
     setPlayers(list); setGame(newGame(list.length, rules)); setDisplay(Array(list.length).fill(0));
-    setAnim(null); setRolling(false); setFace(null); setMessage(""); setScreen("game");
+    setAnim(null); setFace(null); setRollKey(0); setMessage(""); setScreen("game");
   }
 
   function roll() {
@@ -70,12 +71,13 @@ export default function SnakesAndLadders() {
     const outcome = applyRoll(game, r);
     const { move } = outcome;
     const steps: Step[] = [
-      { kind: "reveal", ms: 650 },
+      { kind: "reveal", ms: 850 },
       ...move.path.map((square): Step => ({ kind: "walk", square, ms: 190 })),
       ...(move.final !== move.landed ? [{ kind: "jump", square: move.final, ms: 520 } as Step] : []),
       { kind: "commit", ms: 450 },
     ];
-    setRolling(true); setMessage(""); sfx.flip();
+    // The die starts tumbling towards the number it will show; the token moves once it has landed.
+    setMessage(""); setFace(r); setRollKey((k) => k + 1); sfx.flip();
     setAnim({ steps, idx: 0, roll: r, player: game.turn, outcome });
   }
 
@@ -85,9 +87,9 @@ export default function SnakesAndLadders() {
     const step = anim.steps[anim.idx];
     if (!step) return;
     const id = window.setTimeout(() => {
-      const { outcome, player, roll: r } = anim;
+      const { outcome, player } = anim;
       if (step.kind === "reveal") {
-        setRolling(false); setFace(r); sfx.tap();
+        sfx.tap();
       } else if (step.kind === "walk" || step.kind === "jump") {
         setMoveMs(step.kind === "jump" ? 520 : 190);
         setDisplay((d) => d.map((p, i) => (i === player ? step.square : p)));
@@ -144,6 +146,31 @@ export default function SnakesAndLadders() {
   }
 
   const over = game.winner !== null && !anim;
+
+  if (over) {
+    const order = players.map((name, i) => ({ name, i, square: game.positions[i], rolls: game.rolls[i] })).sort((a, b) => b.square - a.square);
+    return (
+      <ResultCard
+        icon={<Trophy size={64} strokeWidth={1.5} className="text-sun" fill="currentColor" aria-hidden="true" />}
+        title={`${players[game.winner!]} wins!`}
+        subtitle={`Reached 100 in ${game.rolls[game.winner!]} rolls.`}
+        actions={[
+          { label: "Play again", onClick: () => start(true) },
+          { label: "Change setup", onClick: () => { sfx.tap(); setScreen("setup"); }, icon: <RotateCcw size={18} aria-hidden="true" /> },
+        ]}
+      >
+        <ol className="grid gap-2 text-left">
+          {order.map((p) => (
+            <li key={p.i} className={`flex items-center gap-3 rounded-2xl border-2 px-3 py-2 ${p.i === game.winner ? "border-sun bg-sun-soft" : "border-line bg-card"}`}>
+              <PlayerAvatar index={p.i} size={34} />
+              <span className="min-w-0 flex-1 truncate font-bold">{p.name}</span>
+              <span className="text-sm text-muted">{p.i === game.winner ? "Finished" : `Square ${p.square}`} · {p.rolls} rolls</span>
+            </li>
+          ))}
+        </ol>
+      </ResultCard>
+    );
+  }
   const busy = anim !== null;
   const current = game.turn;
   // Tokens that share a square are spread out so all of them stay visible.
@@ -157,14 +184,17 @@ export default function SnakesAndLadders() {
 
   return (
     <Enter key="game" className="grid gap-4">
-      <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-3xl border-2 border-line shadow-[0_6px_0_0_var(--line)]" data-sfx="off">
+      <div
+        className="relative mx-auto aspect-square overflow-hidden rounded-3xl border-2 border-line shadow-[0_6px_0_0_var(--line)]" data-sfx="off"
+        style={{ width: "min(100%, 42rem, calc(100dvh - 27rem))", minWidth: "min(100%, 20rem)" }}
+      >
         <Grid />
         <Overlay />
         <Numbers />
         {tokens.map((t) => t && (
           <div
             key={t.i} aria-hidden="true"
-            className={`absolute grid aspect-square w-[5%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-night text-[clamp(6px,1.9vw,9px)] font-extrabold text-night ${t.i === current && !over ? "ring-2 ring-ink ring-offset-1 ring-offset-transparent" : ""}`}
+            className={`absolute grid aspect-square w-[5%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-night text-[clamp(6px,1.9vw,9px)] font-extrabold text-night ${t.i === current ? "ring-2 ring-ink ring-offset-1 ring-offset-transparent" : ""}`}
             style={{ left: `${t.left}%`, top: `${t.top}%`, background: TOKEN_COLORS[t.i], transition: `left ${moveMs}ms ease-out, top ${moveMs}ms ease-out` }}
           >
             {t.i + 1}
@@ -172,9 +202,9 @@ export default function SnakesAndLadders() {
         ))}
       </div>
 
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Players">
+      <ul className="mx-auto grid w-full max-w-2xl grid-cols-2 gap-2 sm:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ "--n": players.length } as React.CSSProperties} aria-label="Players">
         {players.map((name, i) => (
-          <li key={i} className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-2 ${i === current && !over ? "border-lav-strong bg-lav-soft" : "border-line bg-card"}`}>
+          <li key={i} className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-2 ${i === current ? "border-lav-strong bg-lav-soft" : "border-line bg-card"}`}>
             <PlayerAvatar index={i} size={30} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold leading-tight">{name}</span>
@@ -185,33 +215,17 @@ export default function SnakesAndLadders() {
         ))}
       </ul>
 
-      {over ? (
-        <div className={`${panel} grid gap-4 text-center`}>
-          <Trophy size={48} strokeWidth={1.5} className="mx-auto text-sun" fill="currentColor" aria-hidden="true" />
-          <div>
-            <p className="font-display text-3xl font-extrabold">{players[game.winner!]} wins!</p>
-            <p className="mt-1 text-muted">in {game.rolls[game.winner!]} rolls. {message}</p>
-          </div>
-          <div className="grid gap-3">
-            <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start(true)}>Play again</button>
-            <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); setScreen("setup"); }}>
-              <RotateCcw size={18} aria-hidden="true" /> Change setup
-            </button>
-          </div>
-        </div>
-      ) : (
         <div className="grid gap-3">
           <p className="min-h-6 text-center font-semibold" aria-live="polite">
             {message || `${players[current]}, roll the die.`}
           </p>
           <div className="flex items-center gap-4">
-            <Die value={face} rolling={rolling} size={84} />
+            <Die value={face} rollKey={rollKey} size={84} durationMs={750} />
             <button type="button" className={button("primary", "xl", "flex-1")} disabled={busy} onClick={roll}>
               <Dices size={22} aria-hidden="true" /> {busy ? "Rolling…" : `Roll, ${players[current]}`}
             </button>
           </div>
         </div>
-      )}
     </Enter>
   );
 }

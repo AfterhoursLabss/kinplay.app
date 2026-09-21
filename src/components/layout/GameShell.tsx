@@ -9,9 +9,10 @@ import GameAnalytics from "@/components/analytics/GameAnalytics";
 /**
  * Page chrome for every playable game: a compact header pinned to the top
  * (back, icon + title, sound, theme) and the game centred in the space below.
- * Pass `stretch` for games that should fill the whole area (e.g. split-screen).
+ * Pass `stretch` for games that should fill the whole area (e.g. split-screen), and `wide` for board
+ * games that should use more of a desktop screen (the content column grows from 32rem to 48rem).
  */
-export default function GameShell({ gameId, title, icon: Icon, children, stretch = false }: { gameId: string; title: string; icon?: LucideIcon; children: ReactNode; stretch?: boolean }) {
+export default function GameShell({ gameId, title, icon: Icon, children, stretch = false, wide = false }: { gameId: string; title: string; icon?: LucideIcon; children: ReactNode; stretch?: boolean; wide?: boolean }) {
   return (
     <MotionRoot>
       <GameAnalytics gameId={gameId} title={title} />
@@ -34,7 +35,7 @@ export default function GameShell({ gameId, title, icon: Icon, children, stretch
             </div>
           </div>
         </header>
-        <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <main className={`mx-auto flex w-full flex-1 flex-col ${wide ? "max-w-3xl" : "max-w-lg"} px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]`}>
           <div className={stretch ? "flex flex-1 flex-col" : "my-auto w-full"}>{children}</div>
         </main>
       </div>
