@@ -14,6 +14,7 @@ import { pick, randInt, shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import CustomPairs, { customEntries, emptyPair, type CustomPair } from "./CustomPairs";
 import { ALL_CATEGORIES, CUSTOM_CATEGORY, LEVELS, builtInPool, wordCategories, type Level, type WordEntry } from "./words";
+import { useGamePhase } from "@/lib/gamePhase";
 
 type Phase = "setup" | "pass" | "reveal" | "discuss" | "result";
 interface Round { entry: WordEntry; category: string; level: Level | null; imposters: number[]; starter: number }
@@ -51,6 +52,7 @@ export default function Imposter() {
   const [secs, setSecs] = useState(DISCUSS_SECONDS);
   const [total, setTotal] = useState(DISCUSS_SECONDS); // what the ring is measured against (grows with +30 sec)
   const [running, setRunning] = useState(false);
+  useGamePhase(phase === "setup");
 
   const players = cleanNames(names);
   const imposterCount = Math.min(impostersWanted, maxImposters(players.length));

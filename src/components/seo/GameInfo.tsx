@@ -1,14 +1,20 @@
+"use client";
 import Link from "next/link";
 import { games } from "@/data/games";
 import { collections } from "@/data/collections";
 import { gameSeo } from "@/data/seo";
+import { useShowGameInfo } from "@/lib/gamePhase";
 import FaqList from "./FaqList";
 
 /**
- * Server-rendered text under a game: what it is, how to play, FAQ and links to related games.
- * This is what a search engine reads for "<game name>" queries, so keep it accurate (data/seo.ts).
+ * Text under a game: what it is, how to play, FAQ and links to related games. It stays in the
+ * rendered HTML at all times (so search engines always read it for "<game name>" queries; keep it
+ * accurate, see data/seo.ts), but is only shown to visitors while the game's setup screen is up —
+ * it has no place once someone is mid-game, and `GameShell`'s scroll reset relies on it being
+ * out of the way as soon as the game starts.
  */
 export default function GameInfo({ id }: { id: string }) {
+  const show = useShowGameInfo();
   const game = games.find((g) => g.id === id);
   const seo = gameSeo[id];
   if (!game || !seo) return null;
@@ -16,7 +22,7 @@ export default function GameInfo({ id }: { id: string }) {
   const topics = collections.filter((c) => c.games.includes(id)).slice(0, 3);
 
   return (
-    <section aria-labelledby="info-h" className="border-t border-line">
+    <section aria-labelledby="info-h" className={`border-t border-line ${show ? "" : "hidden"}`} aria-hidden={!show}>
       <div className="mx-auto grid max-w-3xl gap-10 px-4 py-12">
         <div>
           <h2 id="info-h" className="font-display text-3xl font-extrabold tracking-tight">About {game.title}</h2>

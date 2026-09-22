@@ -11,6 +11,7 @@ import { LEVELS, type Level } from "@/lib/levels";
 import { randomSeed } from "@/lib/prng";
 import { button, panel } from "@/lib/ui";
 import { newGame, reduce, speedMs, type Dir } from "./engine";
+import { useGamePhase } from "@/lib/gamePhase";
 
 const COLS = 15;
 const ROWS = 15;
@@ -35,6 +36,7 @@ export default function Snake() {
   const [best, submitBest] = useBestScore(`snake:${difficulty}:${walls}`);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const { status, ticks, score } = game;
+  useGamePhase(screen === "setup");
 
   function start(replay = false) {
     sfx.select();

@@ -11,6 +11,7 @@ import { sfx } from "@/lib/feedback";
 import { track } from "@/lib/analytics";
 import { randInt, shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
+import { useGamePhase } from "@/lib/gamePhase";
 
 type Phase = "setup" | "ready" | "live" | "boom" | "over";
 
@@ -50,6 +51,7 @@ export default function PassTheBomb() {
   /** When the current turn runs out. Every pass moves it forward again, so each answer gets the full time. */
   const [deadline, setDeadline] = useState(0);
   const [left, setLeft] = useState(1); // fraction of the turn remaining (1 = full, 0 = boom)
+  useGamePhase(phase === "setup");
 
   useEffect(() => {
     if (phase !== "live") return;

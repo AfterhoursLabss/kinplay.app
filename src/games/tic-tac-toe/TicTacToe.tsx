@@ -13,6 +13,7 @@ import { LEVELS } from "@/lib/levels";
 import { randomSeed } from "@/lib/prng";
 import { button, panel } from "@/lib/ui";
 import { chooseMove, emptyBoard, isFull, other, play, winner, type Board, type Level, type Mark } from "./engine";
+import { useGamePhase } from "@/lib/gamePhase";
 
 const MODES = ["Two players", "Vs computer"] as const;
 type Mode = (typeof MODES)[number];
@@ -67,6 +68,7 @@ export default function TicTacToe() {
   const [level, setLevel] = useState<Level>("Medium");
   const [names, setNames] = useState(["Player 1", "Player 2"]);
   const [screen, setScreen] = useState<"setup" | "game">("setup");
+  useGamePhase(screen === "setup");
   const [p1Mark, setP1Mark] = useState<Mark>("X"); // player 1's mark this round; X always moves first
   const [tally, setTally] = useState({ p1: 0, p2: 0, draws: 0 });
   const [game, setGame] = useState<Game>(() => fresh(1));

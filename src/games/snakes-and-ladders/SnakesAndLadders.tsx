@@ -12,6 +12,7 @@ import { randInt } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import { Grid, Numbers, Overlay, TOKEN_COLORS, centre } from "./Board";
 import { applyRoll, newGame, type GameState, type Outcome, type Rules } from "./engine";
+import { useGamePhase } from "@/lib/gamePhase";
 
 /** One beat of the roll animation. */
 type Step =
@@ -56,6 +57,7 @@ export default function SnakesAndLadders() {
   const [rollKey, setRollKey] = useState(0);
   const [moveMs, setMoveMs] = useState(190);
   const [message, setMessage] = useState("");
+  useGamePhase(screen === "setup");
 
   function start(replay = false) {
     sfx.select();

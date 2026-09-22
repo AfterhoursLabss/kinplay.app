@@ -13,6 +13,7 @@ import { sfx } from "@/lib/feedback";
 import { randInt } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import { TARGETS, hold, newGame, roll, type State } from "./engine";
+import { useGamePhase } from "@/lib/gamePhase";
 
 const ROLL_MS = 850; // how long the die tumbles
 
@@ -28,6 +29,7 @@ export default function HoldOrRoll() {
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useGamePhase(screen === "setup");
 
   function start(replay = false) {
     sfx.select();

@@ -15,6 +15,7 @@ import { button, panel } from "@/lib/ui";
 import { questionsFor } from "./questions";
 import { LEVELS, type Level } from "@/lib/levels";
 import { loadKeys, saveKeys, takeFresh } from "@/lib/sessionHistory";
+import { useGamePhase } from "@/lib/gamePhase";
 
 interface Card { topic: string; q: string; options: string[]; answer: string }
 
@@ -62,6 +63,8 @@ export default function TriviaTrail() {
     setPlayers(list); setScores(list.map(() => 0)); setStreaks(list.map(() => 0));
     setDeck(cards); setStep(0); setPicked(null);
   }
+
+  useGamePhase(!deck);
 
   if (!deck) {
     return (

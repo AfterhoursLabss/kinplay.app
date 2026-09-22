@@ -12,6 +12,7 @@ import { sfx } from "@/lib/feedback";
 import { track } from "@/lib/analytics";
 import { shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
+import { useGamePhase } from "@/lib/gamePhase";
 
 interface Tile { id: number; label: string; Icon: LucideIcon; bg: string; matched: boolean }
 
@@ -44,6 +45,7 @@ export default function TileTumble() {
   const [combo, setCombo] = useState(0);
   const [up, setUp] = useState<number[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useGamePhase(!tiles);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 

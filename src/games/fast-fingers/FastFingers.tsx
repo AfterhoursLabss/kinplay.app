@@ -6,6 +6,7 @@ import { sfx } from "@/lib/feedback";
 import { track } from "@/lib/analytics";
 import { randInt } from "@/lib/random";
 import { button } from "@/lib/ui";
+import { useGamePhase } from "@/lib/gamePhase";
 
 type Phase = "ready" | "wait" | "go" | "round" | "over";
 interface Result { winner: 0 | 1; ms?: number; falseStart?: boolean }
@@ -21,6 +22,7 @@ export default function FastFingers() {
   const goAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const matches = useRef(0); // matches finished so far, to flag replays
+  useGamePhase(phase === "ready");
 
   useEffect(() => () => clearTimeout(timer.current), []);
 

@@ -10,6 +10,7 @@ import { sfx } from "@/lib/feedback";
 import { randomSeed } from "@/lib/prng";
 import { button, panel } from "@/lib/ui";
 import { GOAL, SIZE, bestTile, clearGhosts, keepPlaying, move, newGame, undo, type Dir, type State, type Tile } from "./engine";
+import { useGamePhase } from "@/lib/gamePhase";
 
 type Action = { type: "new"; seed: number } | { type: "move"; dir: Dir } | { type: "undo" } | { type: "keep" } | { type: "ghosts" };
 const reduce = (s: State, a: Action): State => {
@@ -98,6 +99,7 @@ const Key = ({ children }: { children: React.ReactNode }) => (
 
 export default function Game2048() {
   const [screen, setScreen] = useState<"setup" | "game">("setup");
+  useGamePhase(screen === "setup");
   const [state, dispatch] = useReducer(reduce, undefined, () => newGame(1));
   const [best, submitBest] = useBestScore("2048");
   const swipe = useRef<{ x: number; y: number } | null>(null);

@@ -13,6 +13,7 @@ import { LEVELS } from "@/lib/levels";
 import { randomSeed } from "@/lib/prng";
 import { button, panel } from "@/lib/ui";
 import { COLS, ROWS, at, canDrop, chooseMove, drop, emptyBoard, isFull, other, winLine, type Board, type Level, type Player } from "./engine";
+import { useGamePhase } from "@/lib/gamePhase";
 
 const MODES = ["Two players", "Vs computer"] as const;
 type Mode = (typeof MODES)[number];
@@ -54,6 +55,7 @@ export default function FourInARow() {
   const [level, setLevel] = useState<Level>("Medium");
   const [names, setNames] = useState(["Player 1", "Player 2"]);
   const [screen, setScreen] = useState<"setup" | "game">("setup");
+  useGamePhase(screen === "setup");
   const [starter, setStarter] = useState<Player>(1);
   const [game, setGame] = useState<Game>(() => fresh(1, 1));
   const [showResult, setShowResult] = useState(false); // the card appears after the winning line has been shown
