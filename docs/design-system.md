@@ -119,7 +119,7 @@ Every button has a solid "edge" beneath its face and sinks into it when pressed,
 
 Games should feel like Duolingo: chunky, bright, instant, and rewarding.
 
-- **Layout:** the shell pins a compact header (back, title, sound, theme) to the top. The game is centred in the remaining space, in a `max-w-lg` column. Split-screen games pass `stretch` to fill it.
+- **Layout:** the shell pins a compact header (back, title, sound, theme) to the top; on desktop it spans the page (up to `max-w-6xl`) so the controls sit at the edges. The game is centred in the remaining space, in a `max-w-lg` column on phones that grows to `max-w-2xl` from `md`. Board and table games pass `wide` for a `max-w-3xl` column, and split-screen games pass `stretch` to fill it.
 - **One idea per screen.** Big type, one primary action full-width at the bottom of the content.
 - **Progress:** show a `ProgressBar` for anything with steps (questions, pairs, players).
 - **Feedback:** answers get an immediate colour change plus a bottom `FeedbackSheet` (mint = correct, pink = wrong) with a Continue button. Wrong answers shake, correct ones pop.
