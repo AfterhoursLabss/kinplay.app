@@ -175,6 +175,22 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="236" cy="158" r="10" fill={C.sun} stroke={C.ink} strokeWidth="3" />
         <circle cx="70" cy="40" r="7" fill={C.mint} />
       </>);
+    case "cards":
+      return (<>
+        <ellipse cx="160" cy="176" rx="130" ry="14" fill={C.mint} />
+        {[[-14, 128, C.white, "#E56A86"], [10, 192, C.white, C.ink]].map(([r, x, fill, suit], i) => (
+          <g key={i} transform={`rotate(${r} ${x} 110)`}>
+            <rect x={(x as number) - 44} y="44" width="88" height="124" rx="14" fill={fill as string} stroke={C.ink} strokeWidth="4" />
+            <text x={(x as number) - 30} y="78" fontSize="28" fontWeight="800" fill={suit as string}>A</text>
+            {i === 0
+              ? <path d={`M${x} 140 l-22 -24 a13 13 0 0 1 22 -16 a13 13 0 0 1 22 16z`} fill={suit as string} />
+              : <path d={`M${x} 96 l-22 24 a12 12 0 0 0 18 14 l-6 14 h20 l-6 -14 a12 12 0 0 0 18 -14z`} fill={suit as string} />}
+          </g>
+        ))}
+        {[[58, 150, C.sun], [74, 140, C.pink], [262, 152, C.lav]].map(([x, y, f], i) => (
+          <g key={i}><ellipse cx={x as number} cy={y as number} rx="20" ry="7" fill={f as string} stroke={C.ink} strokeWidth="3" /></g>
+        ))}
+      </>);
     case "picnic":
       return (<>
         <g transform="skewX(-14) translate(38 0)">

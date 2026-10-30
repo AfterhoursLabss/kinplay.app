@@ -77,7 +77,7 @@ export const collections: Collection[] = [
       "Classic board games without the board. Race to 100 in Snakes and Ladders, connect four discs in Four in a Row, or line up three in Tic-Tac-Toe.",
       "They work on a phone or computer with no download, and you can play a friend on the same device or take on the computer.",
     ],
-    games: ["snakes-and-ladders", "four-in-a-row", "tic-tac-toe", "hold-or-roll"],
+    games: ["snakes-and-ladders", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "poker"],
     faq: [
       { q: "Which board games can I play online for free?", a: "Snakes and Ladders, Four in a Row and Tic-Tac-Toe, plus the dice game Hold or Roll. All are free with no sign-up." },
       { q: "Can I play these board games against the computer?", a: "Four in a Row and Tic-Tac-Toe have a computer opponent. Snakes and Ladders is played with friends on one phone." },
@@ -109,9 +109,9 @@ export const collections: Collection[] = [
       "Playing solo? These free games are made for one. Chase a high score in Snake and 2048, earn stars in the Tile Tumble memory game, or quiz yourself in Trivia Trail.",
       "There is nothing to install and no account to make. Your best scores are saved on your device.",
     ],
-    games: ["snake", "2048", "tile-tumble", "trivia-trail", "tic-tac-toe", "four-in-a-row"],
+    games: ["snake", "2048", "poker", "tile-tumble", "trivia-trail", "tic-tac-toe", "four-in-a-row"],
     faq: [
-      { q: "What games can I play alone?", a: "Snake, 2048, Tile Tumble, Trivia Trail, Tic-Tac-Toe (against the computer) and Four in a Row (against the computer)." },
+      { q: "What games can I play alone?", a: "Snake, 2048, Tile Tumble, Trivia Trail, and Poker, Tic-Tac-Toe and Four in a Row against the computer." },
       { q: "Do I need to create an account to play?", a: "No. Kinplay games are free with no sign-up." },
     ],
   },
@@ -124,6 +124,6 @@ export const homeFaq: Faq[] = [
   { q: "What is Kinplay?", a: "Kinplay is a free collection of games to play with friends, cousins and family. Most games run on a single phone that you pass around, so nobody needs an account or a download." },
   { q: "Is Kinplay free?", a: "Yes. Every game is free to play, with no sign-up and no in-app purchases." },
   { q: "Do we each need a phone?", a: "No. The games are made for one shared phone. Pass it around for Imposter, Trivia Trail and Pass the Bomb, or sit side by side for Tic-Tac-Toe, Four in a Row and Fast Fingers." },
-  { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048 and Hold or Roll, with more on the way." },
+  { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048, Hold or Roll and Poker, with more on the way." },
   { q: "What are the best games to play with cousins or family?", a: "Snakes and Ladders, Hold or Roll and the Easy trivia quiz suit all ages. Imposter and Pass the Bomb are great once the group is warmed up." },
 ];

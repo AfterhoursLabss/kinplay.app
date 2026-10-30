@@ -18,6 +18,7 @@
   --mint-soft: #e4f3ee;
   --sun-soft: #fff1d2;
   --peach-soft: #ffe6d6;
+  --suit-red: #d6456b;
 }
 
 :root[data-theme="dark"] {
@@ -36,6 +37,7 @@
   --mint-soft: #2f5750;
   --sun-soft: #5f5131;
   --peach-soft: #644639;
+  --suit-red: #ff9ab1;
 }
 
 @theme inline {
@@ -50,6 +52,7 @@
   --color-mint-soft: var(--mint-soft);
   --color-sun-soft: var(--sun-soft);
   --color-peach-soft: var(--peach-soft);
+  --color-suit-red: var(--suit-red);
   /* Brand fills stay the same in both themes */
   --color-lav: #8b7cf6;
   --color-lav-strong: #6d5de8;

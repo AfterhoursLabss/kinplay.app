@@ -250,6 +250,30 @@ export const gameSeo: Record<string, GameSeo> = {
     related: ["tile-tumble", "snake", "tic-tac-toe"],
   },
 
+  poker: {
+    title: "Free Texas Hold'em Poker vs the Computer",
+    description: "Play free Texas Hold'em poker against 1-3 computer players who bluff, fold and misread hands like real people. No chips to buy, no sign-up.",
+    aka: ["Texas Hold'em", "Hold'em poker", "Poker against the computer"],
+    keywords: ["free poker game", "texas holdem free", "poker vs computer", "poker against bots", "offline poker game", "poker for beginners", "play poker online free no money", "holdem practice"],
+    intro:
+      "Poker on Kinplay is no-limit Texas Hold'em against one to three computer players. The computer never peeks: each player only sees its own two cards and the table, then estimates its chances, reads the size of your bets and decides. Every player has their own style. Some fold almost everything, some call too much, some love to bluff, and a bad beat can put them on tilt for a few hands. Blinds rise every 8 hands, so a game always finishes. There is no real money and nothing to buy.",
+    howTo: [
+      "Choose 1 to 3 opponents and a starting stack, then tap Deal me in.",
+      "Look at your two cards. Fold, check or call to stay in, or raise to put pressure on.",
+      "Three shared cards come on the flop, one on the turn and one on the river, with betting before each.",
+      "Make the best five-card hand from your two cards and the five shared ones. Win every chip at the table to win the game.",
+    ],
+    tips: ["Play fewer hands, but bet the good ones.", "Watch how each opponent plays: the one who raises every hand is often bluffing, the one who rarely bets usually has it."],
+    faq: [
+      { q: "Does the computer see my cards?", a: "No. Each computer player decides using only its own two cards, the shared cards and the bets everyone has made, so it can be bluffed and can get it wrong." },
+      { q: "Do the computer players bluff?", a: "Yes. Each one has a style. Some bluff often, some almost never, and they all mix it up at random so you can't read them perfectly." },
+      { q: "Is this real money poker?", a: "No. The chips are just for fun. There is nothing to buy and no sign-up." },
+      { q: "What poker hands beat what?", a: "From best to worst: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair, high card." },
+      { q: "How long does a game take?", a: "Usually 10 to 20 minutes. The blinds go up every 8 hands, so someone always ends up with all the chips." },
+    ],
+    related: ["hold-or-roll", "four-in-a-row", "tic-tac-toe"],
+  },
+
   "hold-or-roll": {
     title: "Hold or Roll (Pig): Free Dice Game for Friends",
     description: "Play Hold or Roll (the dice game Pig) free with 2-4 players. Roll to build points but a 1 wipes them out. Race to 50 or 100 on one phone.",
@@ -270,6 +294,6 @@ export const gameSeo: Record<string, GameSeo> = {
       { q: "What is a good Pig strategy?", a: "A common rule is to hold once your turn total reaches about 20." },
       { q: "Should I play to 50 or 100?", a: "Fifty is a quick game of a few minutes. One hundred is the traditional full-length game." },
     ],
-    related: ["snakes-and-ladders", "pass-the-bomb", "imposter"],
+    related: ["poker", "snakes-and-ladders", "pass-the-bomb"],
   },
 };

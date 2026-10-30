@@ -36,6 +36,7 @@ Defined in `src/app/globals.css`. Use the Tailwind names, never raw hex (excepti
 | `line` | `#ECE4DA` | `#433E61` | Borders |
 | `lav-text` | `#6D5DE8` | `#C0B6FF` | Lavender text, links, focus ring |
 | `lav-soft` / `pink-soft` / `mint-soft` / `sun-soft` / `peach-soft` | pastel tints | deep muted tints | Soft backgrounds, tag pills |
+| `suit-red` | `#D6456B` | `#FF9AB1` | Hearts and diamonds on playing cards only (readable on `card` in both themes) |
 
 Rules of thumb:
 
