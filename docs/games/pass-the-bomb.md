@@ -1,7 +1,7 @@
 # Pass the Bomb
 
 - **Route:** `/play/pass-the-bomb`
-- **Players:** 2–12, one shared phone
+- **Players:** 2–12 on one shared phone, or 2–12 online on their own phones
 - **Category:** Party
 - **Code:** `src/games/pass-the-bomb/`
 
@@ -16,6 +16,19 @@ Hot potato with a category prompt. The holder has a limited time to say somethin
 3. A prompt appears ("Name… a fruit"). Say an answer out loud (no repeats!), tap **Pass it**, and pass the phone. The prompt changes and **the timer resets to full for the next player**.
 4. If the ring empties, *Boom!*: the holder loses a life. If it was their last they're out.
 5. Continue until one player is left.
+
+
+## Online
+
+2–12 players, each on their own phone. Tap **Play online with friends**, **Create a room** and share the code; friends tap **Join**. The host sets lives (1, 2, 3 or 5) and the time to answer (10, 15 or 20 s; longer than on one phone because answers are typed).
+
+- When the bomb is yours, type an answer to the prompt and tap **Pass**. It goes to the next player still alive with a new prompt and a full fuse.
+- An answer needs at least two letters and can't repeat any answer already given this game (checked on your phone for instant feedback, and again by the host).
+- Everyone sees the last three answers and who gave them.
+- If the fuse runs out, the holder loses a life (Boom!, 3.5 s), then keeps the bomb with a new prompt if they're still alive. A player whose phone has dropped off gets only 4 s.
+- The last player with lives wins; the host can take everyone **Back to lobby**.
+
+There are no computer players (they would need to understand the prompts). Rooms and rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## Options
 
@@ -57,6 +70,9 @@ The 35 prompts are the `prompts` array at the top of `PassTheBomb.tsx`, phrased 
 | `PassTheBomb.tsx` | All screens, timer effect, prompts |
 | `index.ts` | Re-export |
 | `src/app/play/pass-the-bomb/page.tsx` | Route |
+| `prompts.ts` | The "Name…" prompts, shared by both modes |
+| `online.ts` | `bombOnline`: the online game (typed answers, fuse timer, lives, no repeats) |
+| `PlayOnline.tsx` | Online screen: fuse ring, prompt, answer box, recent answers, boom, results |
 
 ## Edge cases and decisions
 

@@ -12,18 +12,14 @@ import { track } from "@/lib/analytics";
 import { randInt, shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import { useGamePhase } from "@/lib/gamePhase";
+import { prompts } from "./prompts";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import PlayOnline from "./PlayOnline";
 
 type Phase = "setup" | "ready" | "live" | "boom" | "over";
 
-const prompts = [
-  "A fruit", "A country in Asia", "A Bollywood movie", "A type of pasta", "Something you find in a kitchen",
-  "A cartoon character", "A board game", "An animal that lives in water", "A famous city", "Something that’s round",
-  "A school subject", "A sport", "A street food", "A musical instrument", "Something you wear on your feet",
-  "A superhero", "A vegetable", "A colour of the rainbow", "A mode of transport", "A festival",
-  "A word that starts with S", "Something cold", "A job", "A song title", "Something in a bathroom",
-  "A famous cricketer", "A dessert", "A thing you can plug in", "A bird", "Something with wheels",
-  "A month of the year", "A drink", "A movie snack", "Something you’d take camping", "A Disney movie",
-];
 
 const now = () => Date.now();
 const TURN_CHOICES = [5, 8, 12] as const;
@@ -51,7 +47,9 @@ export default function PassTheBomb() {
   /** When the current turn runs out. Every pass moves it forward again, so each answer gets the full time. */
   const [deadline, setDeadline] = useState(0);
   const [left, setLeft] = useState(1); // fraction of the turn remaining (1 = full, 0 = boom)
-  useGamePhase(phase === "setup");
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(phase === "setup" && !online && !invite);
 
   useEffect(() => {
     if (phase !== "live") return;
@@ -117,6 +115,8 @@ export default function PassTheBomb() {
     </ul>
   );
 
+  if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
+
   if (phase === "setup") {
     return (
       <Enter key="setup" className="grid gap-6">
@@ -129,7 +129,10 @@ export default function PassTheBomb() {
           <Segmented label="Lives each" options={[1, 2, 3, 5]} value={startLives} onChange={setStartLives} />
           <Segmented label="Time to answer" options={TURN_CHOICES} value={turnSeconds as (typeof TURN_CHOICES)[number]} onChange={setTurnSeconds} format={(n) => `${n} sec`} />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => newGame()}>Start</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => newGame()}>Start</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }
