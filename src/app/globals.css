@@ -123,31 +123,18 @@ body {
 }
 
 /*
- * Section backdrops (components/landing/Backdrop.tsx). The hero sits on crumpled paper whose
- * light slowly sweeps across the creases; other sections fade in their own paper pattern as
- * they scroll into view. Textures are grey and patterns use theme tokens, so both themes work.
+ * Section backdrops (components/landing/Backdrop.tsx). The hero sits on static crumpled paper;
+ * other sections fade in their own paper pattern as they scroll into view. Textures are grey and patterns use theme tokens, so both themes work.
  */
 :root { --crease-opacity: 0.85; --crease-blend: multiply; --crease-filter: none; }
 /* On dark paper the creases show as soft light lines: invert the texture and screen it. */
 :root[data-theme="dark"] { --crease-opacity: 0.4; --crease-blend: screen; --crease-filter: invert(1); }
-.backdrop-paper,
-.backdrop-paper::after {
+.backdrop-paper {
   background: url("/textures/crumpled-paper.svg") center / 900px 900px repeat;
   opacity: var(--crease-opacity);
   mix-blend-mode: var(--crease-blend);
   filter: var(--crease-filter);
 }
-.backdrop-paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("/textures/crumpled-paper-lit.svg");
-  opacity: 0;
-  mix-blend-mode: normal;
-  filter: none;
-  animation: crease-light 7s ease-in-out infinite alternate;
-}
-@keyframes crease-light { to { opacity: 1; } }
 /* Pattern lines, tape and paper shadows are toned for each theme. */
 :root { --pattern: var(--color-line); --tape-opacity: 0.88; --paper-shadow: 0 1px 0 var(--color-line), 0 14px 26px -16px rgba(41, 38, 56, 0.35); }
 :root[data-theme="dark"] {
@@ -200,7 +187,6 @@ body {
     linear-gradient(90deg, color-mix(in srgb, var(--color-pink-soft) 45%, transparent) 50%, transparent 50%),
     linear-gradient(color-mix(in srgb, var(--color-pink-soft) 45%, transparent) 50%, transparent 50%);
 }
-@media (prefers-reduced-motion: reduce) { .backdrop-paper::after { animation: none; opacity: 0.5; } }
 
 @layer components {
   /* A sheet of paper: card colour and a soft lifted shadow. */
