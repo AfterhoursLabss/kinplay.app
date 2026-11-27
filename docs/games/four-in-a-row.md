@@ -1,7 +1,7 @@
 # Four in a Row
 
 - **Route:** `/play/four-in-a-row`
-- **Players:** 1–2 (two people on one phone, or you against the computer)
+- **Players:** 1–2 (two people on one device, you against the computer, or two people online on their own phones)
 - **Category:** Strategy
 - **Code:** `src/games/four-in-a-row/`
 
@@ -16,6 +16,11 @@ The classic drop-a-disc game on a 7-column, 6-row board. Players take turns drop
 3. Connect four. The winning discs light up.
 
 The starting player alternates on every "Play again".
+
+
+## Online
+
+Two people, each on their own phone. Tap **Play online with friends**, **Create a room** and share the code or invite link; the other player taps **Join**. Seats are random; the first seat plays pink and starts. After each round either player taps **Play again**; the other player starts the next round and a running score of wins and draws is kept. Rooms and rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## Options
 
@@ -60,6 +65,9 @@ None.
 | `FourInARow.tsx` | Setup, board rendering, turn flow, computer scheduling |
 | `index.ts` | Re-export |
 | `src/app/play/four-in-a-row/page.tsx` | Route |
+| `DiscBoard.tsx` | The 7x6 board with falling discs and the pulsing winning line, shared by both modes |
+| `online.ts` | `fourOnline`: the online game (turn check, rounds, score) |
+| `PlayOnline.tsx` | Online screen: both players, board, round result and Play again |
 
 ## Testing notes
 

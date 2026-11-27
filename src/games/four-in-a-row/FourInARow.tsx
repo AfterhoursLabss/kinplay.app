@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Bot, ChevronDown, Handshake, RotateCcw, Trophy } from "lucide-react";
+import { Bot, Handshake, RotateCcw, Trophy } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
@@ -12,12 +11,16 @@ import { sfx } from "@/lib/feedback";
 import { LEVELS } from "@/lib/levels";
 import { randomSeed } from "@/lib/prng";
 import { button, panel } from "@/lib/ui";
-import { COLS, ROWS, at, canDrop, chooseMove, drop, emptyBoard, isFull, other, winLine, type Board, type Level, type Player } from "./engine";
+import { canDrop, chooseMove, drop, emptyBoard, isFull, other, winLine, type Board, type Level, type Player } from "./engine";
+import DiscBoard, { DISC } from "./DiscBoard";
+import PlayOnline from "./PlayOnline";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
 import { useGamePhase } from "@/lib/gamePhase";
 
 const MODES = ["Two players", "Vs computer"] as const;
 type Mode = (typeof MODES)[number];
-const DISC = ["", "#FFB7C5", "#FFD98E"]; // player 1 pink, player 2 yellow
 const LEVEL_HELP: Record<Level, string> = {
   Easy: "Makes the odd mistake.",
   Medium: "Thinks a few moves ahead.",
@@ -55,7 +58,9 @@ export default function FourInARow() {
   const [level, setLevel] = useState<Level>("Medium");
   const [names, setNames] = useState(["Player 1", "Player 2"]);
   const [screen, setScreen] = useState<"setup" | "game">("setup");
-  useGamePhase(screen === "setup");
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(screen === "setup" && !online && !invite);
   const [starter, setStarter] = useState<Player>(1);
   const [game, setGame] = useState<Game>(() => fresh(1, 1));
   const [showResult, setShowResult] = useState(false); // the card appears after the winning line has been shown
@@ -123,6 +128,8 @@ export default function FourInARow() {
     });
   }, [screen, game.status]); // eslint-disable-line react-hooks/exhaustive-deps -- once per ending
 
+  if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
+
   if (screen === "setup") {
     return (
       <Enter key="setup" className="grid gap-6">
@@ -140,7 +147,10 @@ export default function FourInARow() {
           )}
           <PlayerSetup key={mode} names={cpu ? names.slice(0, 1) : names} onChange={(n) => setNames(cpu ? [n[0], names[1]] : n)} min={cpu ? 1 : 2} max={cpu ? 1 : 2} />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the game</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the game</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }
@@ -164,7 +174,6 @@ export default function FourInARow() {
       />
     );
   }
-  const winCells = new Set(game.line.map(([r, c]) => r * COLS + c));
   const chip = (p: Player) => (
     <div className={`flex min-w-0 flex-1 items-center gap-2 rounded-2xl border-2 px-2.5 py-2 ${game.turn === p && !over ? "border-lav-strong bg-lav-soft" : "border-line bg-card"}`}>
       {cpu && p === 2
@@ -182,43 +191,7 @@ export default function FourInARow() {
     <Enter key="game" className="grid gap-4">
       <div className="flex gap-2">{chip(1)}{chip(2)}</div>
 
-      <div className="relative mx-auto rounded-[2rem] bg-lav-strong p-2.5 shadow-[0_8px_0_0_var(--lav-edge)]" data-sfx="off" style={{ width: "min(100%, 38rem, calc((100dvh - 16rem) * 7 / 6))", minWidth: "min(100%, 18rem)" }}>
-        <div className="grid grid-cols-7 gap-1.5 overflow-hidden rounded-3xl" role="group" aria-label="Board: choose a column to drop a disc">
-          {Array.from({ length: COLS }, (_, col) => {
-            const open = !over && !cpuTurn && canDrop(game.board, col);
-            return (
-              <button
-                key={col} type="button" disabled={!open} onClick={() => humanDrop(col)}
-                aria-label={`Drop a disc in column ${col + 1}${canDrop(game.board, col) ? "" : " (full)"}`}
-                className={`group relative flex flex-col gap-1.5 rounded-2xl p-0.5 outline-offset-2 transition-colors disabled:cursor-default ${open ? "hover:bg-white/15 focus-visible:bg-white/15" : ""}`}
-              >
-                <ChevronDown size={18} strokeWidth={3} aria-hidden="true" className="pointer-events-none absolute -top-0.5 left-1/2 z-10 hidden -translate-x-1/2 text-white group-hover:block group-focus-visible:block" />
-                {Array.from({ length: ROWS }, (_, i) => {
-                  const row = ROWS - 1 - i; // draw the top row first
-                  const p = at(game.board, row, col);
-                  const isLast = game.last?.row === row && game.last?.col === col;
-                  const win = winCells.has(row * COLS + col);
-                  return (
-                    <span key={row} className="relative block aspect-square overflow-hidden rounded-full bg-cream shadow-[inset_0_3px_0_rgba(41,38,56,0.22)]">
-                      {p !== 0 && (
-                        <motion.span
-                          initial={isLast ? { y: `${-(ROWS - row) * 118}%` } : false} animate={{ y: 0 }}
-                          transition={{ type: "spring", stiffness: 230, damping: 19, mass: 0.9 }}
-                          className={`absolute inset-[7%] grid place-items-center rounded-full border-2 border-night ${win ? "ring-[3px] ring-white motion-safe:animate-pulse" : ""}`}
-                          style={{ background: DISC[p] }} aria-label={p === 1 ? "Pink disc" : "Yellow disc"}
-                        >
-                          {/* a shape as well as a colour, so the players can be told apart without colour vision */}
-                          <span className={`size-[38%] rounded-full border-2 border-night ${p === 1 ? "bg-night" : "bg-transparent"}`} />
-                        </motion.span>
-                      )}
-                    </span>
-                  );
-                })}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <DiscBoard board={game.board} line={game.line} last={game.last} canPlay={!over && !cpuTurn} onDrop={humanDrop} />
 
       <p className="text-center font-semibold text-muted" aria-live="polite">
           {over ? (game.status === "draw" ? "It’s a draw." : "Four in a row!") : cpuTurn ? "The computer is thinking…" : `${labels[game.turn - 1]}, pick a column. Keys 1 to 7 work too.`}
