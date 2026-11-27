@@ -13,9 +13,11 @@ const hand = "font-[family-name:var(--font-kalam)]";
  * slot per digit. When `targeting`, the living characters are buttons with a crosshair (arrow
  * keys move between them). `shot` is the digit that was just taken down, for the PEW.
  */
-export default function Sheet({ side, name, characters, active, targeting = false, onTarget, shot = null, winner = false, instant = false }: {
+export default function Sheet({ side, name, characters, active, targeting = false, onTarget, shot = null, winner = false, instant = false, changed = null }: {
   side: Side; name: string; characters: Character[]; active: boolean; targeting?: boolean;
   onTarget?: (digit: number) => void; shot?: number | null; winner?: boolean; instant?: boolean;
+  /** The character the last flip just drew on, which glows for a moment. */
+  changed?: number | null;
 }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const alive = characters.filter((c) => c.alive).length;
@@ -34,7 +36,7 @@ export default function Sheet({ side, name, characters, active, targeting = fals
   return (
     <section
       aria-label={`${name}'s sheet (${label})`}
-      className={`relative rounded-md border-2 bg-card px-3 pb-3 pl-9 pt-6 transition-shadow ${active ? "border-lav-strong shadow-[0_0_0_4px_var(--color-lav-soft)]" : "border-line"} ${hand}`}
+      className={`relative rounded-md border-2 bg-card px-2 pb-2 pl-8 pt-5 transition-shadow sm:px-3 sm:pb-3 sm:pl-9 sm:pt-6 ${active ? "border-lav-strong shadow-[0_0_0_4px_var(--color-lav-soft)]" : "border-line"} ${hand}`}
       style={{
         backgroundImage: "linear-gradient(90deg, transparent 1.75rem, var(--color-pink) 1.75rem, var(--color-pink) calc(1.75rem + 2px), transparent calc(1.75rem + 2px)), linear-gradient(transparent 23px, color-mix(in srgb, var(--color-lav) 30%, transparent) 23px, color-mix(in srgb, var(--color-lav) 30%, transparent) 24px)",
         backgroundSize: "100% 100%, 100% 24px",
@@ -66,7 +68,11 @@ export default function Sheet({ side, name, characters, active, targeting = fals
             </>
           );
           return (
-            <li key={c.digit} className="relative">
+            <li key={c.digit} className={`relative rounded-lg transition-colors ${changed === c.digit ? "bg-sun-soft" : ""}`}>
+              {changed === c.digit && (
+                <motion.span key={`new-${c.digit}-${c.stage}`} className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -rotate-6 rounded-full bg-sun px-1.5 text-xs font-bold text-night"
+                  initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }} transition={{ duration: 0.4 }}>new!</motion.span>
+              )}
               {pickable ? (
                 <button
                   ref={(el) => { buttons.current[i] = el; }} type="button" onClick={() => onTarget?.(c.digit)} onKeyDown={(e) => onKey(e, i)}

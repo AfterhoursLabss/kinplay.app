@@ -10,13 +10,14 @@ export const hand = "font-[family-name:var(--font-kalam)]";
 export function describe(r: FlipResult, names: Record<Side, string>) {
   // Names can be "You" when playing online: "your turn", "That's your digit".
   const poss = (n: string) => (n === "You" ? "your" : `${n}'s`);
-  const Poss = (n: string) => (n === "You" ? "Your" : `${n}'s`);
   const ch = (d: number) => `${CREW[d].name} (${d})`;
-  const head = `Page ${r.page}, last digit ${r.digit}.`;
+  const head = `Page ${r.page} ends in ${r.digit}.`;
   const them = names[r.side === "odd" ? "even" : "odd"];
   switch (r.kind) {
-    case "wasted": return `${head} ${r.reason === "unused" ? "Nobody's digit in a quick game" : `That's ${poss(them)} digit`}. ${Poss(names[r.side])} turn is wasted.`;
-    case "dead-character": return `${head} ${ch(r.digit)} is already down. Turn wasted.`;
+    case "wasted": return r.reason === "unused"
+      ? `Page ${r.page} ends in ${r.digit}. In a quick game only 0 to 5 are used, so ${poss(names[r.side])} turn is wasted.`
+      : `Page ${r.page} ends in ${r.digit}. That's ${poss(them)} number (${r.digit % 2 ? "odd" : "even"}), so ${poss(names[r.side])} turn is wasted.`;
+    case "dead-character": return `Page ${r.page} ends in ${r.digit}, but ${ch(r.digit)} is already down. Turn wasted.`;
     case "build": return `${head} ${ch(r.digit)} gets a ${STAGES[r.newStage].toLowerCase()}!`;
     case "armed": return `${head} ${ch(r.digit)} gets a gun. Armed!`;
     case "shoot": return r.target === undefined ? `${head} ${ch(r.digit)} fires! ${names[r.side] === "You" ? "Choose" : `${names[r.side]}, choose`} a target.` : `${head} ${ch(r.digit)} took down ${ch(r.target)}. Pew!`;

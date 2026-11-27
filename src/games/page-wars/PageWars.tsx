@@ -60,7 +60,6 @@ export default function PageWars() {
   const [flipKey, setFlipKey] = useState(0);
   const [message, setMessage] = useState("");
   const [shot, setShot] = useState<number | null>(null);
-  const [tab, setTab] = useState<Side>("odd");
   const savedRaw = useStored(SAVE_KEY);
   const statsRaw = useStored(STATS_KEY);
   const stats: Stats = useMemo(() => (statsRaw ? JSON.parse(statsRaw) : { played: 0, odd: 0, even: 0, fastest: null }), [statsRaw]);
@@ -86,7 +85,7 @@ export default function PageWars() {
     const n: Record<Side, string> = p1Odd ? { odd: p1, even: p2 } : { odd: p2, even: p1 };
     const game = newGame(randomSeed(), rules, "odd");
     setS({ game, names: n, ai: ai ? (p1Odd ? "even" : "odd") : null, level, fast });
-    setPending(null); setShot(null); setTab("odd");
+    setPending(null); setShot(null);
     setMessage(`${sides === "Coin toss" ? "Coin toss! " : ""}${n.odd} is Odd and ${n.even} is Even. ${n.odd} flips first.`);
     track("game_start", { game_id: "page-wars", replay, mode: ai ? "computer" : "local", ai_level: ai ? level : undefined, quick: rules.quick, bonus_turn: rules.bonusTurn });
     setScreen("game");
@@ -96,7 +95,7 @@ export default function PageWars() {
     if (!savedRaw) return;
     sfx.select();
     const saved = JSON.parse(savedRaw) as Saved;
-    setS(saved); setPending(null); setShot(null); setTab(saved.game.turn);
+    setS(saved); setPending(null); setShot(null);
     setMessage(`Welcome back. ${saved.names[saved.game.turn]}'s turn.`);
     setScreen("game");
   }
@@ -118,9 +117,8 @@ export default function PageWars() {
     setPending(null);
     setMessage(describe(r, s.names));
     if (r.kind === "build" || r.kind === "armed") sfx.pencil();
-    else if (r.kind === "shoot") { sfx.go(); setTab(r.side === "odd" ? "even" : "odd"); }
+    else if (r.kind === "shoot") sfx.go();
     else sfx.tap();
-    if (r.kind !== "shoot") setTab(pending.turn);
   }, [s, pending]);
 
   const target = useCallback((digit: number) => {
@@ -139,7 +137,7 @@ export default function PageWars() {
       const fastest = s.ai === w ? stats.fastest : Math.min(stats.fastest ?? Infinity, next.flips);
       write(STATS_KEY, JSON.stringify({ played: stats.played + 1, odd: stats.odd + (w === "odd" ? 1 : 0), even: stats.even + (w === "even" ? 1 : 0), fastest }));
       track("game_end", { game_id: "page-wars", mode: s.ai ? "computer" : "local", winner_side: w, winner_type: s.ai ? (s.ai === w ? "computer" : "human") : "player", flips: next.flips, quick: next.options.quick });
-    } else setTimeout(() => setTab(next.turn), 1100);
+    }
   }, [s, stats]);
 
   // The computer flips by itself, and picks its own targets.
@@ -236,11 +234,13 @@ export default function PageWars() {
   const targeting = g.phase === "choosing-target" && !aiTurn && !busy;
   const shooter = g.turn;
   const chars = (side: Side) => g.characters.filter((c) => c.owner === side);
+  const lastResult = !busy ? g.log[g.log.length - 1] : undefined;
+  const changed = lastResult && (lastResult.kind === "build" || lastResult.kind === "armed") ? lastResult.digit : null;
   const sheet = (side: Side) => (
     <Sheet
       side={side} name={s.names[side]} characters={chars(side)} active={!over && g.turn === side}
       targeting={targeting && side !== shooter} onTarget={target} shot={shot !== null && chars(side).some((c) => c.digit === shot) ? shot : null}
-      winner={over && g.winner === side}
+      winner={over && g.winner === side} changed={changed}
     />
   );
 
@@ -282,17 +282,8 @@ export default function PageWars() {
         </button>
         <p className="-mt-2 hidden text-center text-sm text-muted [@media(pointer:fine)]:block">Space or Enter flips too. Tap the book on a phone.</p>
 
-        {/* Phones: one sheet at a time, as tabs. Wider screens: both side by side. */}
-        <div role="tablist" aria-label="Sheets" className="grid grid-cols-2 gap-2 lg:hidden">
-          {(["odd", "even"] as Side[]).map((side) => (
-            <button key={side} type="button" role="tab" aria-selected={tab === side} onClick={() => setTab(side)}
-              className={`btn-3d min-h-11 rounded-2xl border-2 font-bold [--depth:3px] ${tab === side ? "border-ink bg-ink text-cream [--edge:var(--muted)]" : "border-line bg-card [--edge:var(--line)]"}`}>
-              {s.names[side]} ({side === "odd" ? "Odd" : "Even"}){g.turn === side ? " ·" : ""}
-            </button>
-          ))}
-        </div>
-        <div className="lg:hidden">{sheet(tab)}</div>
-        <div className="hidden gap-4 lg:grid lg:grid-cols-2">{sheet("odd")}{sheet("even")}</div>
+        {/* Both sheets are always visible, so every new drawing is seen as it happens. */}
+        <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">{sheet("odd")}{sheet("even")}</div>
 
         {log.length > 0 && (
           <details className={`mx-auto w-full max-w-sm rotate-1 rounded-sm bg-mint-soft px-4 py-2 shadow-[0_6px_12px_-8px_rgba(41,38,56,0.5)] ${hand}`}>
