@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pickTarget } from "./ai";
+import { BOOK } from "./book";
 import { ARMED, applyPage, characterOf, chooseTarget, flip, isGameOver, newGame, pickPage, sideOf, type GameState, type Side } from "./engine";
 
 /** A page ending in `digit` (the engine only cares about the last digit). */
@@ -175,4 +176,25 @@ test("simulation: random games always end with a winner and keep invariants", ()
     assert.ok(s.characters.filter((c) => c.owner === loser).every((c) => !c.alive));
     assert.ok(s.characters.some((c) => c.owner === s.winner && c.alive));
   }
+});
+
+test("the book has every page from 1 to 240, each with a title and some text", () => {
+  assert.equal(BOOK.length, 240);
+  BOOK.forEach((p, i) => {
+    assert.equal(p.number, i + 1);
+    assert.ok(p.title && p.title.length > 0, `page ${p.number} has a title`);
+    assert.ok(p.template === "stats" || (p.body && p.body.length > 0), `page ${p.number} has text`);
+  });
+});
+
+test("game length: typical full games (for the book's odds page)", () => {
+  const lengths: number[] = [];
+  for (let g = 0; g < 2000; g++) {
+    let s = newGame(g * 7919 + 3);
+    while (s.phase !== "game-over") s = s.phase === "choosing-target" ? chooseTarget(s, pickTarget(s, "Normal", Math.random)) : flip(s);
+    lengths.push(s.flips);
+  }
+  lengths.sort((a, b) => a - b);
+  const q = (f: number) => lengths[Math.floor(f * lengths.length)];
+  console.log(`flips per game: 10% ${q(0.1)}, median ${q(0.5)}, 90% ${q(0.9)}, min ${lengths[0]}`);
 });
