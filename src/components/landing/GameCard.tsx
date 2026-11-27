@@ -1,5 +1,5 @@
 "use client";
-import { Play } from "lucide-react";
+import { Globe, Play } from "lucide-react";
 import { motion } from "framer-motion";
 import type { Accent, Game } from "@/data/games";
 import GameArt from "@/components/art/GameArt";
@@ -54,8 +54,11 @@ export default function GameCard({ game, index }: { game: Game; index: number })
           <GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full transition-transform duration-500 motion-safe:group-hover:scale-105" />
         </div>
         <div className="flex flex-1 flex-col px-2.5 pb-2 pt-4">
-          <div className="flex items-center gap-2 text-xs font-semibold">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span className={`rounded-full px-2.5 py-1 ${t.tag}`}>{game.category}</span>
+            {game.modes.includes("online") && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-cream"><Globe size={12} aria-hidden="true" />Online</span>
+            )}
             <span className="text-muted">{game.players}</span>
           </div>
           <h3 className="mt-3 font-display text-xl font-bold leading-tight">{game.title}</h3>

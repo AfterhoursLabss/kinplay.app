@@ -56,7 +56,11 @@ export default function Page() {
 
 ## 4. Register it in the catalogue
 
-In `src/data/games.ts`: set (or add) the entry with `status: "live"` and `href: "/play/word-nest"`. New games need an `art` kind: add a scene to `src/components/art/GameArt.tsx` and to the `ArtKind` union.
+In `src/data/games.ts`: set (or add) the entry with `status: "live"`, `href: "/play/word-nest"` and its `modes` (`online`, `local`, `computer`, `solo`). New games need an `art` kind: add a scene to `src/components/art/GameArt.tsx` and to the `ArtKind` union.
+
+## 4b. Online play (recommended for multiplayer games)
+
+Give it a "Play online with friends" mode with the shared online layer: an `online.ts` (`OnlineGame`), a `PlayOnline.tsx` (`OnlineRoom`), the `OnlineButton` under Start, and `"online"` in its `modes`. No database rules change is needed. Steps in [online-play.md](online-play.md#adding-online-play-to-a-game).
 
 ## 5. Analytics
 

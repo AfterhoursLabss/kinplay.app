@@ -5,6 +5,16 @@ export type ArtKind =
   | "fingers" | "trade" | "quiz" | "bomb" | "colors" | "picnic" | "imposter"
   | "snake" | "ladders" | "connect" | "blocks" | "dice" | "tictactoe" | "cards";
 
+/** Ways a game can be played. "local" = several people on one device. */
+export type PlayMode = "online" | "local" | "computer" | "solo";
+
+export const playModes: { id: PlayMode; label: string; help: string }[] = [
+  { id: "online", label: "Online", help: "Each on their own phone, join with a code" },
+  { id: "local", label: "One phone", help: "Pass one phone around" },
+  { id: "computer", label: "Vs computer", help: "Play against the computer" },
+  { id: "solo", label: "Solo", help: "Just you" },
+];
+
 export interface Game {
   id: string;
   title: string;
@@ -18,6 +28,8 @@ export interface Game {
   href: string;
   /** "live" games are playable now; "soon" ones render as non-clickable teasers. */
   status: "live" | "soon";
+  /** How it can be played, for the home page filter and card badges. */
+  modes: PlayMode[];
 }
 
 export const categories: ("All" | Category)[] = [
@@ -25,20 +37,20 @@ export const categories: ("All" | Category)[] = [
 ];
 
 export const games: Game[] = [
-  { id: "imposter", title: "Imposter", description: "One of you got a different word. Give clues, spot the odd one out.", category: "Party", players: "3–12 Players", art: "imposter", accent: "lavender", href: "/play/imposter", status: "live" },
-  { id: "snake", title: "Snake", description: "Guide the snake to the apples. Every apple makes it longer and faster.", category: "Casual", players: "1 Player", art: "snake", accent: "mint", href: "/play/snake", status: "live" },
-  { id: "tic-tac-toe", title: "Tic-Tac-Toe", description: "Three in a row wins. Play a friend, or a computer that never gives up on Hard.", category: "Strategy", players: "1–2 Players", art: "tictactoe", accent: "mint", href: "/play/tic-tac-toe", status: "live" },
-  { id: "four-in-a-row", title: "Four in a Row", description: "Drop discs and line up four before your opponent does. Play a friend or the computer.", category: "Strategy", players: "1–2 Players", art: "connect", accent: "lavender", href: "/play/four-in-a-row", status: "live" },
-  { id: "poker", title: "Poker", description: "Texas Hold'em with up to 8 friends on their own phones, or against computer players who bluff like real people.", category: "Multiplayer", players: "1–8 Players", art: "cards", accent: "mint", href: "/play/poker", status: "live" },
-  { id: "trivia-trail", title: "Trivia Trail", description: "Pass the phone, answer in turn and keep your streak alive. Out-know your cousins.", category: "Trivia", players: "1–8 Players", art: "trivia", accent: "lavender", href: "/play/trivia-trail", status: "live" },
-  { id: "snakes-and-ladders", title: "Snakes & Ladders", description: "Roll, race to 100, climb the ladders and dodge the snakes.", category: "Multiplayer", players: "2–4 Players", art: "ladders", accent: "sun", href: "/play/snakes-and-ladders", status: "live" },
-  { id: "2048", title: "2048", description: "Slide and merge matching tiles to make 2048. Easy to learn, hard to stop.", category: "Casual", players: "1 Player", art: "blocks", accent: "peach", href: "/play/2048", status: "live" },
-  { id: "pass-the-bomb", title: "Pass the Bomb", description: "Answer before the ring runs out, then pass it on. Don’t be holding it when it pops.", category: "Party", players: "2–12 Players", art: "bomb", accent: "peach", href: "/play/pass-the-bomb", status: "live" },
-  { id: "hold-or-roll", title: "Hold or Roll", description: "Roll to build your points, but a 1 wipes them out. Bank them before it does.", category: "Party", players: "2–4 Players", art: "dice", accent: "pink", href: "/play/hold-or-roll", status: "live" },
-  { id: "fast-fingers", title: "Fast Fingers", description: "A two-player reflex duel. Tap first when it says go, but not a moment early.", category: "Multiplayer", players: "2 Players", art: "fingers", accent: "sun", href: "/play/fast-fingers", status: "live" },
-  { id: "tile-tumble", title: "Tile Tumble", description: "Flip, remember, match. Play solo or take turns with up to four.", category: "Casual", players: "1–4 Players", art: "tiles", accent: "mint", href: "/play/tile-tumble", status: "live" },
-  { id: "doodle-dash", title: "Doodle Dash", description: "Draw it, guess it, laugh at it. Terrible artists welcome.", category: "Party", players: "3–10 Players", art: "scribble", accent: "pink", href: "#play/doodle-dash", status: "soon" },
-  { id: "word-nest", title: "Word Nest", description: "Race to build the longest word from a shared pile of tiles.", category: "Casual", players: "2–6 Players", art: "words", accent: "sun", href: "#play/word-nest", status: "soon" },
-  { id: "bluff-cafe", title: "Bluff Café", description: "Everyone is lying a little. Work out who, before the coffee cools.", category: "Party", players: "4–10 Players", art: "bluff", accent: "peach", href: "#play/bluff-cafe", status: "soon" },
-  { id: "pixel-picnic", title: "Pixel Picnic", description: "A cosy co-op world where everyone brings a dish to the table.", category: "Multiplayer", players: "2–6 Players", art: "picnic", accent: "mint", href: "#play/pixel-picnic", status: "soon" },
+  { id: "imposter", title: "Imposter", description: "One of you got a different word. Give clues, spot the odd one out.", category: "Party", players: "3–12 Players", art: "imposter", accent: "lavender", href: "/play/imposter", status: "live", modes: ["online", "local"] },
+  { id: "snake", title: "Snake", description: "Guide the snake to the apples. Every apple makes it longer and faster.", category: "Casual", players: "1 Player", art: "snake", accent: "mint", href: "/play/snake", status: "live", modes: ["solo"] },
+  { id: "tic-tac-toe", title: "Tic-Tac-Toe", description: "Three in a row wins. Play a friend, or a computer that never gives up on Hard.", category: "Strategy", players: "1–2 Players", art: "tictactoe", accent: "mint", href: "/play/tic-tac-toe", status: "live", modes: ["online", "local", "computer"] },
+  { id: "four-in-a-row", title: "Four in a Row", description: "Drop discs and line up four before your opponent does. Play a friend or the computer.", category: "Strategy", players: "1–2 Players", art: "connect", accent: "lavender", href: "/play/four-in-a-row", status: "live", modes: ["online", "local", "computer"] },
+  { id: "poker", title: "Poker", description: "Texas Hold'em with up to 8 friends on their own phones, or against computer players who bluff like real people.", category: "Multiplayer", players: "1–8 Players", art: "cards", accent: "mint", href: "/play/poker", status: "live", modes: ["online", "computer"] },
+  { id: "trivia-trail", title: "Trivia Trail", description: "Pass the phone, answer in turn and keep your streak alive. Out-know your cousins.", category: "Trivia", players: "1–8 Players", art: "trivia", accent: "lavender", href: "/play/trivia-trail", status: "live", modes: ["online", "local", "solo"] },
+  { id: "snakes-and-ladders", title: "Snakes & Ladders", description: "Roll, race to 100, climb the ladders and dodge the snakes.", category: "Multiplayer", players: "2–4 Players", art: "ladders", accent: "sun", href: "/play/snakes-and-ladders", status: "live", modes: ["online", "local"] },
+  { id: "2048", title: "2048", description: "Slide and merge matching tiles to make 2048. Easy to learn, hard to stop.", category: "Casual", players: "1 Player", art: "blocks", accent: "peach", href: "/play/2048", status: "live", modes: ["solo"] },
+  { id: "pass-the-bomb", title: "Pass the Bomb", description: "Answer before the ring runs out, then pass it on. Don’t be holding it when it pops.", category: "Party", players: "2–12 Players", art: "bomb", accent: "peach", href: "/play/pass-the-bomb", status: "live", modes: ["online", "local"] },
+  { id: "hold-or-roll", title: "Hold or Roll", description: "Roll to build your points, but a 1 wipes them out. Bank them before it does.", category: "Party", players: "2–4 Players", art: "dice", accent: "pink", href: "/play/hold-or-roll", status: "live", modes: ["online", "local"] },
+  { id: "fast-fingers", title: "Fast Fingers", description: "A two-player reflex duel. Tap first when it says go, but not a moment early.", category: "Multiplayer", players: "2 Players", art: "fingers", accent: "sun", href: "/play/fast-fingers", status: "live", modes: ["local"] },
+  { id: "tile-tumble", title: "Tile Tumble", description: "Flip, remember, match. Play solo or take turns with up to four.", category: "Casual", players: "1–4 Players", art: "tiles", accent: "mint", href: "/play/tile-tumble", status: "live", modes: ["online", "local", "solo"] },
+  { id: "doodle-dash", title: "Doodle Dash", description: "Draw it, guess it, laugh at it. Terrible artists welcome.", category: "Party", players: "3–10 Players", art: "scribble", accent: "pink", href: "#play/doodle-dash", status: "soon", modes: [] },
+  { id: "word-nest", title: "Word Nest", description: "Race to build the longest word from a shared pile of tiles.", category: "Casual", players: "2–6 Players", art: "words", accent: "sun", href: "#play/word-nest", status: "soon", modes: [] },
+  { id: "bluff-cafe", title: "Bluff Café", description: "Everyone is lying a little. Work out who, before the coffee cools.", category: "Party", players: "4–10 Players", art: "bluff", accent: "peach", href: "#play/bluff-cafe", status: "soon", modes: [] },
+  { id: "pixel-picnic", title: "Pixel Picnic", description: "A cosy co-op world where everyone brings a dish to the table.", category: "Multiplayer", players: "2–6 Players", art: "picnic", accent: "mint", href: "#play/pixel-picnic", status: "soon", modes: [] },
 ];
