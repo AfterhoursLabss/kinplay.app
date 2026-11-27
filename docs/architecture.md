@@ -10,7 +10,7 @@
 | Analytics | Firebase Analytics (GA4), see [analytics.md](analytics.md) |
 | Motion | Framer Motion, wrapped in `MotionConfig reducedMotion="user"` |
 | Fonts | Bricolage Grotesque (display) and DM Sans (body) via `next/font` |
-| Backend / DB / auth | None |
+| Backend / DB / auth | None for most games. Online Poker uses Firebase Realtime Database + anonymous auth, no server code ([online-play.md](online-play.md)) |
 
 > This Next.js version has breaking changes from older releases. Before using a Next API you're unsure of, read the matching guide in `node_modules/next/dist/docs/` (see `AGENTS.md`).
 

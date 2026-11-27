@@ -60,7 +60,7 @@ Per-game parameters:
 | Fast Fingers | `players` (2) | `players`, `winner` (1 or 2), `rounds` |
 | Tile Tumble | `players`, `board` (`Easy`/`Medium`/`Hard`), `pairs` | `players`, `board`, `pairs`, `moves` |
 | Hold or Roll | `players`, `target` (50/100) | `players`, `target`, `winner` (1-based), `rolls` (total) |
-| Poker | `opponents` (1-3), `chips` (starting stack) | `opponents`, `chips`, `result` (`won`/`lost`), `hands` |
+| Poker | `mode` (`computer`/`friends`). Computer: `opponents` (1-7), `chips`. Friends (sent by the host): `players` (people), `bots`, `chips` | Computer: `mode`, `opponents`, `chips`, `result` (`won`/`lost`), `hands`. Friends (host only): `mode`, `players`, `bots`, `hands` |
 | 2048 | *(none)* | `score`, `best_tile`, `moves`, `won` |
 | Tic-Tac-Toe | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
 | Four in a Row | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |

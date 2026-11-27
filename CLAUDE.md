@@ -26,7 +26,7 @@ Play any changed game through in the browser at phone width in both themes.
 ## Conventions
 
 - Public URLs (link previews, canonical, sitemap) come from `SITE_URL` in `src/lib/site.ts`; never hardcode a domain or read `process.env` through an alias there. See [docs/seo-and-metadata.md](docs/seo-and-metadata.md).
-- No backend, database or auth. Game data is hardcoded in the frontend (`src/data/games.ts`, `src/games/<id>/…`).
+- No backend server of our own. Game data is hardcoded in the frontend (`src/data/games.ts`, `src/games/<id>/…`). The one exception is online play (Poker "With friends"), which uses Firebase Realtime Database and anonymous sign-in with the rules in `database.rules.json`; see [docs/online-play.md](docs/online-play.md).
 - Call randomness (`lib/random.ts`) only inside event handlers, never during render.
 - Every clickable element already plays a click sound via `ClickSounds` (no per-button code needed). Games use `sfx.*` in their handlers; a widget that plays its own sound on `pointerdown` needs `data-sfx="off"`. See "Sound" in [docs/design-system.md](docs/design-system.md).
 - Track meaningful interactions with `track()` from `src/lib/analytics.ts` (never send player names or other personal data). A new game must send `game_start` and `game_end`. Every event is listed in [docs/analytics.md](docs/analytics.md); keep it in sync.

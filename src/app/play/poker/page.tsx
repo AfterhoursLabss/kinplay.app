@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Spade } from "lucide-react";
 import GameShell from "@/components/layout/GameShell";
@@ -14,7 +15,9 @@ export default function Page() {
     <GamePhaseProvider>
       <JsonLd data={gameJsonLd("poker")} />
       <GameShell gameId="poker" title="Poker" icon={Spade} wide>
-        <Poker />
+        <Suspense>
+          <Poker />
+        </Suspense>
       </GameShell>
       <GameInfo id="poker" />
     </GamePhaseProvider>

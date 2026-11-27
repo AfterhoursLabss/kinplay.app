@@ -10,6 +10,7 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | [adding-a-game.md](adding-a-game.md) | Step-by-step checklist for shipping a new game |
 | [seo-and-metadata.md](seo-and-metadata.md) | Metadata, structured data, sitemap, manifest and the cover-image generator |
 | [analytics.md](analytics.md) | Firebase Analytics setup, every event and parameter, and how to measure each game |
+| [online-play.md](online-play.md) | Online rooms (Poker with friends): Firebase setup, data layout, security rules, local emulator testing |
 
 ## Games
 
@@ -26,6 +27,6 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | Tic-Tac-Toe | `/play/tic-tac-toe` | 1–2 | [games/tic-tac-toe.md](games/tic-tac-toe.md) |
 | 2048 | `/play/2048` | 1 | [games/2048.md](games/2048.md) |
 | Hold or Roll | `/play/hold-or-roll` | 2–4 | [games/hold-or-roll.md](games/hold-or-roll.md) |
-| Poker | `/play/poker` | 1 (vs 1–3 computer players) | [games/poker.md](games/poker.md) |
+| Poker | `/play/poker` | 1 vs 1–7 computer players, or 2–8 online (friends + optional computer players) | [games/poker.md](games/poker.md) |
 
 Catalogue entries marked `soon` in `src/data/games.ts` (Doodle Dash, Word Nest, Bluff Café, Pixel Picnic) are teasers with no playable game yet, so they have no doc.

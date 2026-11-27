@@ -1,0 +1,54 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "poker": {
+      "$code": {
+        ".validate": "$code.matches(/^[A-Z0-9]{4}$/)",
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && (data.exists() ? data.child('host').val() === auth.uid : newData.child('host').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['host', 'status', 'stack', 'bots', 'createdAt'])",
+          "status": { ".validate": "newData.val() === 'lobby' || newData.val() === 'playing'" },
+          "stack": { ".validate": "newData.isNumber() && newData.val() >= 100 && newData.val() <= 100000" },
+          "bots": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+          "host": { ".validate": "newData.isString()" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && (root.child('poker').child($code).child('meta/host').val() === auth.uid ? !newData.exists() || auth.uid === $uid : auth.uid === $uid && (data.exists() || root.child('poker').child($code).child('meta/status').val() === 'lobby'))",
+            ".validate": "newData.hasChildren(['name', 'joinedAt'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+            "joinedAt": { ".validate": "newData.isNumber()" },
+            "online": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "public": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('poker').child($code).child('meta/host').val() === auth.uid"
+        },
+        "secret": {
+          ".read": "auth != null && root.child('poker').child($code).child('meta/host').val() === auth.uid",
+          ".write": "auth != null && root.child('poker').child($code).child('meta/host').val() === auth.uid"
+        },
+        "private": {
+          ".write": "auth != null && root.child('poker').child($code).child('meta/host').val() === auth.uid",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid"
+          }
+        },
+        "intents": {
+          ".read": "auth != null && root.child('poker').child($code).child('meta/host').val() === auth.uid",
+          ".write": "auth != null && root.child('poker').child($code).child('meta/host').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('poker').child($code).child('players').child($uid).exists()"
+          }
+        }
+      }
+    }
+  }
+}

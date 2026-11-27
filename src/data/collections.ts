@@ -29,7 +29,7 @@ export const collections: Collection[] = [
       "The best party games need no setup: one phone, a few friends and a couple of minutes. These free party games are built for groups. Bluff your way through Imposter, race a timer in Pass the Bomb, or push your luck in Hold or Roll.",
       "Every game on this page works on a single phone that you pass around, so nobody needs to install anything or make an account.",
     ],
-    games: ["imposter", "pass-the-bomb", "hold-or-roll", "trivia-trail", "fast-fingers"],
+    games: ["imposter", "pass-the-bomb", "hold-or-roll", "poker", "trivia-trail", "fast-fingers"],
     faq: [
       { q: "What are the best party games with no setup?", a: "Games that need only one phone and no extra items. Imposter, Pass the Bomb and Hold or Roll take under a minute to explain and work for groups of 2 to 12." },
       { q: "How many people can play these party games?", a: "It depends on the game. Imposter supports 3 to 12 players, Pass the Bomb 2 to 12 and Hold or Roll 2 to 4." },

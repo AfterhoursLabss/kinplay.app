@@ -251,20 +251,21 @@ export const gameSeo: Record<string, GameSeo> = {
   },
 
   poker: {
-    title: "Free Texas Hold'em Poker vs the Computer",
-    description: "Play free Texas Hold'em poker against 1-3 computer players who bluff, fold and misread hands like real people. No chips to buy, no sign-up.",
-    aka: ["Texas Hold'em", "Hold'em poker", "Poker against the computer"],
-    keywords: ["free poker game", "texas holdem free", "poker vs computer", "poker against bots", "offline poker game", "poker for beginners", "play poker online free no money", "holdem practice"],
+    title: "Free Texas Hold'em Poker with Friends or Bots",
+    description: "Play free Texas Hold'em with up to 8 friends on their own phones, or against computer players who bluff like real people. No sign-up, no money.",
+    aka: ["Texas Hold'em", "Hold'em poker", "Poker against the computer", "Online poker with friends"],
+    keywords: ["free poker game", "texas holdem free", "poker vs computer", "poker against bots", "poker with friends online", "private poker room", "poker for beginners", "play poker online free no money", "holdem practice"],
     intro:
-      "Poker on Kinplay is no-limit Texas Hold'em against one to three computer players. The computer never peeks: each player only sees its own two cards and the table, then estimates its chances, reads the size of your bets and decides. Every player has their own style. Some fold almost everything, some call too much, some love to bluff, and a bad beat can put them on tilt for a few hands. Blinds rise every 8 hands, so a game always finishes. There is no real money and nothing to buy.",
+      "Poker on Kinplay is no-limit Texas Hold'em for up to 8 players. Play with friends, each on their own phone: one of you creates a private room and the others join with a four-letter code, and you can fill empty seats with computer players. Or play alone against one to seven computer players. The computer never peeks: each player only sees its own two cards and the table, then estimates its chances, reads the size of your bets and decides. Every player has their own style. Some fold almost everything, some call too much, some love to bluff, and a bad beat can put them on tilt for a few hands. Blinds rise every 8 hands, so a game always finishes. There is no real money and nothing to buy.",
     howTo: [
-      "Choose 1 to 3 opponents and a starting stack, then tap Deal me in.",
+      "Choose Vs computer and pick 1 to 7 opponents, or choose With friends, create a room and share its code. Friends join on their own phones.",
       "Look at your two cards. Fold, check or call to stay in, or raise to put pressure on.",
       "Three shared cards come on the flop, one on the turn and one on the river, with betting before each.",
       "Make the best five-card hand from your two cards and the five shared ones. Win every chip at the table to win the game.",
     ],
     tips: ["Play fewer hands, but bet the good ones.", "Watch how each opponent plays: the one who raises every hand is often bluffing, the one who rarely bets usually has it."],
     faq: [
+      { q: "Can I play poker with friends online?", a: "Yes. Choose With friends, create a room and share the four-letter code or invite link. Up to 8 people can join, each on their own phone, and the host can add computer players to fill empty seats. No account is needed." },
       { q: "Does the computer see my cards?", a: "No. Each computer player decides using only its own two cards, the shared cards and the bets everyone has made, so it can be bluffed and can get it wrong." },
       { q: "Do the computer players bluff?", a: "Yes. Each one has a style. Some bluff often, some almost never, and they all mix it up at random so you can't read them perfectly." },
       { q: "Is this real money poker?", a: "No. The chips are just for fun. There is nothing to buy and no sign-up." },

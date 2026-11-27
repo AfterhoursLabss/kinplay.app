@@ -336,3 +336,12 @@ export function viewFor(t: Table, i: number): PlayerView {
     effectiveStack: Math.min(me.stack, ...opps.map((o) => o.stack + o.bet)),
   };
 }
+
+/**
+ * The table as everyone may see it: no deck, no shuffle seed, and no hole cards except those
+ * turned face up at a showdown. Online play publishes only this.
+ */
+export function redact(t: Table): Table {
+  const shown = new Set(t.result?.shown ?? []);
+  return { ...t, deck: [], seed: 0, board: [...t.board], seats: t.seats.map((s, i) => ({ ...s, hole: shown.has(i) ? [...s.hole] : [] })) };
+}
