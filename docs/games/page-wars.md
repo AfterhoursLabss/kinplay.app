@@ -8,14 +8,14 @@
 
 ## Concept
 
-The notebook game from the last bench. One player is **Odd** (1 3 5 7 9), the other **Even** (0 2 4 6 8), and every digit is a stick-figure character. Flip the handbook open; the **last digit of the circled page** decides what happens. Your digit: that character gets its next part. Their digit: your turn is wasted. Once a character has its doodle gun, every hit on its digit is a shot at one of the other side's characters. Scribble out all of theirs to win.
+The notebook game from the last bench. One player is **Odd** (1 3 5 7 9), the other **Even** (0 2 4 6 8), and every digit is a stick-figure character. Flip the handbook open and **read your own side**: Even reads the left page (always even), Odd the right page (always odd). The last digit of your page picks one of your characters, which gets its next part. Once a character has its doodle gun, every hit on its digit is a shot at one of the other side's characters. Scribble out all of theirs to win.
 
 ## How to play
 
 1. On the cover tap **Play** (or **Continue the last game**, **House rules**, **How to play**, **Play online with friends**).
 2. Choose **Pass & play** or **Vs computer** (Easy or Normal), names, and who is Odd (**Coin toss** by default). Odd flips first.
-3. Tap **Flip!**, tap the book, or press Space/Enter. The pages riffle and the page that counts gets a pencil circle; its last digit pulses.
-4. Your digit: the character draws its next part in pencil (head, face, body, hands, legs, gun). Their digit: turn wasted. A dead character's digit: turn wasted.
+3. Tap **Flip!**, tap the book, or press Space/Enter. The book opens with a riffle; your page (left for Even, right for Odd) gets a pencil circle, its last digit pulses, and the other page dims.
+4. That digit's character draws its next part in pencil (head, face, body, hands, legs, gun). A taken-down character's digit (or, in a quick game, an unused one) wastes the turn.
 5. An armed character fires: the other side's living characters get a crosshair. Tap one (or use the arrow keys and Enter). It's hit with a dashed pencil shot and "PEW!", scribbled out, and its face turns X_X.
 6. Take down all of the other side's characters to win: the winner's sheet gets an "Excellent!" teacher stamp and a gold star, and the school bell rings.
 
@@ -31,7 +31,7 @@ The notebook game from the last bench. One player is **Odd** (1 3 5 7 9), the ot
 | 6 | Gun | a childlike doodle gun: armed |
 
 - Dead is dead. Armed characters fire every time (unlimited shots). The shooter picks any living enemy, even a half-drawn one. Win = all of the other side's characters are down.
-- **Fair pages:** a real book has even pages on the left and odd on the right, and a uniform page from 2 to 240 would also not give each digit exactly 10%. `pickPage` draws the digit first (exactly 10% each) and then a random page ending in that digit, so the book still opens anywhere and Odd/Even are perfectly fair. The seed lives in state (`lib/prng.ts`), so games replay.
+- **Whose page:** in every book, left pages are even and right pages odd, so Even reads the left page and Odd the right page of the spread the book falls open at. Every flip therefore picks one of the flipper's own characters. `pickPage(seed, side)` draws the digit first (exactly 1 in 5 for each of the side's digits) and then a random page of that side ending in it, so the book still opens anywhere and every character has the same chance. The seed lives in state (`lib/prng.ts`), so games replay. (The original spec read one circled page for both players and wasted the turn on the other side's digit; this was changed at the product owner's request so it plays like the classroom game.)
 
 ## Options
 
@@ -40,8 +40,8 @@ The notebook game from the last bench. One player is **Odd** (1 3 5 7 9), the ot
 | Mode | Pass & play, Vs computer | Pass & play |
 | Computer | Easy (random target), Normal (armed enemies first, then the most drawn) | Normal |
 | Who is Odd? | Coin toss, Player 1 is Odd, Player 1 is Even | Coin toss |
-| Quick game (house rule) | 3 characters each: Odd 1 3 5, Even 0 2 4; 6 to 9 waste the turn | Off |
-| Bonus turn (house rule) | Landing on your own digit (build, gun or shot) gives another flip | Off |
+| Quick game (house rule) | 3 characters each: Odd 1 3 5, Even 0 2 4; Even's 6 and 8 and Odd's 7 and 9 waste the turn | Off |
+| Bonus turn (house rule) | Taking down an enemy character gives another flip | Off |
 | Fast mode | Shorter riffle and pauses | Off |
 
 ## Online
@@ -50,7 +50,7 @@ Two people, each on their own phone: **Play online with friends** on the cover, 
 
 ## The book
 
-`handbook.ts` builds all 240 pages of **"The Official Handbook of Page Wars"** as data (`BookPage`: number, chapter, template, title, body, data). About sixty pages are written by hand: title, dedication, contents, How to Play (with stage and digit diagrams), Meet the Characters (one per digit), Strategy Tips, House Rules, The Odds Corner (game length measured by simulation: usually 90 to 145 flips), Kinplay Games (from the catalogue, so new games appear automatically), Hall of Fame (local stats), an index and the back cover. The rest cycle character diaries, tips, odds facts, teacher remarks and game blurbs, so no page is blank. Templates: `title`, `text`, `character`, `tip`, `diagram`, `doodle`, `platform-game`, `stats`.
+`handbook.ts` builds all 240 pages of **"The Official Handbook of Page Wars"** as data (`BookPage`: number, chapter, template, title, body, data). About sixty pages are written by hand: title, dedication, contents, How to Play (with stage and digit diagrams), Meet the Characters (one per digit), Strategy Tips, House Rules, The Odds Corner (game length measured by simulation: usually 50 to 70 flips), Kinplay Games (from the catalogue, so new games appear automatically), Hall of Fame (local stats), an index and the back cover. The rest cycle character diaries, tips, odds facts, teacher remarks and game blurbs, so no page is blank. Templates: `title`, `text`, `character`, `tip`, `diagram`, `doodle`, `platform-game`, `stats`.
 
 ## Characters
 
@@ -80,7 +80,7 @@ The engine applies a flip immediately; the screen keeps the previous state until
 | File | Responsibility |
 | --- | --- |
 | `engine.ts` | Rules: `newGame`, `pickPage`, `flip`, `applyPage`, `chooseTarget`, `isGameOver` (pure, seeded, serializable) |
-| `engine.test.ts` | 15 tests: ownership, stage order, wasted turns, shooting, dead characters, win, both house rules, no mutation, bad input, 100k-flip fairness, replay, AI, 400 simulated games, all 240 book pages, game length |
+| `engine.test.ts` | 16 tests: ownership, stage order, wasted turns, shooting, dead characters, win, both house rules, each side reading its own page, no mutation, bad input, 100k-flip fairness per side (20% per digit), replay, AI, 400 simulated games, all 240 book pages, game length |
 | `ai.ts` | `pickTarget` (Easy / Normal) |
 | `crew.ts` | The ten characters (names, looks, bios) |
 | `handbook.ts` | The 240-page book as data |

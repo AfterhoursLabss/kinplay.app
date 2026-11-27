@@ -1,9 +1,11 @@
 /**
  * Page Wars: the last-bench notebook game. Two players, Odd (digits 1 3 5 7 9) and Even
- * (0 2 4 6 8), each with one character per digit. Flip the book; the last digit of the page
- * decides what happens. Your digit: that character gets its next part (head, face, body,
- * hands, legs, gun). Once it has a gun, every later hit on its digit is a shot at one enemy
- * character. Their digit: your turn is wasted. Take down all of theirs to win.
+ * (0 2 4 6 8), each with one character per digit. Flip the book open and read your own side:
+ * Even reads the left page (always even), Odd the right page (always odd). Its last digit picks
+ * one of your characters, which gets its next part (head, face, body, hands, legs, gun). Once it
+ * has a gun, every later hit on its digit is a shot at one enemy character. A taken-down
+ * character's digit (or, in a quick game, an unused one) wastes the turn. Take down all of
+ * theirs to win.
  *
  * Pure functions, no React, relative imports only, so it can be tested on its own.
  */
@@ -18,11 +20,13 @@ export const ARMED: Stage = 6;
 export const PAGES = 240;
 /** Page 1 is the title page; any page from here up can be the one that counts. */
 export const FIRST_PAGE = 2;
+/** Even reads left pages (2 4 ... 240), Odd reads right pages (3 5 ... 239). */
+export const readsLeft = (side: "odd" | "even") => side === "even";
 
 export interface HouseRules {
   /** 3 characters each (Odd 1 3 5, Even 0 2 4); other digits waste the turn. */
   quick: boolean;
-  /** Landing on your own digit gives you another flip. */
+  /** Taking down an enemy character earns another flip. */
   bonusTurn: boolean;
 }
 export const DEFAULT_RULES: HouseRules = { quick: false, bonusTurn: false };
@@ -71,15 +75,16 @@ export const characterOf = (s: GameState, digit: number) => s.characters.find((c
 export const livingEnemies = (s: GameState, side: Side) => s.characters.filter((c) => c.owner !== side && c.alive);
 
 /**
- * Picks the page that counts. In a real book left pages are even and right pages odd, so the
- * digit is drawn first (exactly 10% each) and then a random page ending in it, which keeps the
- * game perfectly fair while the book still opens anywhere.
+ * Picks the page that counts for `side`. Even reads the left page of the spread the book falls
+ * open at (always even), Odd the right page (always odd). The digit is drawn first, exactly 1 in
+ * 5 for each of the side's digits, then a random page of that side ending in it, so the book
+ * still opens anywhere and every character has the same chance.
  */
-export function pickPage(seed: number): [page: number, seed: number] {
+export function pickPage(seed: number, side: Side): [page: number, seed: number] {
   const [r1, s1] = nextRandom(seed);
-  const digit = Math.floor(r1 * 10);
+  const digit = digitsOf(side, false)[Math.floor(r1 * 5)];
   const pages: number[] = [];
-  for (let p = FIRST_PAGE; p <= PAGES; p++) if (p % 10 === digit) pages.push(p);
+  for (let p = side === "even" ? FIRST_PAGE : FIRST_PAGE + 1; p <= PAGES; p += 2) if (p % 10 === digit) pages.push(p);
   const [r2, s2] = nextRandom(s1);
   return [pages[Math.floor(r2 * pages.length)], s2];
 }
@@ -87,7 +92,7 @@ export function pickPage(seed: number): [page: number, seed: number] {
 /** Flip the book for the player whose turn it is and apply what the page says. */
 export function flip(s: GameState): GameState {
   if (s.phase !== "idle") throw new Error(s.phase === "game-over" ? "The game is over" : "Choose a target first");
-  const [page, seed] = pickPage(s.seed);
+  const [page, seed] = pickPage(s.seed, s.turn);
   return applyPage({ ...s, seed }, page);
 }
 
@@ -99,17 +104,17 @@ export function applyPage(s: GameState, page: number): GameState {
   const digit = lastDigit(page);
   const ch = characterOf(s, digit);
   const base = { ...s, page, flips: s.flips + 1 };
-  const pass = (result: FlipResult, again: boolean): GameState => ({ ...base, log: [...s.log, result], turn: again && s.options.bonusTurn ? side : other(side) });
+  const pass = (result: FlipResult): GameState => ({ ...base, log: [...s.log, result], turn: other(side) });
 
-  if (!ch) return pass({ kind: "wasted", side, page, digit, reason: "unused" }, false);
-  if (ch.owner !== side) return pass({ kind: "wasted", side, page, digit, reason: "theirs" }, false);
-  if (!ch.alive) return pass({ kind: "dead-character", side, page, digit }, false);
+  if (!ch) return pass({ kind: "wasted", side, page, digit, reason: "unused" });
+  if (ch.owner !== side) return pass({ kind: "wasted", side, page, digit, reason: "theirs" });
+  if (!ch.alive) return pass({ kind: "dead-character", side, page, digit });
 
   if (ch.stage < ARMED) {
     const newStage = (ch.stage + 1) as Stage;
     const characters = s.characters.map((c) => (c.digit === digit ? { ...c, stage: newStage } : c));
     const result: FlipResult = newStage === ARMED ? { kind: "armed", side, page, digit } : { kind: "build", side, page, digit, newStage };
-    return { ...pass(result, true), characters };
+    return { ...pass(result), characters };
   }
   // Armed: fire. The shooter now picks a target (there is always one: otherwise the game is over).
   return { ...base, log: [...s.log, { kind: "shoot", side, page, digit }], phase: "choosing-target" };

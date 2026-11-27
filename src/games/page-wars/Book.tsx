@@ -16,7 +16,7 @@ const hand = "font-[family-name:var(--font-kalam)]";
 export const spreadOf = (page: number): [number | null, number] => (page <= 1 ? [null, 1] : page % 2 === 0 ? [page, page + 1] : [page - 1, page]);
 
 /** One page of the handbook, drawn from its data. `counted` circles the page number. */
-function PageView({ page, counted, side, stats }: { page: BookPage | null; counted: boolean; side: "left" | "right"; stats?: Stats }) {
+function PageView({ page, counted, side, stats, dim = false }: { page: BookPage | null; counted: boolean; side: "left" | "right"; stats?: Stats; dim?: boolean }) {
   if (!page) {
     return (
       <div className={`grid size-full place-items-center p-[6%] text-center ${hand}`}>
@@ -30,7 +30,7 @@ function PageView({ page, counted, side, stats }: { page: BookPage | null; count
   const pen = digit % 2 ? "var(--color-lav-text)" : "var(--color-suit-red)";
   const ruled = "bg-[linear-gradient(transparent_calc(100%-1px),color-mix(in_srgb,var(--color-lav)_22%,transparent)_1px)] bg-[length:100%_1.35em]";
   return (
-    <div className={`relative flex size-full flex-col p-[7%] pb-[11%] ${hand}`}>
+    <div className={`relative flex size-full flex-col p-[7%] pb-[11%] transition-opacity duration-300 ${dim ? "opacity-30" : ""} ${hand}`}>
       <p className={`text-[clamp(8px,1.7cqw,11px)] uppercase tracking-widest text-muted ${side === "left" ? "text-left" : "text-right"}`}>{page.chapter}</p>
       <div className={`mt-[4%] min-h-0 flex-1 overflow-hidden ${page.template === "text" ? ruled : ""}`}>
         {page.template === "title" ? (
@@ -85,8 +85,8 @@ function PageView({ page, counted, side, stats }: { page: BookPage | null; count
                 <div className="rounded-md border border-line p-[6%] text-suit-red"><b>Even</b><br />0 2 4 6 8</div>
               </div>
             ) : (
-              <div className="mt-[5%] flex h-[1.6em] overflow-hidden rounded-full border border-line text-center text-[clamp(10px,2.3cqw,15px)] font-bold">
-                <span className="flex-1 bg-lav-soft">Odd 50%</span><span className="flex-1 bg-pink-soft">Even 50%</span>
+              <div className="mt-[5%] flex overflow-hidden rounded-md border border-line text-center text-[clamp(10px,2.3cqw,15px)] font-bold">
+                <span className="flex-1 border-r border-line bg-pink-soft py-[3%]">Left page<br />Even</span><span className="flex-1 bg-lav-soft py-[3%]">Right page<br />Odd</span>
               </div>
             )}
             {body}
@@ -232,10 +232,10 @@ export default function Book({ page, flipKey, fast = false, stats, onSettled, on
             key={`l${left}`} className="relative overflow-hidden rounded-l-md bg-card shadow-[inset_-18px_0_22px_-14px_rgba(41,38,56,0.28)]"
             initial={{ opacity: 0 }} animate={{ opacity: isOpen ? 1 : 0 }} transition={{ duration: 0.2, delay: phase === "opening" ? (coverMs / 1000) * 0.6 : 0 }}
           >
-            <PageView page={pageOf(left)} counted={counted && page === left} side="left" stats={stats} />
+            <PageView page={pageOf(left)} counted={counted && page === left} side="left" stats={stats} dim={counted && page !== left} />
           </motion.div>
           <div className="relative overflow-hidden rounded-r-md bg-card shadow-[inset_18px_0_22px_-14px_rgba(41,38,56,0.28)]">
-            <PageView page={pageOf(right)} counted={counted && page === right} side="right" stats={stats} />
+            <PageView page={pageOf(right)} counted={counted && page === right} side="right" stats={stats} dim={counted && page !== right} />
           </div>
           {phase === "opening" && !reduced && Array.from({ length: leaves }, (_, i) => (
             <Leaf key={`${flipKey}-${i}`} i={i} count={leaves} forward={forward} dur={riffleS} delayMs={coverMs * 0.55} />

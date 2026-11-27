@@ -21,8 +21,8 @@ export default function PlayOnline({ initialCode, onExit }: { initialCode: strin
         <div className="grid gap-4">
           {set ? (
             <>
-              <Switch label="Quick game" help="3 characters each. Other digits waste the turn." on={!!opts.quick} onChange={(v) => set({ quick: v })} />
-              <Switch label="Bonus turn" help="Land on your own digit and flip again." on={!!opts.bonusTurn} onChange={(v) => set({ bonusTurn: v })} />
+              <Switch label="Quick game" help="3 characters each. The unused digits waste the turn." on={!!opts.quick} onChange={(v) => set({ quick: v })} />
+              <Switch label="Bonus turn" help="Take down one of their characters and flip again." on={!!opts.bonusTurn} onChange={(v) => set({ bonusTurn: v })} />
             </>
           ) : <p className="font-bold">{opts.quick ? "Quick game" : "Full game"}{opts.bonusTurn ? " · bonus turns" : ""}</p>}
         </div>

@@ -23,10 +23,10 @@ const live = games.filter((g) => g.status === "live" && g.id !== "page-wars");
 const HOW_TO: [string, string][] = [
   ["Two sides", "One of you is Odd, the other is Even. Odd owns 1, 3, 5, 7 and 9. Even owns 0, 2, 4, 6 and 8."],
   ["One character per digit", "Every digit you own is a character on your sheet. Five each. Draw them, arm them, protect them."],
-  ["Flip the book", "On your turn, flip this book open anywhere. The page that's circled is the one that counts."],
-  ["Read the last digit", "Only the last digit of the page number matters. Page 147 means 7. Page 80 means 0."],
-  ["Your digit?", "That character gets its next part. Head, then face, then body, then hands, then legs."],
-  ["Their digit?", "Bad luck. Your turn is wasted and nothing happens. Pass the book."],
+  ["Flip the book", "On your turn, flip this book open anywhere. Even reads the left page, Odd reads the right one. Your page gets the circle."],
+  ["Read the last digit", "Only the last digit of your page matters. Page 146 means 6 for Even. Page 147 means 7 for Odd."],
+  ["Your character", "That digit's character gets its next part. Head, then face, then body, then hands, then legs."],
+  ["Wasted turns", "Land on a character that's been taken down and your turn is wasted. In a quick game, Even's 6 and 8 and Odd's 7 and 9 are wasted too."],
   ["The gun", "After the legs comes a doodle gun. Now the character is armed."],
   ["Shooting", "Every time an armed character's digit comes up, it fires. You pick one of their characters to take down."],
   ["Dead is dead", "A taken-down character is scribbled out for good. Its digit is a wasted turn from now on."],
@@ -36,33 +36,33 @@ const HOW_TO: [string, string][] = [
 const TIPS = [
   "Shoot the armed ones first. A character with a gun can hit back every time its digit comes up.",
   "Next, aim at whoever is closest to a gun: legs drawn means one lucky flip from danger.",
-  "Every digit is exactly a 1 in 10 chance. No digit is lucky, whatever Panchu says.",
-  "Half of all flips are wasted turns. Patience wins more than speed.",
+  "Each of your five digits is exactly a 1 in 5 chance. No digit is lucky, whatever Panchu says.",
+  "Every flip draws something for someone. The real race is who gets the first gun.",
   "Your first armed character is your most valuable one. Hope they don't notice it.",
   "A half-drawn character can still be shot. Don't feel safe just because they're only a head.",
-  "Ten flips each means about five of your digits come up. Not much! Every hit counts.",
-  "With the bonus-turn rule on, a lucky streak can end a game fast. Watch out.",
-  "In a quick game, 6, 7, 8 and 9 do nothing for anyone. Three characters each, and it's over fast.",
+  "A character needs its digit six times before it can shoot. Cheer for all five of yours.",
+  "With the bonus-turn rule on, every takedown earns another flip, so one armed character can sweep a sheet.",
+  "In a quick game, Even's 6 and 8 and Odd's 7 and 9 are wasted turns. Three characters each, and it's over fast.",
   "Losing a character early isn't the end. One armed character can still win the whole war.",
   "Count their armed characters before you pick a target. Always.",
-  "The book doesn't care about left or right pages. The circle decides, and it's fair.",
+  "Even always reads the left page and Odd the right. The circle shows whose page counted.",
   "Spread your luck: you can't choose which character grows, so cheer for all of them.",
   "Against the computer on Normal, expect it to shoot your most dangerous character.",
   "Keep the book flat on the desk. Teachers notice a book held up to your face.",
 ];
 
 const ODDS = [
-  "Each flip: 50% your digit, 50% theirs.",
-  "Chance a given digit comes up on one flip: 10%.",
-  "Average flips for one character to get a gun: 60 (it needs its digit 6 times).",
-  "Average flips before your first digit comes up: just 2.",
-  "Chance of three wasted turns in a row: 12.5%.",
-  "Chance the same digit comes up twice in a row: 10%.",
-  "With 5 characters each, a full game usually takes 90 to 145 flips (about 115 on average).",
-  "Chance of ten wasted turns in a row: about 0.1%. Blame the book anyway.",
-  "In a quick game, 40% of flips are wasted for everyone.",
-  "Each of the 10 digits has 23 or 24 pages in this book, but the circle picks digits evenly.",
-];
+  "Each flip picks one of your five digits, 1 in 5 each.",
+  "Chance one particular character of yours is picked on your flip: 20%.",
+  "Average flips of yours for one character to get its gun: 30 (it needs its digit six times).",
+  "Every flip draws something, unless that character is already down.",
+  "Chance the same character is picked on two of your flips in a row: 20%.",
+  "A full game usually takes 50 to 70 flips (about 60 on average).",
+  "In a quick game, 40% of your flips are wasted: two of your five digits aren't used.",
+  "Left pages are always even and right pages always odd, in every book in the world.",
+  "Each of your digits has the same chance, even if it appears on a few more pages.",
+  "Once a character is down, its digit wastes 1 in 5 of your flips.",
+]
 
 const REMARKS = [
   "Teacher's remark: \"Who is drawing in the back of the book again?\"",
@@ -108,14 +108,14 @@ export function buildBook(): BookPage[] {
 
   // House Rules (40-45).
   add({ chapter: "House Rules", template: "text", title: "House rules", body: "Every bench has its own rules. These two are the classics. Both are off unless you switch them on before you play." });
-  add({ chapter: "House Rules", template: "text", title: "Quick game", body: "Three characters each. Odd uses 1, 3 and 5. Even uses 0, 2 and 4. Any other digit is a wasted turn for everyone." });
+  add({ chapter: "House Rules", template: "text", title: "Quick game", body: "Three characters each. Odd uses 1, 3 and 5. Even uses 0, 2 and 4. Even's 6 and 8 and Odd's 7 and 9 become wasted turns." });
   add({ chapter: "House Rules", template: "tip", title: "Quick game tip", body: "With fewer characters the first armed one decides almost everything. Hope it's yours." });
-  add({ chapter: "House Rules", template: "text", title: "Bonus turn", body: "Land on one of your own digits and you flip again. Lucky streaks get very lucky." });
-  add({ chapter: "House Rules", template: "tip", title: "Bonus turn tip", body: "Shots count as your digit too, so an armed character on a streak can clear a whole sheet." });
+  add({ chapter: "House Rules", template: "text", title: "Bonus turn", body: "Take down one of their characters and you flip again straight away." });
+  add({ chapter: "House Rules", template: "tip", title: "Bonus turn tip", body: "An armed character on a lucky streak can clear a whole sheet before the other side gets the book back." });
   add({ chapter: "House Rules", template: "text", title: "Rules that never change", body: "Dead is dead. Unlimited shots. The shooter picks the target. Take down all of theirs to win." });
 
   // The Odds Corner (46-55).
-  ODDS.forEach((o, i) => add({ chapter: "The Odds Corner", template: i === 0 ? "diagram" : "tip", title: i === 0 ? "Odd or even?" : `Odds fact #${i}`, body: o, data: i === 0 ? { diagram: "odds" } : undefined }));
+  ODDS.forEach((o, i) => add({ chapter: "The Odds Corner", template: i === 0 ? "diagram" : "tip", title: i === 0 ? "Whose page?" : `Odds fact #${i}`, body: o, data: i === 0 ? { diagram: "odds" } : undefined }));
 
   // Kinplay games (56-75).
   add({ chapter: "Kinplay Games", template: "text", title: "More games on Kinplay", body: "Page Wars lives on Kinplay, with other games for cousins and friends. Here they are, one per page." });
@@ -126,7 +126,7 @@ export function buildBook(): BookPage[] {
   add({ chapter: "Hall of Fame", template: "stats", title: "Hall of Fame", body: "Games played on this device." });
   add({ chapter: "Hall of Fame", template: "text", title: "Legends of the last bench", body: "Write your name here when you win ten in a row. Nobody has. Yet." });
   add({ chapter: "Hall of Fame", template: "doodle", title: "Scoreboard", body: "Odd ||||  Even |||", data: { margin: "Recount!" } });
-  add({ chapter: "Hall of Fame", template: "text", title: "Fastest win", body: "The fastest possible win takes 21 flips (11 with the bonus-turn rule): six to arm one character, five shots, and the other side wasting every turn in between. Good luck." });
+  add({ chapter: "Hall of Fame", template: "text", title: "Fastest win", body: "The fastest possible win takes 21 flips (17 with the bonus-turn rule): six flips to arm one character, then five shots in a row on the same digit. Good luck." });
 
   // Notes, diaries, tips and doodles until the index (80-236).
   let k = 0;

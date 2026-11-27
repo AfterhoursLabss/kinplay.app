@@ -173,7 +173,7 @@ export default function PageWars() {
           <ClosedBook />
           <div className={`text-center ${hand}`}>
             <p className="text-3xl font-bold">Flip. Draw. Fire.</p>
-            <p className="mx-auto mt-1 max-w-md text-lg">The notebook game from the last bench. Flip the book, read the last digit, draw your characters, arm them and take theirs down.</p>
+            <p className="mx-auto mt-1 max-w-md text-lg">The notebook game from the last bench. Flip the book, read your page (Even the left, Odd the right), draw your characters, arm them and take theirs down.</p>
           </div>
           <div className="mx-auto grid w-full max-w-sm gap-3">
             {savedRaw && <button type="button" className={button("mint", "lg", "w-full")} onClick={resume}><Play size={18} aria-hidden="true" /> Continue the last game</button>}
@@ -189,9 +189,9 @@ export default function PageWars() {
             <Enter key="rules" className={`${panel} mx-auto max-w-lg ${hand} text-lg`}>
               <ol className="list-decimal space-y-1.5 pl-5">
                 <li>Odd owns 1 3 5 7 9, Even owns 0 2 4 6 8. One character per digit.</li>
-                <li>Flip the book. The circled page counts; only its last digit matters.</li>
-                <li>Your digit: that character gets its next part. Head, face, body, hands, legs, then a gun.</li>
-                <li>Their digit: your turn is wasted.</li>
+                <li>Flip the book. Even reads the left page, Odd the right page. Only its last digit matters.</li>
+                <li>That digit&apos;s character gets its next part. Head, face, body, hands, legs, then a gun.</li>
+                <li>If that character has already been taken down, your turn is wasted.</li>
                 <li>An armed character fires every time its digit comes up. You pick which of theirs to take down.</li>
                 <li>Dead is dead. Take down all of theirs to win.</li>
               </ol>
@@ -217,8 +217,8 @@ export default function PageWars() {
           <Segmented label="Who is Odd?" options={SIDES} value={sides} onChange={setSides} />
           <div className="grid gap-4">
             <p className="font-display text-lg font-bold">House rules</p>
-            <Switch label="Quick game" help="3 characters each (Odd 1 3 5, Even 0 2 4). Other digits waste the turn." on={rules.quick} onChange={(v) => setRules({ ...rules, quick: v })} />
-            <Switch label="Bonus turn" help="Land on your own digit and flip again." on={rules.bonusTurn} onChange={(v) => setRules({ ...rules, bonusTurn: v })} />
+            <Switch label="Quick game" help="3 characters each (Odd 1 3 5, Even 0 2 4). Even's 6 and 8 and Odd's 7 and 9 waste the turn." on={rules.quick} onChange={(v) => setRules({ ...rules, quick: v })} />
+            <Switch label="Bonus turn" help="Take down one of their characters and flip again." on={rules.bonusTurn} onChange={(v) => setRules({ ...rules, bonusTurn: v })} />
             <Switch label="Fast mode" help="Shorter page flips and animations." on={fast} onChange={setFast} />
           </div>
         </div>

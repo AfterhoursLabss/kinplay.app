@@ -107,17 +107,32 @@ test("house rule: quick game has 3 characters each and other digits are unused",
   assert.equal(s.winner, "odd");
 });
 
-test("house rule: bonus turn on your own digit", () => {
+test("house rule: bonus turn only after a takedown", () => {
   let s = newGame(1, { quick: false, bonusTurn: true });
   s = applyPage(s, pageFor(3));
-  assert.equal(s.turn, "odd", "own digit keeps the turn");
-  s = applyPage(s, pageFor(2));
-  assert.equal(s.turn, "even", "their digit passes it");
-  s = applyPage(s, pageFor(2));
-  assert.equal(s.turn, "even");
-  // Without the rule the turn always passes.
-  const plain = applyPage(newGame(1), pageFor(3));
+  assert.equal(s.turn, "even", "drawing a part passes the turn");
+  // Arm Odd's 1, then shoot: with the rule on, Odd flips again.
+  s = build(s, "odd", 1, 6);
+  if (s.turn !== "odd") s = applyPage(s, pageFor(1));
+  s = applyPage(s, pageFor(1));
+  assert.equal(s.phase, "choosing-target");
+  s = chooseTarget(s, 0);
+  assert.equal(s.turn, "odd", "a takedown keeps the turn");
+  // Without the rule the turn always passes after a shot.
+  let plain = build(newGame(1), "odd", 1, 6);
+  if (plain.turn !== "odd") plain = applyPage(plain, pageFor(1));
+  plain = chooseTarget(applyPage(plain, pageFor(1)), 0);
   assert.equal(plain.turn, "even");
+});
+
+test("each side reads its own page: Even the left (even), Odd the right (odd)", () => {
+  let s = newGame(3);
+  for (let i = 0; i < 400 && s.phase === "idle"; i++) {
+    const side = s.turn;
+    s = flip(s);
+    assert.equal(sideOf(s.page! % 10), side, `page ${s.page} for ${side}`);
+    if (s.phase === "choosing-target") s = chooseTarget(s, s.characters.find((c) => c.owner !== s.turn && c.alive)!.digit);
+  }
 });
 
 test("pure: no input state is mutated", () => {
@@ -134,16 +149,19 @@ test("rejects bad input", () => {
   assert.throws(() => chooseTarget(s, 2), /Nobody is shooting/);
 });
 
-test("fairness: over 100k seeded flips each last digit lands about 10%", () => {
-  let seed = 12345;
-  const counts = Array(10).fill(0);
-  for (let i = 0; i < 100_000; i++) {
-    const [page, next] = pickPage(seed);
-    seed = next;
-    assert.ok(page >= 2 && page <= 240);
-    counts[page % 10]++;
+test("fairness: each of a side's five digits comes up 20% of the time", () => {
+  for (const side of ["odd", "even"] as const) {
+    let seed = 12345;
+    const counts = Array(10).fill(0);
+    for (let i = 0; i < 100_000; i++) {
+      const [page, next] = pickPage(seed, side);
+      seed = next;
+      assert.ok(page >= 2 && page <= 240);
+      assert.equal(sideOf(page % 10), side);
+      counts[page % 10]++;
+    }
+    for (const d of side === "odd" ? [1, 3, 5, 7, 9] : [0, 2, 4, 6, 8]) assert.ok(Math.abs(counts[d] / 100_000 - 0.2) < 0.005, `digit ${d}: ${counts[d] / 100_000}`);
   }
-  for (const c of counts) assert.ok(Math.abs(c / 100_000 - 0.1) < 0.005, `digit share ${c / 100_000}`);
 });
 
 test("same seed, same game (replayable)", () => {
