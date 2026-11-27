@@ -14,6 +14,10 @@ import { randInt } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import { TARGETS, hold, newGame, roll, type State } from "./engine";
 import { useGamePhase } from "@/lib/gamePhase";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import PlayOnline from "./PlayOnline";
 
 const ROLL_MS = 850; // how long the die tumbles
 
@@ -29,7 +33,9 @@ export default function HoldOrRoll() {
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  useGamePhase(screen === "setup");
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(screen === "setup" && !online && !invite);
 
   function start(replay = false) {
     sfx.select();
@@ -70,6 +76,8 @@ export default function HoldOrRoll() {
     setGame(hold(game));
   }
 
+  if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
+
   if (screen === "setup") {
     return (
       <Enter key="setup" className="grid gap-6">
@@ -93,7 +101,10 @@ export default function HoldOrRoll() {
             </ol>
           </details>
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }

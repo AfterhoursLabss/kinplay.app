@@ -1,7 +1,7 @@
 # Hold or Roll
 
 - **Route:** `/play/hold-or-roll`
-- **Players:** 2–4, one shared phone (pass-and-play)
+- **Players:** 2–4 on one shared phone, or 2–4 online on their own phones (computer players can fill seats)
 - **Category:** Party
 - **Code:** `src/games/hold-or-roll/`
 
@@ -16,6 +16,18 @@ A push-your-luck dice race (the classic game "Pig"). On your turn you keep rolli
 3. Tap **Roll** again to gamble for more, or **Hold** to bank the turn total and pass.
 4. Roll a 1 and the turn total is lost and the turn passes.
 5. Reach the target and you win immediately (no need to hold).
+
+
+## Online
+
+2–4 players, each on their own phone. Tap **Play online with friends**, **Create a room** and share the code; friends tap **Join**. In the lobby the host picks the target (50 or 100) and can add up to 3 **computer players** (Dot, Pip, Lucky, Rolo, Sixer). Seats are random.
+
+- The host's phone rolls the die. Every phone sees it tumble for 0.85 s before the result counts, so nobody sees it early.
+- Computer players bank once their turn total reaches a personal target (15–25, picked at random each game). They push harder when someone is close to winning and play safer when far ahead.
+- Each person has 30 s per decision (8 s if their phone has dropped off). When time runs out they hold if they have points at risk, otherwise roll.
+- The game ends when someone reaches the target; the host can take everyone **Back to lobby**.
+
+Rooms and rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## Options
 
@@ -60,6 +72,8 @@ None.
 | `HoldOrRoll.tsx` | Setup, scoreboard, die and buttons, win screen |
 | `index.ts` | Re-export |
 | `src/app/play/hold-or-roll/page.tsx` | Route |
+| `online.ts` | `horOnline`: the online game (host rolls, computer players, turn timer) |
+| `PlayOnline.tsx` | Online screen: scores, die, Roll/Hold, results |
 
 Shared: `components/game/Die.tsx`, `ProgressBar`, `PlayerSetup`, `PlayerAvatar`.
 
@@ -75,4 +89,4 @@ Shared: `components/game/Die.tsx`, `ProgressBar`, `PlayerSetup`, `PlayerAvatar`.
 
 ## Ideas
 
-- A computer opponent, a "double dice" variant, custom targets.
+- A "double dice" variant, custom targets.
