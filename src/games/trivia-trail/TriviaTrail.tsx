@@ -16,6 +16,10 @@ import { questionsFor } from "./questions";
 import { LEVELS, type Level } from "@/lib/levels";
 import { loadKeys, saveKeys, takeFresh } from "@/lib/sessionHistory";
 import { useGamePhase } from "@/lib/gamePhase";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import PlayOnline from "./PlayOnline";
 
 interface Card { topic: string; q: string; options: string[]; answer: string }
 
@@ -64,7 +68,11 @@ export default function TriviaTrail() {
     setDeck(cards); setStep(0); setPicked(null);
   }
 
-  useGamePhase(!deck);
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(!deck && !online && !invite);
+
+  if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
 
   if (!deck) {
     return (
@@ -81,7 +89,10 @@ export default function TriviaTrail() {
           </div>
           <Segmented label="Questions each" options={choices} value={perPlayerShown} onChange={setPerPlayer} />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the trail</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the trail</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }

@@ -1,7 +1,7 @@
 # Trivia Trail
 
 - **Route:** `/play/trivia-trail`
-- **Players:** 1–8, one shared phone (hot-seat)
+- **Players:** 1–8 on one shared phone, or 2–8 online on their own phones (computer players can fill seats)
 - **Category:** Trivia
 - **Code:** `src/games/trivia-trail/`
 
@@ -16,6 +16,19 @@ A pass-the-phone quiz. Each player answers their own multiple-choice question in
 3. Tap an answer. The right answer turns mint with a check icon; a wrong pick turns pink with an X icon and the correct answer is shown.
 4. Tap **Pass to *Name*** for the next turn.
 5. After the last question the results screen lists scores; ties are called out.
+
+
+## Online
+
+2–8 players, each on their own phone, all answering **the same question at the same time**. Tap **Play online with friends**, **Create a room** and share the code; friends tap **Join**. The host picks the difficulty and the number of questions (5, 10 or 15) and can add up to 4 **computer players**.
+
+- Each question has a 20 s timer. It closes early once everyone still connected has answered.
+- A right answer scores 1 point; the **fastest** right answer scores 2 (bolt icon). Streaks show with a flame.
+- The correct answer and everyone's picks stay on the host's phone until the reveal, so nobody can see them early. The reveal (5 s) shows the answer, your pick and who chose what, then the next question starts.
+- Computer players answer after 3–12 s and are right about 70–92 % of the time on Easy, 50–75 % on Medium and 30–55 % on Hard (picked per player each game).
+- After the last question everyone sees the standings; the host can take everyone **Back to lobby**.
+
+Rooms and rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## Options
 
@@ -77,6 +90,8 @@ The correct answer is always first in the data; options are shuffled when a game
 | `questions.ts` | Question bank and `Question` type |
 | `index.ts` | Re-export |
 | `src/app/play/trivia-trail/page.tsx` | Route |
+| `online.ts` | `triviaOnline`: the online game (simultaneous answers, timer, reveal, fastest bonus, computer players) |
+| `PlayOnline.tsx` | Online screen: question, answers, reveal, players, results |
 
 ## Edge cases and decisions
 
