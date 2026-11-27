@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, type ReactNode } from "react";
+import { Children, isValidElement, useId, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -16,7 +16,7 @@ export function PinIn({ children, className, tilt = 0, delay = 0, as = "div" }: 
     <M
       className={className}
       style={{ rotate: tilt }}
-      initial={{ opacity: 0, y: -36, rotate: tilt * 4 + (tilt >= 0 ? 6 : -6), scale: 1.04 }}
+      initial={{ opacity: 0, y: -110, rotate: tilt * 6 + (tilt >= 0 ? 12 : -12), scale: 1.08 }}
       whileInView={{ opacity: 1, y: 0, rotate: tilt, scale: 1 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ type: "spring", stiffness: 210, damping: 17, mass: 0.9, delay }}
@@ -89,4 +89,79 @@ export function ScrollPath({ className }: { className?: string }) {
       {line("M30 10 C 0 180, 60 320, 30 500 S 0 820, 30 990", "0 0 60 1000", "size-full md:hidden", "v")}
     </div>
   );
+}
+
+const word = {
+  hidden: { opacity: 0, y: "0.7em", rotate: 6 },
+  show: { opacity: 1, y: 0, rotate: 0, transition: { type: "spring" as const, stiffness: 260, damping: 18 } },
+};
+
+/**
+ * A heading whose words rise in one after another when it scrolls into view. Pass strings
+ * (split into words) and elements (kept whole, e.g. a <Scribble>) as children.
+ */
+export function RevealHeading({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
+  const parts: ReactNode[] = [];
+  Children.toArray(children).forEach((c, i) => {
+    if (typeof c === "string") c.split(/(\s+)/).forEach((w, k) => parts.push(/\s+/.test(w) ? " " : w ? <motion.span key={`${i}-${k}`} variants={word} className="inline-block">{w}</motion.span> : null));
+    else parts.push(<motion.span key={isValidElement(c) && c.key ? c.key : i} variants={word} className="inline-block">{c}</motion.span>);
+  });
+  return (
+    <motion.h2
+      id={id} className={className}
+      initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }}
+      transition={{ staggerChildren: 0.08 }}
+    >
+      {parts}
+    </motion.h2>
+  );
+}
+
+/** Slides in from the left or right with a little tilt when scrolled into view. */
+export function SlideIn({ children, className, from = "left", delay = 0, tilt = 0, as = "div" }: {
+  children: ReactNode; className?: string; from?: "left" | "right"; delay?: number; tilt?: number; as?: "div" | "li";
+}) {
+  const M = as === "li" ? motion.li : motion.div;
+  const dx = from === "left" ? -140 : 140;
+  return (
+    <M
+      className={className} style={{ rotate: tilt }}
+      initial={{ opacity: 0, x: dx, rotate: tilt + (from === "left" ? -10 : 10) }}
+      whileInView={{ opacity: 1, x: 0, rotate: tilt }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ type: "spring", stiffness: 150, damping: 18, delay }}
+    >
+      {children}
+    </M>
+  );
+}
+
+/** Flips down into place like a note folding open, when scrolled into view. */
+export function FlipIn({ children, className, delay = 0, tilt = 0, as = "div" }: {
+  children: ReactNode; className?: string; delay?: number; tilt?: number; as?: "div" | "li";
+}) {
+  const M = as === "li" ? motion.li : motion.div;
+  return (
+    <M
+      className={className}
+      style={{ rotate: tilt, transformPerspective: 900, transformOrigin: "50% 0%" }}
+      initial={{ opacity: 0, rotateX: -95 }}
+      whileInView={{ opacity: 1, rotateX: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ type: "spring", stiffness: 120, damping: 14, delay }}
+    >
+      {children}
+    </M>
+  );
+}
+
+/** Grows and straightens as it scrolls up into the middle of the screen (scroll-linked). */
+export function GrowIn({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
+  const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0.78, 1]);
+  const rotate = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-4, 0]);
+  const y = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [80, 0]);
+  return <motion.div ref={ref} className={className} style={{ scale, rotate, y }}>{children}</motion.div>;
 }

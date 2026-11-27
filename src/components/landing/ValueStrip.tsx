@@ -1,6 +1,6 @@
 import { Gamepad2, LockOpen, Smartphone, Users, Zap, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
-import { PinIn, Scribble } from "@/components/motion/Scroll";
+import { RevealHeading, Scribble, SlideIn } from "@/components/motion/Scroll";
 import { liveGames, livePlayerRange } from "@/lib/catalogue";
 
 const features: { Icon: LucideIcon; title: string; body: string; bg: string; edge: string }[] = [
@@ -26,15 +26,15 @@ export default function ValueStrip() {
 
         <Reveal className="relative mx-auto max-w-2xl text-center">
           <p className="mx-auto w-fit rounded-full bg-lav-soft px-4 py-1.5 text-sm font-bold text-lav-text">Why Kinplay</p>
-          <h2 id="value-h" className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-            One place. All your <Scribble color="var(--color-sun)">games</Scribble>.
-          </h2>
+          <RevealHeading id="value-h" className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+            One place. All your <Scribble key="s" color="var(--color-sun)">games.</Scribble>
+          </RevealHeading>
           <p className="mt-4 text-lg text-muted">Everything for game night in a single tab, ready in a couple of taps.</p>
         </Reveal>
 
         <ul className="relative mt-10 grid gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-5">
           {features.map(({ Icon, title, body, bg, edge }, i) => (
-            <PinIn as="li" key={title} tilt={[-1.5, 1, -0.7][i]} delay={i * 0.1} className="relative h-full">
+            <SlideIn as="li" key={title} from={i % 2 ? "right" : "left"} tilt={[-1.5, 1, -0.7][i]} delay={i * 0.12} className="relative h-full">
                 <span className="tape -top-3 left-6 -rotate-3" style={{ "--tape": ["var(--color-pink)", "var(--color-mint)", "var(--color-lav)"][i] } as React.CSSProperties} aria-hidden="true" />
                 <div className={`group flex h-full items-start gap-4 rounded-[1.5rem] border border-line p-5 shadow-[0_12px_22px_-16px_rgba(41,38,56,0.4)] transition duration-300 motion-safe:hover:-translate-y-1 sm:block sm:p-6 ${bg}`}>
                   <div className="flex shrink-0 items-start justify-between">
@@ -52,7 +52,7 @@ export default function ValueStrip() {
                     <p className="mt-1.5 text-base leading-relaxed text-ink/70 sm:mt-2 sm:text-[17px]">{body}</p>
                   </div>
                 </div>
-            </PinIn>
+            </SlideIn>
           ))}
         </ul>
 

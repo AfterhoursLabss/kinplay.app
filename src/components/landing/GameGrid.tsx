@@ -7,7 +7,7 @@ import ModeFilter, { type ModeChoice } from "@/components/landing/ModeFilter";
 import GameCard from "@/components/landing/GameCard";
 import { track } from "@/lib/analytics";
 import { Reveal } from "@/components/motion/Reveal";
-import { Scribble } from "@/components/motion/Scroll";
+import { RevealHeading, Scribble } from "@/components/motion/Scroll";
 import { button } from "@/lib/ui";
 
 /** Pass `games` from an API later; defaults to the hardcoded list. */
@@ -28,7 +28,7 @@ export default function GameGrid({ games = allGames }: { games?: Game[] }) {
   return (
     <section id="games" aria-labelledby="games-h" className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
       <Reveal className="text-center">
-        <h2 id="games-h" className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Pick your <Scribble>game</Scribble></h2>
+        <RevealHeading id="games-h" className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Pick your <Scribble key="s">game</Scribble></RevealHeading>
         <p className="mt-3 text-lg text-muted">Play together on one phone, or online from anywhere.</p>
       </Reveal>
       <div className="mt-8 grid gap-3">

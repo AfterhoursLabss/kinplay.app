@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dice5 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import type { Game } from "@/data/games";
 import { liveGames } from "@/lib/catalogue";
 import GameArt from "@/components/art/GameArt";
@@ -18,10 +18,10 @@ const rise = (i: number) => ({
 });
 
 const SLOTS = [
-  { className: "left-0 top-4", rotate: -6, delay: 0 },
-  { className: "right-0 top-[8.5rem] sm:top-40", rotate: 5, delay: 0.8 },
-  { className: "bottom-2 left-[14%]", rotate: -3, delay: 1.6 },
-];
+  { className: "left-0 top-4", rotate: -6, delay: 0, fan: [-90, -60, -16] },
+  { className: "right-0 top-[8.5rem] sm:top-40", rotate: 5, delay: 0.8, fan: [100, -20, 18] },
+  { className: "bottom-2 left-[14%]", rotate: -3, delay: 1.6, fan: [-40, 90, -10] },
+] as const;
 const ROTATE_MS = 3600;
 
 /**
@@ -51,9 +51,15 @@ function useShelf(count: number) {
   return slots.map((i) => liveGames[i]);
 }
 
-function MiniCard({ game, className, rotate, delay }: { game: Game; className: string; rotate: number; delay: number }) {
+/** As you scroll past the hero, each card slides and turns away from the others, like a hand of photos fanning out. */
+function MiniCard({ game, className, rotate, delay, fan, progress }: { game: Game; className: string; rotate: number; delay: number; fan: readonly number[]; progress: MotionValue<number> }) {
+  const reduced = useReducedMotion();
+  const x = useTransform(progress, [0, 1], [0, reduced ? 0 : fan[0]]);
+  const y = useTransform(progress, [0, 1], [0, reduced ? 0 : fan[1]]);
+  const turn = useTransform(progress, [0, 1], [0, reduced ? 0 : fan[2]]);
   return (
-    <Float className={`absolute ${className}`} rotate={rotate} delay={delay} amp={12} dur={5 + delay}>
+    <motion.div className={`absolute ${className}`} style={{ x, y, rotate: turn }}>
+    <Float rotate={rotate} delay={delay} amp={12} dur={5 + delay}>
       <div className="paper w-[9.5rem] rounded-lg border border-line p-2 pb-3 sm:w-48" style={{ transform: `rotate(${rotate}deg)` }}>
         <span className="tape -top-3 left-1/2 -ml-8 !w-16 -rotate-6" style={{ "--tape": "var(--color-sun)" } as React.CSSProperties} aria-hidden="true" />
         <AnimatePresence mode="wait" initial={false}>
@@ -71,18 +77,25 @@ function MiniCard({ game, className, rotate, delay }: { game: Game; className: s
         </AnimatePresence>
       </div>
     </Float>
+    </motion.div>
   );
 }
 
-function Shelf() {
+function Shelf({ progress }: { progress: MotionValue<number> }) {
   const shown = useShelf(SLOTS.length);
-  return shown.map((game, i) => <MiniCard key={i} game={game} {...SLOTS[i]} />);
+  return shown.map((game, i) => <MiniCard key={i} game={game} {...SLOTS[i]} progress={progress} />);
 }
 
 export default function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const textY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -140]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduced ? 1 : 0.15]);
+  const shelfScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 0.9]);
   return (
-    <section id="top" className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-24">
-      <div className="relative z-10">
+    <section ref={ref} id="top" className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-24">
+      <motion.div className="relative z-10" style={{ y: textY, opacity: textOpacity }}>
         <motion.p {...rise(0)} className="inline-flex items-center gap-2 rounded-full bg-mint-soft px-3.5 py-1.5 text-sm font-semibold">
           <span className="size-2 rounded-full bg-mint" aria-hidden="true" /> Game night, sorted
         </motion.p>
@@ -115,12 +128,13 @@ export default function Hero() {
           </div>
           <p className="text-sm text-muted">Made for 2–12 players, one link away.</p>
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Game shelf floating in space */}
       <motion.div
         initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.2, ease }}
         className="relative mx-auto h-[26rem] w-full max-w-md sm:h-[30rem] sm:max-w-lg" aria-hidden="true"
+        style={{ scale: shelfScale }}
       >
         <div className="absolute inset-x-4 inset-y-6 rounded-[45%_55%_50%_50%/55%_45%_55%_45%] bg-lav-soft" />
         <div className="absolute -right-2 top-2 size-24 rounded-full bg-sun" />
@@ -130,7 +144,7 @@ export default function Hero() {
             <Dice5 size={30} aria-hidden="true" />
           </div>
         </Float>
-        <Shelf />
+        <Shelf progress={scrollYProgress} />
         <Float className="absolute right-[10%] top-2" dur={4} delay={0.4}><Avatar bg="#FFB7C5" variant={1} size={52} className="ring-4 ring-white" /></Float>
         <Float className="absolute bottom-24 right-2" dur={4.5} delay={1}><Avatar bg="#A8D8C8" variant={0} skin={2} size={48} className="ring-4 ring-white" /></Float>
         <Float className="absolute left-2 top-[46%]" dur={5} delay={0.2}><Avatar bg="#FFD98E" variant={2} size={44} className="ring-4 ring-white" /></Float>

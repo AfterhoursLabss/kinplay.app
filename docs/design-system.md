@@ -81,11 +81,15 @@ The landing page should feel like a well-loved scrapbook: paper, tape and things
   Non-hero backdrops fade in as the section scrolls into view and fade out at their top and bottom edges, so sections blend. Patterns draw with `--pattern` (the line colour, softened in dark mode) and the soft tints. The crumpled texture is high-contrast grey: it multiplies onto the cream in light mode (flat areas stay near white so the cream stays warm), and in dark mode it is inverted and screened so creases show as soft light lines with no grey haze. Tape (`--tape-opacity`) and paper shadows (`--paper-shadow`) are also toned per theme. Each backdrop wrapper clips horizontal overflow so tilted cards can never cause sideways scrolling.
 - **Paper and tape** (`globals.css`): `.paper` is a card with a lifted paper shadow; `.tape` is a strip of washi tape with torn ends, coloured with `--tape` (a pastel fill). Game cards, the hero cards (as polaroids), the Why Kinplay cards and the How it works sticky notes use them.
 - **Scroll motion** (`components/motion/Scroll.tsx`):
-  - `PinIn`: drops in with a spin and lands at a slight `tilt`, like a card being pinned up. Cards use a set of small angles so neighbours differ.
+  - `PinIn`: drops in from well above with a big spin and lands at a slight `tilt`, like a card being pinned up. Cards use a set of small angles so neighbours differ.
   - `Scribble`: wraps a word in a heading; a marker underline draws itself when it scrolls into view.
   - `Parallax`: decoration that moves slower than the page.
   - `ScrollPath`: a dotted path that draws as you scroll (joins the How it works steps; vertical on phones).
   - `ScrollProgress`: a pastel crayon line across the top of the page.
+  - `RevealHeading`: section headings whose words rise in one by one (pass a `<Scribble key=…>` as a child to keep it whole).
+  - `SlideIn` (Why Kinplay cards, alternating sides), `FlipIn` (How it works notes fold down from the top), `GrowIn` (the final call to action grows and straightens, scroll-linked).
+  - Hero (scroll-linked): the headline lifts and fades as you scroll away, and the three photo cards fan apart.
+  - Together (scroll-linked): the four people fly in from the corners and settle around the game.
 - All of it respects reduced motion (`MotionConfig reducedMotion="user"`, `useReducedMotion` for scroll-linked values, and the crease animation stops).
 
 ## Shared UI (`src/lib/ui.ts`)

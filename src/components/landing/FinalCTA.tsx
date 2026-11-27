@@ -1,12 +1,14 @@
 "use client";
 import { Sparkles } from "lucide-react";
 import { Float, Reveal } from "@/components/motion/Reveal";
+import { GrowIn } from "@/components/motion/Scroll";
 import { button } from "@/lib/ui";
 import { track } from "@/lib/analytics";
 
 export default function FinalCTA() {
   return (
     <section aria-labelledby="cta-h" className="px-3 pb-20 sm:px-6">
+      <GrowIn>
       <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-lav px-6 py-20 text-center sm:py-28">
         <div className="pointer-events-none absolute -left-16 -top-16 size-64 rounded-full bg-pink" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -right-10 size-72 rounded-[45%_55%_50%_50%] bg-pink" aria-hidden="true" />
@@ -23,6 +25,7 @@ export default function FinalCTA() {
           </a>
         </div>
       </Reveal>
+      </GrowIn>
     </section>
   );
 }
