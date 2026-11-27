@@ -6,7 +6,7 @@ import { liveGames } from "@/lib/catalogue";
 const links = [
   { href: "/#games", label: "Games" },
   { href: "/#about", label: "About" },
-  { href: "mailto:hello@example.com", label: "Contact" },
+  { href: "mailto:dev.vishalaakash@gmail.com", label: "Contact" },
 ];
 
 export default function Footer() {
