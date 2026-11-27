@@ -10,7 +10,7 @@
 | Analytics | Firebase Analytics (GA4), see [analytics.md](analytics.md) |
 | Motion | Framer Motion, wrapped in `MotionConfig reducedMotion="user"` |
 | Fonts | Bricolage Grotesque (display) and DM Sans (body) via `next/font` |
-| Backend / DB / auth | None for most games. Online Poker uses Firebase Realtime Database + anonymous auth, no server code ([online-play.md](online-play.md)) |
+| Backend / DB / auth | None, except online play: Firebase Realtime Database + anonymous auth, no server code ([online-play.md](online-play.md)) |
 
 > This Next.js version has breaking changes from older releases. Before using a Next API you're unsure of, read the matching guide in `node_modules/next/dist/docs/` (see `AGENTS.md`).
 
@@ -33,6 +33,8 @@ src/
     motion/                   Reveal, Float, MotionRoot (Framer Motion helpers)
     seo/                      JsonLd (structured data), GameInfo (per-game search copy), FaqList
     analytics/                AnalyticsProvider (page views), GameAnalytics (game_open/exit)
+    online/                   Online play screens shared by every game: OnlineRoom (join, lobby, room bar),
+                              OnlineButton, useInviteCode / invite (?room= links)
     game/                     UI shared by games: PlayerSetup, PlayerAvatar, Select, Segmented,
                               ProgressBar, TimerRing, FeedbackSheet, Die (3D), ResultCard, Enter
   games/
@@ -57,6 +59,8 @@ src/
     levels.ts                 Level ("Easy" | "Medium" | "Hard") shared by Imposter and Trivia Trail
     sessionHistory.ts         loadKeys/saveKeys/takeFresh: "never repeat within a session" helpers
     feedback.ts               Sound (Web Audio) and haptics: sfx.click (site-wide) and tap/flip/correct/wrong/win/boom (games)
+    online/                   Online play (see online-play.md): types.ts (OnlineGame contract), rooms.ts (Firebase),
+                              host.ts (RoomHost runs a game on the host's phone)
 ```
 
 **Rule of thumb:** anything used by exactly one game lives in that game's directory. Once a second game needs it, move it to `components/game/` or `lib/`.

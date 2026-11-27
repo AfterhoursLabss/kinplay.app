@@ -11,7 +11,7 @@ No-limit Texas Hold'em against computer players that play like people, not like 
 
 ## How to play
 
-1. Choose **Vs computer** (pick 1–7 opponents and a starting stack, then tap **Deal me in**) or **With friends** (see below).
+1. Pick 1–7 computer opponents and a starting stack, then tap **Deal me in**. Or tap **Play online with friends** (see below).
 2. Two blinds are posted and everyone gets two private cards.
 3. On your turn: **Fold**, **Check**/**Call**, or **Raise**/**Bet** (opens a panel with Min, Half pot, Pot, All in and -/+ steps of one big blind).
 4. The flop (3 cards), turn (1) and river (1) follow, with a betting round before each.
@@ -20,7 +20,7 @@ No-limit Texas Hold'em against computer players that play like people, not like 
 
 ## With friends (online)
 
-1. One player taps **With friends → Continue**, types a name and taps **Create a room**. They become the host and get a 4-letter code with a **Share invite** button (link `/play/poker?room=CODE`).
+1. One player taps **Play online with friends**, types a name and taps **Create a room**. They become the host and get a 4-letter code with a **Share invite** button (link `/play/poker?room=CODE`).
 2. Friends open the link (the code is filled in) or type the code, enter a name and tap **Join**. Up to 8 seats in total.
 3. In the lobby the host chooses **Computer players** (0 up to the free seats, off by default) and the starting chips, can remove a player, and taps **Start with N**. Everyone else sees the settings and "Waiting for … to start".
 4. Seats are shuffled. Everyone sees their own cards only. A 30-second timer runs on each person's turn.
@@ -32,7 +32,6 @@ How it works (host runs the game, Firebase carries it, security rules keep cards
 
 | Option | Values | Default |
 | --- | --- | --- |
-| Play | Vs computer, With friends | Vs computer (With friends when opened from an invite link) |
 | Opponents (vs computer) | 1–7 | 2 |
 | Computer players (with friends) | 0 to the free seats | 0 |
 | Starting chips | 500, 1,000, 2,000 | 1,000 |
@@ -86,9 +85,8 @@ None. Styles are in `bot.ts`.
 | `text.ts` | Action, deal and result messages; `STACKS`; style labels |
 | `Standings.tsx` | Final chip counts on the results card |
 | `Poker.tsx` | Mode choice, vs-computer game and results |
-| `Online.tsx` | With friends: join/create, lobby, online game, results |
-| `rooms.ts` | Firebase connection and room reads/writes |
-| `host.ts` | `PokerHost`: runs an online game on the host's phone |
+| `online.ts` | `pokerOnline`: the game as an `OnlineGame` (bots, 30 s turn timer, 7 s between hands, "Deal now") |
+| `PlayOnline.tsx` | Online screen: lobby chip setting, table, results (rooms and lobby come from `components/online`) |
 | `index.ts` | Re-export |
 | `src/app/play/poker/page.tsx` | Route |
 

@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { Coins, RotateCcw, Trophy } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import ResultCard from "@/components/game/ResultCard";
@@ -13,20 +12,19 @@ import { shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import { decide, jitterStyle, STYLES, type Style } from "./bot";
 import { act, alive, newTable, startHand, viewFor, type Action, type Table } from "./engine";
-import Online from "./Online";
-import { cleanCode } from "./rooms";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import PlayOnline from "./PlayOnline";
 import TableView from "./TableView";
 import Standings from "./Standings";
 import { actionText, dealMessage, fmt, namesFor, STACKS, styleLabel } from "./text";
 
-const MODES = ["Vs computer", "With friends"] as const;
-type Mode = (typeof MODES)[number];
 const OPPONENTS = [1, 2, 3, 4, 5, 6, 7] as const;
 const YOU = 0;
 
 export default function Poker() {
-  const room = cleanCode(useSearchParams().get("room") ?? "");
-  const [mode, setMode] = useState<Mode>(room ? "With friends" : "Vs computer");
+  const room = useInviteCode();
   const [online, setOnline] = useState(false);
   const [screen, setScreen] = useState<"setup" | "game" | "over">("setup");
   const [opponents, setOpponents] = useState<(typeof OPPONENTS)[number]>(2);
@@ -108,31 +106,21 @@ export default function Poker() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [table, screen]);
 
-  if (online) return <Online initialCode={room} onExit={() => setOnline(false)} />;
+  if (online || room) return <PlayOnline initialCode={room} onExit={() => { setOnline(false); clearInvite(); }} />;
 
   if (screen === "setup") {
-    const friends = mode === "With friends";
     return (
       <Enter key="setup" className="grid gap-6">
         <div className="text-center">
           <p className="font-display text-2xl font-extrabold">Texas Hold&apos;em</p>
-          <p className="mt-1 text-muted">
-            {friends
-              ? "Up to 8 players, each on their own phone. Join with a code, and fill empty seats with computer players if you like."
-              : "You against the computer. They only see their own cards, so they guess, call, fold and bluff like real players."}
-          </p>
+          <p className="mt-1 text-muted">Play the computer, who only sees its own cards and guesses, calls and bluffs like a real player. Or play online with up to 8 friends.</p>
         </div>
         <div className={`${panel} grid gap-6`}>
-          <Segmented label="Play" options={MODES} value={mode} onChange={setMode} />
-          {!friends && (
-            <>
-              <Segmented label="Opponents" options={OPPONENTS} value={opponents} onChange={setOpponents} />
-              <div>
-                <Segmented label="Starting chips" options={STACKS} value={stack} onChange={setStack} format={fmt} />
-                <p className="mt-2 text-sm text-muted">Blinds start at 10/20 and go up every 8 hands.</p>
-              </div>
-            </>
-          )}
+          <Segmented label="Computer opponents" options={OPPONENTS} value={opponents} onChange={setOpponents} />
+          <div>
+            <Segmented label="Starting chips" options={STACKS} value={stack} onChange={setStack} format={fmt} />
+            <p className="mt-2 text-sm text-muted">Blinds start at 10/20 and go up every 8 hands.</p>
+          </div>
           <details className="rounded-2xl bg-lav-soft px-4 py-3">
             <summary className="font-bold">How to play</summary>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted">
@@ -144,9 +132,10 @@ export default function Poker() {
             </ol>
           </details>
         </div>
-        {friends
-          ? <button type="button" className={button("primary", "xl", "w-full")} onClick={() => { sfx.select(); setOnline(true); }}>Continue</button>
-          : <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Deal me in</button>}
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Deal me in</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }

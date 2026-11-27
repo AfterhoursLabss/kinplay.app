@@ -52,6 +52,8 @@ The Firebase web config is in `src/lib/firebase.ts` with the current values as d
 
 Per-game parameters:
 
+Online games (any game, sent only by the host's phone) send `game_start` with `mode: "online"`, `players` (people) and `bots`, and `game_end` with the same three. The per-game parameters below are for play on one device.
+
 | Game | `game_start` | `game_end` |
 | --- | --- | --- |
 | Imposter | `players`, `imposters`, `category` (`custom` for own words), `difficulty` (`Easy`/`Medium`/`Hard`/`custom`), `tell_role` | `players`, `imposters`, `category`, `difficulty` |
@@ -60,7 +62,7 @@ Per-game parameters:
 | Fast Fingers | `players` (2) | `players`, `winner` (1 or 2), `rounds` |
 | Tile Tumble | `players`, `board` (`Easy`/`Medium`/`Hard`), `pairs` | `players`, `board`, `pairs`, `moves` |
 | Hold or Roll | `players`, `target` (50/100) | `players`, `target`, `winner` (1-based), `rolls` (total) |
-| Poker | `mode` (`computer`/`friends`). Computer: `opponents` (1-7), `chips`. Friends (sent by the host): `players` (people), `bots`, `chips` | Computer: `mode`, `opponents`, `chips`, `result` (`won`/`lost`), `hands`. Friends (host only): `mode`, `players`, `bots`, `hands` |
+| Poker | `mode` (`computer`), `opponents` (1-7), `chips` | `mode`, `opponents`, `chips`, `result` (`won`/`lost`), `hands` |
 | 2048 | *(none)* | `score`, `best_tile`, `moves`, `won` |
 | Tic-Tac-Toe | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
 | Four in a Row | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |

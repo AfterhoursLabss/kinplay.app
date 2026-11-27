@@ -1,6 +1,6 @@
 # Online play
 
-Poker's **With friends** mode lets up to 8 people play on their own phones. It is the only part of Kinplay that uses a database. There is still no server running our code: the room creator's phone (the **host**) runs the game, and Firebase Realtime Database carries the state between phones.
+Games with an online mode let friends play together on their own phones: one person creates a room and the others join with a 4-character code or an invite link. It is the only part of Kinplay that uses a database. There is still no server running our code: the room creator's phone (the **host**) runs the game, and Firebase Realtime Database carries the state between phones.
 
 ## One-time Firebase setup
 
@@ -12,44 +12,62 @@ Done once per Firebase project, in the [Firebase console](https://console.fireba
 4. If the database location is **not** `us-central1`, copy its URL from the console into `NEXT_PUBLIC_FIREBASE_DATABASE_URL` (see `.env.example`) for every environment. The default is `https://kinplayy-119b7-default-rtdb.firebaseio.com`.
 5. Optional: in Google Cloud → APIs & Services → Credentials, restrict the browser API key to your domains.
 
-Until the database exists, **With friends** shows "Couldn't reach the game server", and Vs computer keeps working.
+Until the database exists, online play shows "Couldn't reach the game server", and Vs computer keeps working.
 
 ## How a game runs
 
+Every online game uses the same pieces:
+
+| Piece | File | Job |
+| --- | --- | --- |
+| Game contract | `src/lib/online/types.ts` | `OnlineGame`: `start`, `move`, `view` (public), `secret` (per player), `timers`, `over`, seat and computer-player limits, lobby settings |
+| Rooms | `src/lib/online/rooms.ts` | Firebase sign-in, create/join by code, reads and writes |
+| Host | `src/lib/online/host.ts` | `RoomHost` runs a game on the room creator's phone: applies moves, fires timers, publishes views |
+| Screens | `src/components/online/OnlineRoom.tsx` | Name and code, lobby (players, computer players, settings, start), room bar, back to lobby |
+| Setup button | `src/components/online/OnlineButton.tsx` | "Play online with friends" under each game's Start button |
+| Invite links | `src/components/online/useInviteCode.ts`, `invite.ts` | Reads and clears `?room=CODE` |
+
 ```text
-host phone                               Firebase                         friend phones
-PokerHost (engine + bots + timer) ─────► public   (redacted table)  ─────► TableView
-                                  ─────► private/<uid> (2 cards)    ─────► only that friend
-                                  ─────► secret   (full state)            (host only, for reloads)
-              ◄─────────────────────────  intents/<uid> { turn, action } ◄── a friend's move
+host phone                                    Firebase                           other phones
+RoomHost(game) ──────────────────────────► public  (game.view)          ─────► game's online screen
+               ──────────────────────────► private/<uid> (game.secret)  ─────► only that player
+               ──────────────────────────► secret  (full state)              (host only, for reloads)
+               ◄──────────────────────────  intents/<uid> { n, m }       ◄──── a player's move
 ```
 
-- The host checks every move with the same engine as offline play. A move only counts if it is that player's turn and quotes the current `turn` number. Illegal or stale moves are dropped.
-- **Turn timer:** 30 s per move (8 s when the player's phone is offline or they left). When it runs out the host checks if it can, otherwise folds.
-- **After a hand** the result shows for 7 s, then the next hand is dealt. The host can tap **Deal now**.
-- **Computer players** run on the host's phone and see only their own `PlayerView`, as offline.
-- **Host reload:** the host's full state is saved in `secret`. When they come back to the room (same browser, same code) the game carries on, and timers restart from the saved deadlines.
-- **Host gone:** the game pauses for everyone ("The host's phone dropped off or left"). There is no host hand-over yet.
-- Clocks: deadlines are stored in server time. Each phone corrects with `.info/serverTimeOffset`.
+- The host checks every move with the game's own `move()`, which returns null for anything illegal or out of turn. Games that need turn order put a `turn` number in their moves.
+- **Timers** (computer moves, turn timeouts, countdowns, "next round") come from `game.timers(state)`. They are recomputed after every change, so they survive a host reload. Deadlines are stored in server time; each phone converts with `.info/serverTimeOffset` (`room.local()`).
+- **Away players:** seats whose phone dropped off or who left are passed to the game as `ctx.away`, so it can shorten their turn.
+- **Host reload:** the full state is saved in `secret`. Coming back to the room (same browser, same code) carries on.
+- **Host gone:** the game pauses for everyone. There is no host hand-over yet.
+- A code typed into the wrong game says which game it belongs to, with a link.
+
+## Adding online play to a game
+
+1. Write `src/games/<id>/online.ts` exporting an `OnlineGame` (pure functions, relative imports only). Keep secrets (hidden cards, words, the deck, a random seed) out of `view`.
+2. Write `src/games/<id>/PlayOnline.tsx`: render `<OnlineRoom game={...} title blurb settings>` with a child function that draws the game from `room.view`/`room.secret` and calls `room.send(move)`. When `room.over`, show a `ResultCard` with `room.backToLobby` (host only) and `room.leave`.
+3. In the game component: `const invite = useInviteCode()`, add `<OnlineButton onClick={() => setOnline(true)} />` under Start, and render `PlayOnline` when `online || invite` (call `clearInvite()` on exit).
+4. Add `"online"` to the game's `modes` in `src/data/games.ts` so the home page filter and badge pick it up.
+5. Test with the emulators (below) using two or more browser profiles, and update the game's doc.
 
 ## Data layout
 
-Under `/poker/<CODE>` (4 characters, no I/O/0/1). Game state is stored as JSON strings under `v`, because the database drops empty arrays and nulls.
+Under `/rooms/<CODE>` (4 characters, no I/O/0/1). Game state is stored as JSON strings under `v`, because the database drops empty arrays and nulls.
 
 | Path | Who reads | Who writes | What |
 | --- | --- | --- | --- |
-| `meta` | signed-in | host (creator) | `host`, `status` (`lobby`/`playing`), `stack`, `bots`, `createdAt` |
+| `meta` | signed-in | host (creator) | `host`, `game` (fixed once set), `status` (`lobby`/`playing`), `bots`, `opts` (lobby settings), `createdAt` |
 | `players/<uid>` | signed-in | that player (joining only while in the lobby); host can remove | `name` (1–16 chars), `joinedAt`, `online` (set false by `onDisconnect`) |
-| `public` | signed-in | host | Redacted table (`redact()` in `engine.ts`: no deck, no seed, no hidden cards), seat uids, turn, deadline, message |
-| `private/<uid>` | that player only | host | Their two cards for the current hand |
-| `secret` | host only | host | Full host state (deck, all cards, bot styles) |
+| `public` | signed-in | host | `{ seats, view, over, version }` |
+| `private/<uid>` | that player only | host | That player's `secret` view |
+| `secret` | host only | host | Full host state |
 | `intents/<uid>` | host | that seated player | Their next move |
 
-The rules are in `database.rules.json` (with `firebase.json` for the CLI and emulator). Nobody can list rooms or read `/poker`. A room is only reachable by its code.
+The rules are in `database.rules.json` (with `firebase.json` for the CLI and emulator). Nobody can list rooms or read `/rooms`. A room is only reachable by its code. **After changing the rules, publish them again** (console Rules tab, or `npx -y firebase-tools@13 deploy --only database`).
 
 ## Trust
 
-Hidden cards are protected by the rules: a friend's phone never receives other players' cards or the deck. The **host's** phone does hold everything, so a host who opens the developer tools could peek. That's fine for friends and family. A cheat-proof version would move `PokerHost` into a Cloud Function (Blaze plan). The client code wouldn't change, since it only reads `public`/`private` and writes `intents`.
+Hidden information (cards, secret words, answers) is protected by the rules: a player's phone never receives anyone else's `private` view or the host's `secret`. The **host's** phone does hold everything, so a host who opens the developer tools could peek. That's fine for friends and family. A cheat-proof version would run `RoomHost` in a Cloud Function (Blaze plan); the screens wouldn't change, since they only read `public`/`private` and write `intents`.
 
 ## Testing locally with the emulators
 
@@ -62,4 +80,4 @@ Open the game in several browser profiles or private windows (each is a differen
 
 ## Cleanup
 
-Rooms are small and are not deleted automatically. If they pile up, delete `/poker` children whose `meta/createdAt` is old (a scheduled Cloud Function or a manual console clean-up).
+Rooms are small and are not deleted automatically. If they pile up, delete `/rooms` children whose `meta/createdAt` is old (a scheduled Cloud Function or a manual console clean-up).

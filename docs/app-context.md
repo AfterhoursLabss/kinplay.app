@@ -28,7 +28,7 @@ Groups hanging out together: cousins at a family gathering, friends on a weekend
 
 ## Explicitly out of scope (for now)
 
-- A server, CMS or API of our own. Game data is hardcoded in the frontend. Online play (Poker "With friends") is the one exception: it uses Firebase Realtime Database with anonymous sign-in, and no server runs our code (see [online-play.md](online-play.md)).
+- A server, CMS or API of our own. Game data is hardcoded in the frontend. Online play is the one exception: it uses Firebase Realtime Database with anonymous sign-in, and no server runs our code (see [online-play.md](online-play.md)).
 - Authentication or user profiles.
 - Multi-device play (each player on their own phone). It would need realtime infrastructure and is not planned yet.
 - Admin dashboard.
