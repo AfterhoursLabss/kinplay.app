@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { RotateCw } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { sfx } from "@/lib/feedback";
@@ -52,7 +52,16 @@ export default function Lattu() {
   });
   useEffect(draw, []);
 
-  useAnimationFrame((t, dt) => {
+  // The frame loop runs only while winding or spinning; an idle lattu costs nothing.
+  const step = useRef<(t: number, dt: number) => void>(() => {});
+  useEffect(() => {
+    if (state !== "winding" && state !== "spinning") return;
+    let raf = 0, last = performance.now();
+    const loop = (t: number) => { step.current(t, Math.min(64, t - last)); last = t; raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [state]);
+  useEffect(() => { step.current = (t, dt) => {
     if (state === "winding" && windStart.current !== null) wind.set(Math.min(1, (performance.now() - windStart.current) / WIND_MAX_MS));
     if (state !== "spinning") return;
     const s = speed.current;
@@ -73,7 +82,7 @@ export default function Lattu() {
       fallen.set(1);
       sfx.tap();
     }
-  });
+  }; });
 
   function startWind(x: number) {
     if (state === "spinning") return;

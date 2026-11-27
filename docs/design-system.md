@@ -82,7 +82,7 @@ The landing page should feel like a well-loved scrapbook: paper, tape and things
 
   Non-hero backdrops fade in as the section scrolls into view and fade out at their top and bottom edges, so sections blend. Patterns draw with `--pattern` (the line colour, softened in dark mode) and the soft tints. The crumpled texture is high-contrast grey: it multiplies onto the cream in light mode (flat areas stay near white so the cream stays warm), and in dark mode it is inverted and screened so creases show as soft light lines with no grey haze. Tape (`--tape-opacity`) and paper shadows (`--paper-shadow`) are also toned per theme. Each backdrop wrapper clips horizontal overflow so tilted cards can never cause sideways scrolling.
 - **Indian childhood nostalgia** (`components/landing/nostalgia/`):
-  - `Kite`: a patang over the hero that follows the mouse or finger on a string wound from a charkhi (spool) in the hero's bottom-right corner, tilts as it's pulled, and drifts in a lazy loop when left alone. Decorative (`aria-hidden`, ignores clicks); it stays put under reduced motion.
+  - `Kite`: a patang over the hero on a string wound from a charkhi (spool) in the hero's bottom-right corner. **With a mouse** it follows the pointer (measured on pointer events only, size cached with a ResizeObserver, loop paused off screen by an IntersectionObserver), tilts as it's pulled, and drifts in a lazy loop when left alone. **On phones and tablets** (touch) it's a fixed string and a kite that bobs with a CSS animation (`kp-kite-bob`), so nothing runs per frame. Decorative (`aria-hidden`, ignores clicks); still under reduced motion.
   - `BachpanCorner` (on the `gingham` tablecloth backdrop) holds three taped toy cards:
     - `Slate`: a pati to draw on in chalk (canvas, finger or mouse), with "अ आ इ" and "1 2 3" faintly written, and a **Wipe the slate** button.
     - `OldTv`: a box TV with rabbit ears and a channel knob. Each channel is a live game (its `GameArt` with scanlines); changing channel shows a burst of static; **Watch it, play it** opens the game.
@@ -99,7 +99,7 @@ The landing page should feel like a well-loved scrapbook: paper, tape and things
   - `SlideIn` (Why Kinplay cards, alternating sides), `FlipIn` (How it works notes fold down from the top), `GrowIn` (the final call to action grows and straightens, scroll-linked).
   - Hero (scroll-linked): the headline lifts and fades as you scroll away, and the three photo cards fan apart.
   - Together (scroll-linked): the four people fly in from the corners and settle around the game.
-- All of it respects reduced motion (`MotionConfig reducedMotion="user"`, `useReducedMotion` for scroll-linked values, and the crease animation stops).
+- Keep the page light: decorations that loop forever use CSS keyframes, not JavaScript (`Float` is the CSS `kp-float` animation; the lattu's frame loop only runs while it's winding or spinning). All of it respects reduced motion (`MotionConfig reducedMotion="user"`, `useReducedMotion` for scroll-linked values, and the crease animation stops).
 
 ## Shared UI (`src/lib/ui.ts`)
 

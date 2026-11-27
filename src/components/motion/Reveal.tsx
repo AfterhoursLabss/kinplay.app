@@ -22,17 +22,16 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
   );
 }
 
-/** Gentle endless bob for decorative elements. */
+/** Gentle endless bob for decorative elements. Pure CSS (kp-float in globals.css), so it costs nothing per frame. */
 export function Float({ children, className, amp = 10, dur = 5, delay = 0, rotate = 0 }: {
   children: ReactNode; className?: string; amp?: number; dur?: number; delay?: number; rotate?: number;
 }) {
   return (
-    <motion.div
+    <div
       className={className}
-      animate={{ y: [0, -amp, 0], rotate: [rotate, rotate + 2, rotate] }}
-      transition={{ duration: dur, delay, repeat: Infinity, ease: "easeInOut" }}
+      style={{ "--amp": `${amp}px`, "--rot": `${rotate}deg`, animation: `kp-float ${dur}s ease-in-out ${delay}s infinite` } as React.CSSProperties}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
