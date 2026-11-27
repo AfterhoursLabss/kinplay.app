@@ -7,6 +7,10 @@ import { track } from "@/lib/analytics";
 import { randInt } from "@/lib/random";
 import { button } from "@/lib/ui";
 import { useGamePhase } from "@/lib/gamePhase";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import PlayOnline from "./PlayOnline";
 
 type Phase = "ready" | "wait" | "go" | "round" | "over";
 interface Result { winner: 0 | 1; ms?: number; falseStart?: boolean }
@@ -22,7 +26,9 @@ export default function FastFingers() {
   const goAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const matches = useRef(0); // matches finished so far, to flag replays
-  useGamePhase(phase === "ready");
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(phase === "ready" && !online && !invite);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -92,6 +98,8 @@ export default function FastFingers() {
     );
   }
 
+  if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
+
   // When the match is over, the result card takes the place of the tap pads.
   if (phase === "over") {
     const w = result?.winner ?? 0;
@@ -115,6 +123,7 @@ export default function FastFingers() {
           <>
             <p className="text-muted">Phone flat between you. First to {TARGET} wins. Tap early and you lose the round.</p>
             <button type="button" className={button("primary", "lg", "w-full")} onClick={begin}>Start</button>
+            <OnlineButton onClick={() => setOnline(true)} />
           </>
         )}
         {phase === "wait" && <p className="font-semibold text-muted">Wait for it…</p>}

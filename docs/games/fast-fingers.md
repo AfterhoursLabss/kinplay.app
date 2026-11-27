@@ -1,7 +1,7 @@
 # Fast Fingers
 
 - **Route:** `/play/fast-fingers`
-- **Players:** 2, split screen on one device
+- **Players:** 2 on one phone, or 2–8 online on their own phones (computer players can fill seats)
 - **Category:** Multiplayer
 - **Code:** `src/games/fast-fingers/`
 
@@ -28,6 +28,18 @@ A two-player reflex duel. Lay the phone flat between you: each player owns half 
 3. First tap wins the round and shows the reaction time in ms.
 4. A tap during the wait is a **false start**: the other player wins the round.
 5. **Next round** continues. First to 3 round wins takes the match; **Play again** resets.
+
+
+## Online
+
+A reflex race for 2–8 players, each on their own phone. Tap **Play online with friends**, **Create a room** and share the code; friends tap **Join**. The host can add up to 3 **computer players**. First to 3 rounds wins.
+
+- Each phone shows one big pad. It says **Wait…**, then **TAP!** after a random 1.8–5.3 s. Tapping before **TAP!** is a false start and loses you the round.
+- **Fair over the internet:** the host keeps the "TAP!" moment secret until it happens, and **each phone times its own reaction** from when it showed **TAP!** to the tap (`performance.now()`). A slow connection only delays when you see it, not your time. Anything under 80 ms counts as a jump.
+- The fastest time wins the round. The round closes when everyone has tapped or after 3.5 s; results (everyone's ms) show for 3 s.
+- Computer players react in about 230–500 ms (each has its own speed) and very occasionally jump early.
+
+Rooms and rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## Flow
 
@@ -58,6 +70,8 @@ None. The target is the `TARGET = 3` constant.
 | `FastFingers.tsx` | Zones, timers, scoring |
 | `index.ts` | Re-export |
 | `src/app/play/fast-fingers/page.tsx` | Route |
+| `online.ts` | `fastOnline`: the online race (secret go time, phone-timed reactions, false starts, computer players) |
+| `PlayOnline.tsx` | Online screen: tap pad with its own stopwatch, round wins, results |
 
 ## Edge cases and decisions
 
