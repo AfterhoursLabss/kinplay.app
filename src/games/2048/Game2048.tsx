@@ -11,6 +11,11 @@ import { randomSeed } from "@/lib/prng";
 import { button, panel } from "@/lib/ui";
 import { GOAL, SIZE, bestTile, clearGhosts, keepPlaying, move, newGame, undo, type Dir, type State, type Tile } from "./engine";
 import { useGamePhase } from "@/lib/gamePhase";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import type { RaceMode } from "@/components/online/RaceRoom";
+import PlayOnline from "./PlayOnline";
 
 type Action = { type: "new"; seed: number } | { type: "move"; dir: Dir } | { type: "undo" } | { type: "keep" } | { type: "ghosts" };
 const reduce = (s: State, a: Action): State => {
@@ -97,10 +102,13 @@ const Key = ({ children }: { children: React.ReactNode }) => (
   <kbd className="inline-grid min-w-7 place-items-center rounded-lg border-2 border-line bg-card px-1.5 py-0.5 font-sans text-xs font-bold shadow-[0_2px_0_0_var(--line)]">{children}</kbd>
 );
 
-export default function Game2048() {
-  const [screen, setScreen] = useState<"setup" | "game">("setup");
-  useGamePhase(screen === "setup");
-  const [state, dispatch] = useReducer(reduce, undefined, () => newGame(1));
+/** In an online race, the board starts from the shared seed and undo / new game are off. */
+export default function Game2048({ race }: { race?: RaceMode } = {}) {
+  const [screen, setScreen] = useState<"setup" | "game">(race ? "game" : "setup");
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(screen === "setup" && !race && !online && !invite);
+  const [state, dispatch] = useReducer(reduce, undefined, () => newGame(race?.seed ?? 1));
   const [best, submitBest] = useBestScore("2048");
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const prevMoves = useRef(0);
@@ -141,10 +149,21 @@ export default function Game2048() {
   }, [moves, ghosts]);
   useEffect(() => { submitBest(score); }, [score, submitBest]);
 
-  useEffect(() => { if (screen === "game" && won && !keepGoing) sfx.win(); }, [screen, won, keepGoing]);
+  useEffect(() => {
+    if (screen !== "game" || !won || keepGoing) return;
+    sfx.win();
+    if (race) dispatch({ type: "keep" }); // a race carries on past 2048
+  }, [screen, won, keepGoing, race]);
+
+  // In a race, tell the room whenever the score changes or no moves are left.
+  const report = useRef(race?.onProgress);
+  useEffect(() => { report.current = race?.onProgress; });
+  useEffect(() => { report.current?.(score, over); }, [score, over]);
+
   useEffect(() => {
     if (screen !== "game" || !over) return;
     sfx.wrong();
+    if (race) return;
     track("game_end", { game_id: "2048", score, best_tile: bestTile(state), moves, won });
   }, [screen, over]); // eslint-disable-line react-hooks/exhaustive-deps -- once per game over
 
@@ -158,6 +177,8 @@ export default function Game2048() {
     if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
     dispatch({ type: "move", dir: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up" });
   }
+
+  if (!race && (online || invite)) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
 
   if (screen === "setup") {
     return (
@@ -178,12 +199,25 @@ export default function Game2048() {
             <Trophy size={18} aria-hidden="true" /> Your best score: {best}
           </p>
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Play</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Play</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }
 
-  if (over || (won && !keepGoing)) {
+  if (over && race) {
+    return (
+      <div className={`${panel} grid gap-2 text-center`} role="status">
+        <p className="font-display text-2xl font-extrabold">No moves left</p>
+        <p className="text-muted">Your score: <span className="font-display text-2xl font-extrabold text-ink">{score}</span> · top tile {bestTile(state)}</p>
+        <p className="text-sm text-muted">Waiting for the others to finish…</p>
+      </div>
+    );
+  }
+
+  if (!race && (over || (won && !keepGoing))) {
     const reached = won && !keepGoing;
     return (
       <ResultCard
@@ -232,18 +266,18 @@ export default function Game2048() {
           <span className="block text-xs font-bold text-muted">Best</span>
           <span className="block font-display text-xl font-extrabold tabular-nums">{Math.max(best, score)}</span>
         </p>
-        <button
+        {!race && <button
           type="button" aria-label="Undo the last move" disabled={!state.prev} onClick={() => dispatch({ type: "undo" })}
           className="btn-3d grid size-12 place-items-center rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)]"
         >
           <Undo2 size={20} aria-hidden="true" />
-        </button>
-        <button
+        </button>}
+        {!race && <button
           type="button" aria-label="New game" onClick={() => start(true)}
           className="btn-3d grid size-12 place-items-center rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)]"
         >
           <RotateCcw size={20} aria-hidden="true" />
-        </button>
+        </button>}
       </div>
 
       <div
