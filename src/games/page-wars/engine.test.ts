@@ -6,14 +6,6 @@ import { ARMED, applyPage, characterOf, chooseTarget, flip, isGameOver, newGame,
 
 /** A page ending in `digit` (the engine only cares about the last digit). */
 const pageFor = (digit: number) => 20 + digit;
-/** Apply pages for whoever's turn it is, choosing the first living target when shooting. */
-function play(s: GameState, digits: number[]) {
-  for (const d of digits) {
-    s = applyPage(s, pageFor(d));
-    if (s.phase === "choosing-target") s = chooseTarget(s, s.characters.find((c) => c.owner !== s.turn && c.alive)!.digit);
-  }
-  return s;
-}
 /** Make `side` hit its own `digit` n times, with the other side wasting turns in between. */
 function build(s: GameState, side: Side, digit: number, n: number) {
   for (let i = 0; i < n; i++) {
