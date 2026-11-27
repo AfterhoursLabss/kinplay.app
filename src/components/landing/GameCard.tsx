@@ -26,8 +26,8 @@ export default function GameCard({ game, index }: { game: Game; index: number })
           <div className="overflow-hidden rounded-3xl"><GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full" /></div>
           <div className="flex flex-1 flex-col px-2.5 pb-2 pt-4">
             <div className="flex items-center gap-2 text-xs font-semibold">
-              <span className={`rounded-full px-2.5 py-1 ${t.tag}`}>{game.category}</span>
-              <span className="text-muted">{game.players}</span>
+              <span data-og="category" className={`rounded-full px-2.5 py-1 ${t.tag}`}>{game.category}</span>
+              <span data-og="players" className="text-muted">{game.players}</span>
             </div>
             <h3 className="mt-3 font-display text-xl font-bold leading-tight">{game.title}</h3>
             <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-muted">{game.description}</p>
@@ -50,11 +50,11 @@ export default function GameCard({ game, index }: { game: Game; index: number })
         </div>
         <div className="flex flex-1 flex-col px-2.5 pb-2 pt-4">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className={`rounded-full px-2.5 py-1 ${t.tag}`}>{game.category}</span>
+            <span data-og="category" className={`rounded-full px-2.5 py-1 ${t.tag}`}>{game.category}</span>
             {game.modes.includes("online") && (
               <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-cream"><Globe size={12} aria-hidden="true" />Online</span>
             )}
-            <span className="text-muted">{game.players}</span>
+            <span data-og="players" className="text-muted">{game.players}</span>
           </div>
           <h3 className="mt-3 font-display text-xl font-bold leading-tight">{game.title}</h3>
           <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-muted">{game.description}</p>

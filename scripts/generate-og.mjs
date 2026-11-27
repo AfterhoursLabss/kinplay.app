@@ -83,14 +83,13 @@ try {
   const games = await site.evaluate(() =>
     [...document.querySelectorAll("#games ul > li")].map((li) => {
       const href = li.querySelector("a[href]")?.getAttribute("href") ?? "";
-      const spans = li.querySelectorAll("span");
       return {
         id: href.split("/").pop(),
         live: href.startsWith("/play/"),
         title: li.querySelector("h3")?.textContent.trim(),
         description: li.querySelector("p")?.textContent.trim(),
-        category: spans[0]?.textContent.trim(),
-        players: spans[1]?.textContent.trim(),
+        category: li.querySelector('[data-og="category"]')?.textContent.trim(),
+        players: li.querySelector('[data-og="players"]')?.textContent.trim(),
         svg: li.querySelector("svg")?.outerHTML,
       };
     }),
