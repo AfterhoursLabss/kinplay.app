@@ -54,14 +54,15 @@ function useShelf(count: number) {
 function MiniCard({ game, className, rotate, delay }: { game: Game; className: string; rotate: number; delay: number }) {
   return (
     <Float className={`absolute ${className}`} rotate={rotate} delay={delay} amp={12} dur={5 + delay}>
-      <div className="w-[9.5rem] overflow-hidden rounded-3xl border border-line bg-card p-2 shadow-[0_8px_24px_rgba(41,38,56,0.08)] sm:w-48" style={{ transform: `rotate(${rotate}deg)` }}>
+      <div className="paper w-[9.5rem] rounded-lg border border-line p-2 pb-3 sm:w-48" style={{ transform: `rotate(${rotate}deg)` }}>
+        <span className="tape -top-3 left-1/2 -ml-8 !w-16 -rotate-6" style={{ "--tape": "var(--color-sun)" } as React.CSSProperties} aria-hidden="true" />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={game.id}
             initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }}
             transition={{ duration: 0.25 }}
           >
-            <GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full rounded-2xl" />
+            <GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full rounded-sm" />
             <div className="flex items-center justify-between px-1.5 pb-1 pt-2.5">
               <span className="font-display text-sm font-bold sm:text-base">{game.title}</span>
               <span className="text-xs text-muted">{game.players.split(" ")[0]}</span>

@@ -2,6 +2,7 @@
 import { Gamepad2 } from "lucide-react";
 import Avatar from "@/components/art/Avatar";
 import { Float, Reveal } from "@/components/motion/Reveal";
+import { Parallax, Scribble } from "@/components/motion/Scroll";
 
 const people = [
   { pos: "left-[4%] top-[8%]", bg: "#FFB7C5", variant: 1, skin: 1, bubble: "Rematch??", bpos: "left-[18%] top-[0%]" },
@@ -15,14 +16,14 @@ export default function Together() {
     <section id="about" aria-labelledby="together-h" className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-6 lg:grid-cols-2">
       <Reveal>
         <h2 id="together-h" className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-          Made for the people you actually want to play with.
+          Made for the people you <Scribble>actually</Scribble> want to play with.
         </h2>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
-          Whether it’s your cousins in another room, friends on a weekend call, or your group chat looking for something to do — find a game and get everyone playing.
+          Whether it’s your cousins in the same room or friends in another city, pick a game and get everyone playing: on one phone, or each on their own with a room code.
         </p>
       </Reveal>
       <div className="relative mx-auto aspect-square w-full max-w-md" aria-hidden="true">
-        <div className="absolute inset-[8%] rounded-[46%_54%_48%_52%/52%_46%_54%_48%] bg-pink-soft" />
+        <Parallax className="absolute inset-[8%]" speed={0.25}><div className="size-full rounded-[46%_54%_48%_52%/52%_46%_54%_48%] bg-pink-soft" /></Parallax>
         <svg className="absolute inset-0 size-full text-ink" viewBox="0 0 100 100" fill="none">
           {[[22, 24], [78, 28], [20, 76], [80, 74]].map(([x, y]) => (
             <line key={`${x}${y}`} x1="50" y1="50" x2={x} y2={y} stroke="currentColor" strokeOpacity=".25" strokeWidth=".6" strokeDasharray="1.5 2.5" strokeLinecap="round" />

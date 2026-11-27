@@ -27,10 +27,11 @@ src/
     page.tsx                  Landing page composition
     play/<game-id>/page.tsx   One thin route per game
   components/
-    landing/                  Landing-page sections (Hero, GameGrid, GameCard, ...)
+    landing/                  Landing-page sections (Hero, GameGrid, GameCard, ModeFilter, Backdrop, ...)
     layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, ClickSounds, GameShell
     art/                      Decorative SVG: GameArt (game covers), Avatar
-    motion/                   Reveal, Float, MotionRoot (Framer Motion helpers)
+    motion/                   Reveal, Float, MotionRoot (Framer Motion helpers); Scroll.tsx: PinIn, Scribble, Parallax,
+                              ScrollPath, ScrollProgress (scroll-triggered motion for the landing page)
     seo/                      JsonLd (structured data), GameInfo (per-game search copy), FaqList
     analytics/                AnalyticsProvider (page views), GameAnalytics (game_open/exit)
     online/                   Online play screens shared by every game: OnlineRoom (join, lobby, room bar),

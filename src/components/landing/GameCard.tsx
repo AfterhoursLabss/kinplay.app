@@ -1,27 +1,27 @@
 "use client";
 import { Globe, Play } from "lucide-react";
-import { motion } from "framer-motion";
 import type { Accent, Game } from "@/data/games";
 import GameArt from "@/components/art/GameArt";
 import ShareButton from "./ShareButton";
 import { track } from "@/lib/analytics";
+import { PinIn } from "@/components/motion/Scroll";
 
-const tone: Record<Accent, { tag: string; hover: string; arrow: string }> = {
-  lavender: { tag: "bg-lav-soft", hover: "hover:bg-lav-soft/60", arrow: "group-hover:bg-lav" },
-  pink: { tag: "bg-pink-soft", hover: "hover:bg-pink-soft/60", arrow: "group-hover:bg-pink" },
-  mint: { tag: "bg-mint-soft", hover: "hover:bg-mint-soft/60", arrow: "group-hover:bg-mint" },
-  sun: { tag: "bg-sun-soft", hover: "hover:bg-sun-soft/60", arrow: "group-hover:bg-sun" },
-  peach: { tag: "bg-peach-soft", hover: "hover:bg-peach-soft/60", arrow: "group-hover:bg-peach" },
+const tone: Record<Accent, { tag: string; hover: string; arrow: string; tape: string }> = {
+  lavender: { tag: "bg-lav-soft", hover: "hover:bg-lav-soft/60", arrow: "group-hover:bg-lav", tape: "var(--color-lav)" },
+  pink: { tag: "bg-pink-soft", hover: "hover:bg-pink-soft/60", arrow: "group-hover:bg-pink", tape: "var(--color-pink)" },
+  mint: { tag: "bg-mint-soft", hover: "hover:bg-mint-soft/60", arrow: "group-hover:bg-mint", tape: "var(--color-mint)" },
+  sun: { tag: "bg-sun-soft", hover: "hover:bg-sun-soft/60", arrow: "group-hover:bg-sun", tape: "var(--color-sun)" },
+  peach: { tag: "bg-peach-soft", hover: "hover:bg-peach-soft/60", arrow: "group-hover:bg-peach", tape: "var(--color-peach)" },
 };
+/** Each card rests at a slightly different angle, like photos pinned to a board. */
+const TILTS = [-1.6, 1.2, -0.8, 1.7, -1.2, 0.9];
+const TAPE = ["-rotate-3", "rotate-2", "-rotate-1", "rotate-3"];
 
 export default function GameCard({ game, index }: { game: Game; index: number }) {
   const t = tone[game.accent];
   if (game.status === "soon") {
     return (
-      <motion.li
-        initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: 0.55, delay: (index % 4) * 0.07, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <PinIn as="li" tilt={TILTS[index % TILTS.length]} delay={(index % 4) * 0.06}>
         <div aria-disabled="true" className="flex h-full flex-col rounded-[2rem] border border-dashed border-line bg-card/60 p-3">
           <div className="overflow-hidden rounded-3xl"><GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full" /></div>
           <div className="flex flex-1 flex-col px-2.5 pb-2 pt-4">
@@ -34,21 +34,16 @@ export default function GameCard({ game, index }: { game: Game; index: number })
             <span className="mt-4 inline-flex w-fit rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-muted">Coming soon</span>
           </div>
         </div>
-      </motion.li>
+      </PinIn>
     );
   }
   return (
-    <motion.li
-      className="relative"
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.55, delay: (index % 4) * 0.07, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <PinIn as="li" className="relative" tilt={TILTS[index % TILTS.length]} delay={(index % 4) * 0.06}>
+      <span className={`tape -top-3 left-1/2 -ml-11 ${TAPE[index % TAPE.length]}`} style={{ "--tape": t.tape } as React.CSSProperties} aria-hidden="true" />
       <a
         href={game.href}
         onClick={() => track("game_card_click", { game_id: game.id, game_title: game.title, category: game.category, position: index + 1, list: "grid" })}
-        className={`group flex h-full flex-col rounded-[2rem] border border-line bg-card p-3 shadow-[0_2px_10px_rgba(41,38,56,0.04)] transition duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(41,38,56,0.09)] ${t.hover}`}
+        className={`paper group flex h-full flex-col rounded-[1.75rem] border border-line p-3 transition duration-300 motion-safe:hover:-translate-y-1.5 motion-safe:hover:rotate-[0.6deg] hover:shadow-[0_22px_34px_-18px_rgba(41,38,56,0.45)] ${t.hover}`}
       >
         <div className="overflow-hidden rounded-3xl">
           <GameArt art={game.art} accent={game.accent} className="aspect-[8/5] w-full transition-transform duration-500 motion-safe:group-hover:scale-105" />
@@ -70,6 +65,6 @@ export default function GameCard({ game, index }: { game: Game; index: number })
         </div>
       </a>
       <ShareButton gameId={game.id} title={game.title} path={game.href} className="absolute right-6 top-6 z-10" />
-    </motion.li>
+    </PinIn>
   );
 }

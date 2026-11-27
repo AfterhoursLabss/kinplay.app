@@ -63,6 +63,31 @@ Rules of thumb:
 
 Large radii (`rounded-3xl`, `rounded-[2rem]`), pill tags and buttons (`rounded-full`), subtle 1px `border-line`, soft shadows only on cards.
 
+## Scrapbook feel (landing page)
+
+The landing page should feel like a well-loved scrapbook: paper, tape and things pinned to a board, with motion that reacts to scrolling. Same colours and fonts as everywhere else.
+
+- **Backdrops by section** (`components/landing/Backdrop.tsx`, styles in `globals.css`). Wrap a section in `<Backdrop kind=…>` in `app/page.tsx`:
+
+  | Kind | Look | Used for |
+  | --- | --- | --- |
+  | `paper` | Crumpled paper; the light slowly sweeps across the creases (two grey textures in `public/textures/` cross-fading), and it drifts with scroll | Hero only |
+  | `graph` | Graph paper | Why Kinplay |
+  | `pinboard` | Dotted pinboard | Game grid |
+  | `confetti` | Soft pastel dots | Together |
+  | `ruled` | Notebook lines with a pink margin | How it works |
+  | `index` | Index-card lines | FAQ |
+
+  Non-hero backdrops fade in as the section scrolls into view and fade out at their top and bottom edges, so sections blend. Patterns use theme tokens (`--color-line`, the soft tints), so they work in both themes; the crumpled texture multiplies in light mode and soft-lights in dark. Each backdrop wrapper clips horizontal overflow so tilted cards can never cause sideways scrolling.
+- **Paper and tape** (`globals.css`): `.paper` is a card with a lifted paper shadow; `.tape` is a strip of washi tape with torn ends, coloured with `--tape` (a pastel fill). Game cards, the hero cards (as polaroids), the Why Kinplay cards and the How it works sticky notes use them.
+- **Scroll motion** (`components/motion/Scroll.tsx`):
+  - `PinIn`: drops in with a spin and lands at a slight `tilt`, like a card being pinned up. Cards use a set of small angles so neighbours differ.
+  - `Scribble`: wraps a word in a heading; a marker underline draws itself when it scrolls into view.
+  - `Parallax`: decoration that moves slower than the page.
+  - `ScrollPath`: a dotted path that draws as you scroll (joins the How it works steps; vertical on phones).
+  - `ScrollProgress`: a pastel crayon line across the top of the page.
+- All of it respects reduced motion (`MotionConfig reducedMotion="user"`, `useReducedMotion` for scroll-linked values, and the crease animation stops).
+
 ## Shared UI (`src/lib/ui.ts`)
 
 | Export | Use |

@@ -1,5 +1,6 @@
 import { Gamepad2, LockOpen, Smartphone, Users, Zap, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
+import { PinIn, Scribble } from "@/components/motion/Scroll";
 import { liveGames, livePlayerRange } from "@/lib/catalogue";
 
 const features: { Icon: LucideIcon; title: string; body: string; bg: string; edge: string }[] = [
@@ -18,7 +19,7 @@ export default function ValueStrip() {
   ];
   return (
     <section aria-labelledby="value-h" className="px-3 py-14 sm:px-6 sm:py-20">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] border border-line bg-card px-5 py-12 sm:px-10 sm:py-16">
+      <div className="paper relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] border border-line px-5 py-12 sm:px-10 sm:py-16">
         <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-lav-soft" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-28 -left-16 size-72 rounded-full bg-pink-soft" aria-hidden="true" />
         <div className="pointer-events-none absolute right-[12%] bottom-10 hidden size-10 rounded-full bg-sun sm:block" aria-hidden="true" />
@@ -26,16 +27,16 @@ export default function ValueStrip() {
         <Reveal className="relative mx-auto max-w-2xl text-center">
           <p className="mx-auto w-fit rounded-full bg-lav-soft px-4 py-1.5 text-sm font-bold text-lav-text">Why Kinplay</p>
           <h2 id="value-h" className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-            One place. All your games.
+            One place. All your <Scribble color="var(--color-sun)">games</Scribble>.
           </h2>
           <p className="mt-4 text-lg text-muted">Everything for game night in a single tab, ready in a couple of taps.</p>
         </Reveal>
 
         <ul className="relative mt-10 grid gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-5">
           {features.map(({ Icon, title, body, bg, edge }, i) => (
-            <li key={title}>
-              <Reveal delay={i * 0.08} className="h-full">
-                <div className={`group flex h-full items-start gap-4 rounded-[2rem] border border-line p-5 transition duration-300 motion-safe:hover:-translate-y-1 sm:block sm:p-6 ${bg}`}>
+            <PinIn as="li" key={title} tilt={[-1.5, 1, -0.7][i]} delay={i * 0.1} className="relative h-full">
+                <span className="tape -top-3 left-6 -rotate-3" style={{ "--tape": ["var(--color-pink)", "var(--color-mint)", "var(--color-lav)"][i] } as React.CSSProperties} aria-hidden="true" />
+                <div className={`group flex h-full items-start gap-4 rounded-[1.5rem] border border-line p-5 shadow-[0_12px_22px_-16px_rgba(41,38,56,0.4)] transition duration-300 motion-safe:hover:-translate-y-1 sm:block sm:p-6 ${bg}`}>
                   <div className="flex shrink-0 items-start justify-between">
                     <span
                       className="grid size-12 place-items-center rounded-2xl border-2 border-line bg-card text-lav-text sm:size-14"
@@ -51,8 +52,7 @@ export default function ValueStrip() {
                     <p className="mt-1.5 text-base leading-relaxed text-ink/70 sm:mt-2 sm:text-[17px]">{body}</p>
                   </div>
                 </div>
-              </Reveal>
-            </li>
+            </PinIn>
           ))}
         </ul>
 
