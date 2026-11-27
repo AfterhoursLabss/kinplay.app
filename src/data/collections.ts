@@ -61,7 +61,7 @@ export const collections: Collection[] = [
       "Just the two of you? These free two-player games run on one phone. Face off in Tic-Tac-Toe and Four in a Row, test your reflexes in Fast Fingers, or race each other to 100 in Snakes and Ladders.",
       "Playing alone works too. Tic-Tac-Toe and Four in a Row both have a computer opponent with three difficulty levels.",
     ],
-    games: ["tic-tac-toe", "four-in-a-row", "fast-fingers", "snakes-and-ladders", "hold-or-roll", "tile-tumble"],
+    games: ["tic-tac-toe", "four-in-a-row", "page-wars", "fast-fingers", "snakes-and-ladders", "hold-or-roll", "tile-tumble"],
     faq: [
       { q: "What two player games work on one phone?", a: "Tic-Tac-Toe, Four in a Row, Fast Fingers, Snakes and Ladders, Hold or Roll and Tile Tumble all support two players on a single phone." },
       { q: "Can I play these games against the computer instead?", a: "Yes. Tic-Tac-Toe and Four in a Row have a computer opponent with Easy, Medium and Hard levels." },
@@ -77,7 +77,7 @@ export const collections: Collection[] = [
       "Classic board games without the board. Race to 100 in Snakes and Ladders, connect four discs in Four in a Row, or line up three in Tic-Tac-Toe.",
       "They work on a phone or computer with no download, and you can play a friend on the same device or take on the computer.",
     ],
-    games: ["snakes-and-ladders", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "poker"],
+    games: ["snakes-and-ladders", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "poker", "page-wars"],
     faq: [
       { q: "Which board games can I play online for free?", a: "Snakes and Ladders, Four in a Row and Tic-Tac-Toe, plus the dice game Hold or Roll. All are free with no sign-up." },
       { q: "Can I play these board games against the computer?", a: "Four in a Row and Tic-Tac-Toe have a computer opponent. Snakes and Ladders is played with friends on one phone." },
@@ -93,7 +93,7 @@ export const collections: Collection[] = [
       "Not in the same room? These free games work online. One person creates a room, everyone else joins with a four-letter code or an invite link, and you all play on your own phones from wherever you are.",
       "Answer trivia at the same time, find the imposter with typed clues and a secret vote, play poker with private cards, or race each other at Snake and 2048. Some games let you fill empty seats with computer players.",
     ],
-    games: ["poker", "imposter", "trivia-trail", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "pass-the-bomb", "snakes-and-ladders", "tile-tumble", "fast-fingers", "snake", "2048"],
+    games: ["poker", "imposter", "trivia-trail", "page-wars", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "pass-the-bomb", "snakes-and-ladders", "tile-tumble", "fast-fingers", "snake", "2048"],
     faq: [
       { q: "How do I play these games online with friends?", a: "Open a game, tap Play online with friends and create a room. Share the four-letter code or the invite link; friends tap Join on their own phones. No account or download is needed." },
       { q: "Can people in different cities play together?", a: "Yes. Everyone plays on their own phone over the internet, so it works across rooms, cities or countries." },

@@ -57,6 +57,7 @@ Rules of thumb:
 
 - Headings: `font-display` (Bricolage Grotesque), usually `font-extrabold tracking-tight`.
 - Body: default sans (DM Sans).
+- In-world handwriting (Page Wars only): **Kalam** (`src/games/page-wars/font.ts`, applied through `--font-kalam` on the game's desk). Use it for things written inside the game world (book pages, sheets, callouts), never for site chrome or buttons.
 - Large, short, high-contrast. Lots of whitespace.
 
 ## Shape language

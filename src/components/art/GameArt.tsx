@@ -191,6 +191,25 @@ function Scene({ art }: { art: ArtKind }) {
           <g key={i}><ellipse cx={x as number} cy={y as number} rx="20" ry="7" fill={f as string} stroke={C.ink} strokeWidth="3" /></g>
         ))}
       </>);
+    case "notebook":
+      return (<>
+        {/* An open notebook with a stick figure, a page number circled in pencil. */}
+        <g transform="rotate(-4 160 100)">
+          <rect x="52" y="34" width="216" height="140" rx="10" fill={C.lav} />
+          <rect x="60" y="38" width="100" height="130" rx="4" fill={C.white} stroke={C.ink} strokeWidth="3" />
+          <rect x="160" y="38" width="100" height="130" rx="4" fill={C.white} stroke={C.ink} strokeWidth="3" />
+          {[60, 76, 92, 108, 124, 140].map((y) => <path key={y} d={`M68 ${y} h84 M168 ${y} h84`} stroke={C.lav} strokeOpacity=".35" strokeWidth="2" />)}
+          <g stroke="#6D5DE8" strokeWidth="3" strokeLinecap="round" fill="none">
+            <circle cx="110" cy="72" r="11" /><path d="M110 83 v28 M110 92 l-14 8 M110 92 l16 6 M110 111 l-9 18 M110 111 l9 18 M126 98 h12 v5 h-7" />
+          </g>
+          <g stroke="#E56A86" strokeWidth="3" strokeLinecap="round" fill="none">
+            <circle cx="210" cy="72" r="11" /><path d="M210 83 v28 M210 92 l-14 8 M210 92 l14 8" />
+          </g>
+          <text x="238" y="158" fontSize="16" fontWeight="800" fill={C.ink}>147</text>
+          <ellipse cx="252" cy="152" rx="20" ry="12" fill="none" stroke="#6D5DE8" strokeWidth="2.5" />
+        </g>
+        <rect x="30" y="150" width="70" height="12" rx="6" fill={C.sun} stroke={C.ink} strokeWidth="2.5" transform="rotate(-20 65 156)" />
+      </>);
     case "picnic":
       return (<>
         <g transform="skewX(-14) translate(38 0)">

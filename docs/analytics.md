@@ -64,6 +64,7 @@ Online games (any game, sent only by the host's phone) send `game_start` with `m
 | Tile Tumble | `players`, `board` (`Easy`/`Medium`/`Hard`), `pairs` | `players`, `board`, `pairs`, `moves` |
 | Hold or Roll | `players`, `target` (50/100) | `players`, `target`, `winner` (1-based), `rolls` (total) |
 | Poker | `mode` (`computer`), `opponents` (1-7), `chips` | `mode`, `opponents`, `chips`, `result` (`won`/`lost`), `hands` |
+| Page Wars | `mode` (`local`/`computer`), `ai_level`, `quick`, `bonus_turn` | `mode`, `winner_side` (`odd`/`even`), `winner_type` (`human`/`computer`/`player`), `flips`, `quick` |
 | 2048 | *(none)* | `score`, `best_tile`, `moves`, `won` |
 | Tic-Tac-Toe | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
 | Four in a Row | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |

@@ -27,6 +27,7 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | Tic-Tac-Toe | `/play/tic-tac-toe` | 1–2 | [games/tic-tac-toe.md](games/tic-tac-toe.md) |
 | 2048 | `/play/2048` | 1 | [games/2048.md](games/2048.md) |
 | Hold or Roll | `/play/hold-or-roll` | 2–4 | [games/hold-or-roll.md](games/hold-or-roll.md) |
+| Page Wars | `/play/page-wars` | 1 vs computer, 2 on one phone, or 2 online | [games/page-wars.md](games/page-wars.md) |
 | Poker | `/play/poker` | 1 vs 1–7 computer players, or 2–8 online (friends + optional computer players) | [games/poker.md](games/poker.md) |
 
 Catalogue entries marked `soon` in `src/data/games.ts` (Doodle Dash, Word Nest, Bluff Café, Pixel Picnic) are teasers with no playable game yet, so they have no doc.

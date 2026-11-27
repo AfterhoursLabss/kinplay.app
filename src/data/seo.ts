@@ -275,6 +275,29 @@ export const gameSeo: Record<string, GameSeo> = {
     related: ["hold-or-roll", "four-in-a-row", "tic-tac-toe"],
   },
 
+  "page-wars": {
+    title: "Page Wars: The Notebook Page Number Game",
+    description: "Play Page Wars, the school notebook game: flip the book, read the last digit of the page, draw your stick figures, arm them and take the other side down.",
+    aka: ["Book cricket style notebook game", "Page number game", "Odd vs even book game", "Last bench game"],
+    keywords: ["page number game", "notebook game", "school notebook games", "book flip game", "odd even game", "last bench games", "classroom paper games", "games we played in school", "pen and paper games online"],
+    intro:
+      "Page Wars is the game everyone played on the last bench with a textbook and a pencil, now on Kinplay. One player is Odd (digits 1, 3, 5, 7 and 9), the other is Even (0, 2, 4, 6 and 8), and each digit is a stick-figure character. Flip the handbook open: the last digit of the circled page decides what happens. If it's yours, that character gets its next part, head, face, body, hands, legs and finally a doodle gun. If it's theirs, your turn is wasted. Armed characters fire every time their digit comes up, and you pick which of the other side's characters to scribble out. Take them all down to win. Play two people on one phone, against the computer, or online with a friend.",
+    howTo: [
+      "Choose Pass & play, Vs computer, or Play online with friends, and decide who is Odd with a coin toss.",
+      "On your turn tap Flip! The book riffles open and the page that counts is circled in pencil.",
+      "If the last digit is yours, that character gets its next part: head, face, body, hands, legs, then a gun. If it's theirs, your turn is wasted.",
+      "When an armed character's digit comes up, pick one of their characters to take down. Scribble them all out to win.",
+    ],
+    tips: ["Shoot armed characters first, then whoever is closest to getting a gun.", "Every digit is exactly a 1 in 10 chance, so no number is luckier than another."],
+    faq: [
+      { q: "How do you play the notebook page number game?", a: "Two players split the digits into odd and even. Flip a book open and read the last digit of the page. Your digit draws the next part of your stick figure; once it has a gun, it can shoot one of the other player's figures. Take all of theirs down to win." },
+      { q: "Isn't it unfair that left pages are always even?", a: "In a real book, yes. In Page Wars the circled page is chosen so that every last digit has exactly a 10% chance, so Odd and Even are perfectly fair." },
+      { q: "Can I play against the computer?", a: "Yes. The computer flips for itself and chooses who to shoot. On Easy it picks at random; on Normal it shoots your most dangerous character." },
+      { q: "What are the house rules?", a: "Quick game gives each side three characters (1 3 5 against 0 2 4) and wastes the other digits. Bonus turn lets you flip again whenever you land on your own digit." },
+      { q: "Can we play Page Wars online?", a: "Yes. Tap Play online with friends, create a room and share the code. Each of you plays on your own phone." },
+    ],
+    related: ["tic-tac-toe", "four-in-a-row", "hold-or-roll"],
+  },
   "hold-or-roll": {
     title: "Hold or Roll (Pig): Free Dice Game for Friends",
     description: "Play Hold or Roll (the dice game Pig) free with 2-4 players. Roll to build points but a 1 wipes them out. Race to 50 or 100 on one phone.",

@@ -45,6 +45,32 @@ function tone(freq: number, at: number, dur: number, type: OscillatorType = "sin
   osc.stop(t + dur + 0.02);
 }
 
+/** A burst of filtered noise: paper rustle, pencil scratch, eraser rub. */
+let noiseBuf: AudioBuffer | null = null;
+function noise(at: number, dur: number, vol: number, freq: number, q = 1) {
+  const c = audio();
+  if (!c || getMuted()) return;
+  if (!noiseBuf) {
+    noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t = c.currentTime + at;
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf;
+  const filter = c.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur / 3));
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(filter).connect(gain).connect(c.destination);
+  src.start(t, Math.random() * 0.5);
+  src.stop(t + dur + 0.02);
+}
+
 let lastGameSfx = 0;
 const mark = () => { lastGameSfx = performance.now(); };
 /** True right after a game sound played, so the site-wide click sound can stay quiet and not double up. */
@@ -65,4 +91,14 @@ export const sfx = {
   go() { mark(); tone(880, 0, 0.14, "square", 0.05); vibrate(20); },
   win() { mark(); [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.2, "triangle", 0.07)); vibrate([20, 40, 20, 40, 60]); },
   boom() { mark(); tone(140, 0, 0.5, "sawtooth", 0.09, 40); tone(90, 0, 0.6, "square", 0.06, 30); vibrate([120, 40, 200]); },
+  /** Pages riffling under a thumb, slowing down. `seconds` is roughly how long the riffle lasts. */
+  riffle(seconds = 1.2) { mark(); let t = 0; for (let i = 0; i < 12; i++) { noise(t, 0.05, 0.08, 2600 + i * 90, 0.8); t += (seconds / 12) * (0.4 + (i / 11) * 1.2); } vibrate(10); },
+  /** A pencil scratching a stroke on paper. */
+  pencil() { mark(); noise(0, 0.22, 0.05, 5200, 2.5); noise(0.18, 0.18, 0.04, 4700, 2.5); },
+  /** An angry scribble-out. */
+  scribble() { mark(); for (let i = 0; i < 6; i++) noise(i * 0.09, 0.08, 0.09, 1500 + (i % 2) * 900, 1.2); vibrate([30, 30, 30]); },
+  /** A cartoon "pew". */
+  pew() { mark(); tone(1400, 0, 0.18, "square", 0.05, 380); vibrate(20); },
+  /** The school bell: a bright ring that fades. */
+  bell() { mark(); for (let i = 0; i < 6; i++) { tone(1568, i * 0.11, 0.1, "triangle", 0.06); tone(2093, i * 0.11 + 0.05, 0.08, "sine", 0.04); } vibrate([40, 40, 40, 40, 80]); },
 };

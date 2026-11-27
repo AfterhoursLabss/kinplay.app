@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pickTarget } from "./ai";
-import { BOOK } from "./book";
+import { BOOK } from "./handbook";
 import { ARMED, applyPage, characterOf, chooseTarget, flip, isGameOver, newGame, pickPage, sideOf, type GameState, type Side } from "./engine";
 
 /** A page ending in `digit` (the engine only cares about the last digit). */
