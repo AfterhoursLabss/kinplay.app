@@ -40,7 +40,7 @@ export default function BachpanCorner() {
           <Toy title="Purana TV" note="Turn the knob. Every channel is a game." tape="var(--color-sun)"><OldTv /></Toy>
         </PinIn>
         <SlideIn as="li" from="right" tilt={1.8} delay={0.15} className="h-full md:order-2 lg:order-none">
-          <Toy title="Lattu" note="Tap it, or flick it sideways for a longer spin." tape="var(--color-pink)"><Lattu /></Toy>
+          <Toy title="Lattu" note="Press and hold to wind the string, then let go. Wind longer for a longer spin." tape="var(--color-pink)"><Lattu /></Toy>
         </SlideIn>
       </ul>
     </section>

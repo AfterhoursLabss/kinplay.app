@@ -71,7 +71,7 @@ The landing page should feel like a well-loved scrapbook: paper, tape and things
 
   | Kind | Look | Used for |
   | --- | --- | --- |
-  | `paper` | Static crumpled paper: two grey textures lit from different angles (`public/textures/crumpled-paper*.svg`), the second laid over at 35 % | Hero only |
+  | `paper` | Static crumpled paper: two grey textures lit from different angles (`public/textures/crumpled-paper*.svg`), the second laid over at 35 %; strength `--crease-opacity` (0.55 light, 0.28 dark) | Hero only |
   | `graph` | Graph paper | Why Kinplay |
   | `pinboard` | Dotted pinboard | Game grid |
   | `gingham` | Checked tablecloth | Bachpan corner |
@@ -81,11 +81,11 @@ The landing page should feel like a well-loved scrapbook: paper, tape and things
 
   Non-hero backdrops fade in as the section scrolls into view and fade out at their top and bottom edges, so sections blend. Patterns draw with `--pattern` (the line colour, softened in dark mode) and the soft tints. The crumpled texture is high-contrast grey: it multiplies onto the cream in light mode (flat areas stay near white so the cream stays warm), and in dark mode it is inverted and screened so creases show as soft light lines with no grey haze. Tape (`--tape-opacity`) and paper shadows (`--paper-shadow`) are also toned per theme. Each backdrop wrapper clips horizontal overflow so tilted cards can never cause sideways scrolling.
 - **Indian childhood nostalgia** (`components/landing/nostalgia/`):
-  - `Kite`: a patang over the hero that follows the mouse or finger on a string from the bottom-right corner, tilts as it's pulled, and drifts in a lazy loop when left alone. Decorative (`aria-hidden`, ignores clicks); it stays put under reduced motion.
+  - `Kite`: a patang over the hero that follows the mouse or finger on a string wound from a charkhi (spool) in the hero's bottom-right corner, tilts as it's pulled, and drifts in a lazy loop when left alone. Decorative (`aria-hidden`, ignores clicks); it stays put under reduced motion.
   - `BachpanCorner` (on the `gingham` tablecloth backdrop) holds three taped toy cards:
     - `Slate`: a pati to draw on in chalk (canvas, finger or mouse), with "अ आ इ" and "1 2 3" faintly written, and a **Wipe the slate** button.
     - `OldTv`: a box TV with rabbit ears and a channel knob. Each channel is a live game (its `GameArt` with scanlines); changing channel shows a burst of static; **Watch it, play it** opens the game.
-    - `Lattu`: tap or flick to spin; it slows, wobbles and topples, and remembers your longest spin.
+    - `Lattu`: drawn in 3D (stripes are computed each frame as bands wrapping round the body's profile, only the front half shows; shading, highlight and a top cap seen from above). Press and hold to wind the string (a meter fills), let go to throw: a longer wind (plus any flick) spins longer, with a random ±18 % so no two throws match, about 4 to 10 s. Fast spins blur the stripes together; as it slows it wobbles and precesses, then topples. Remembers your longest spin.
   - The toy art keeps fixed pastel fills and dark outlines (`night`) so it reads the same in both themes. First use of each sends `toy_play`.
 - **Paper and tape** (`globals.css`): `.paper` is a card with a lifted paper shadow; `.tape` is a strip of washi tape with torn ends, coloured with `--tape` (a pastel fill). Game cards, the hero cards (as polaroids), the Why Kinplay cards and the How it works sticky notes use them.
 - **Scroll motion** (`components/motion/Scroll.tsx`):
