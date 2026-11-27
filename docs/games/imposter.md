@@ -1,7 +1,7 @@
 # Imposter
 
 - **Route:** `/play/imposter`
-- **Players:** 3–12, one shared phone (pass-and-play)
+- **Players:** 3–12 on one shared phone, or 3–12 online on their own phones
 - **Category:** Party
 - **Code:** `src/games/imposter/`
 
@@ -18,6 +18,18 @@ The related word is what makes it interesting: the imposter has enough to bluff,
 3. After the last player, the discussion screen names who speaks first and **starts a 3-minute timer automatically**. A ring around the clock clears away as the time runs out.
 4. Everyone says one clue about their word, discuss, and vote out loud.
 5. Tap **Reveal** to see the imposter(s), the crew word and the imposter word.
+
+
+## Online
+
+3–12 players, each on their own phone, so nobody has to pass a phone around. Tap **Play online with friends**, **Create a room** and share the code; friends tap **Join**. The host picks the category (built-in sets; custom words are for one-phone play), difficulty, number of imposters (capped below half the table) and whether imposters are told.
+
+1. **Words (60 s):** everyone taps their card to see their secret word and hint, then taps **Got it, I'm ready**. The round moves on when all are ready.
+2. **Clues (40 s each):** starting from a random player, each person types one short clue (up to 40 characters). Everyone sees the clues appear in order. A player who runs out of time shows "(no clue)".
+3. **Vote (60 s):** everyone taps who they think is the imposter (not themselves). Votes stay hidden until everyone has voted.
+4. **Reveal:** the imposters, both words, each player's vote count and the running score. The crew catches the imposter only if one player has the most votes and is an imposter. Then each crew member scores 1; otherwise each imposter scores 1.
+
+The host taps **Next round** for a new pair and new imposters (pairs don't repeat until the set is used up) or **Back to lobby**. Words are sent only to their own player's phone (`private/<uid>`), so nobody can read anyone else's. Rooms and rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## What each player sees
 
@@ -87,6 +99,8 @@ To add pairs, append a tuple to the right tier inside `category(...)`. Guideline
 | `CustomPairs.tsx` | Custom pair editor and validation (`customEntries`) |
 | `index.ts` | Re-export |
 | `src/app/play/imposter/page.tsx` | Route, metadata, `GameShell` |
+| `online.ts` | `imposterOnline`: the online game (secret words per phone, clue turns, secret vote, scoring), `nextRound` |
+| `PlayOnline.tsx` | Online screen: word card, clues, vote, reveal |
 
 Shared: `PlayerSetup`, `lib/ui.ts`, `lib/random.ts`.
 

@@ -15,6 +15,10 @@ import { button, panel } from "@/lib/ui";
 import CustomPairs, { customEntries, emptyPair, type CustomPair } from "./CustomPairs";
 import { ALL_CATEGORIES, CUSTOM_CATEGORY, LEVELS, builtInPool, wordCategories, type Level, type WordEntry } from "./words";
 import { useGamePhase } from "@/lib/gamePhase";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import PlayOnline from "./PlayOnline";
 
 type Phase = "setup" | "pass" | "reveal" | "discuss" | "result";
 interface Round { entry: WordEntry; category: string; level: Level | null; imposters: number[]; starter: number }
@@ -52,7 +56,9 @@ export default function Imposter() {
   const [secs, setSecs] = useState(DISCUSS_SECONDS);
   const [total, setTotal] = useState(DISCUSS_SECONDS); // what the ring is measured against (grows with +30 sec)
   const [running, setRunning] = useState(false);
-  useGamePhase(phase === "setup");
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(phase === "setup" && !online && !invite);
 
   const players = cleanNames(names);
   const imposterCount = Math.min(impostersWanted, maxImposters(players.length));
@@ -116,6 +122,8 @@ export default function Imposter() {
     }
   }
 
+  if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
+
   if (phase === "setup") {
     return (
       <Enter key="setup" className="grid gap-6">
@@ -150,8 +158,11 @@ export default function Imposter() {
             </button>
           </div>
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} disabled={!pool.length} onClick={() => start()}>Deal the words</button>
-        {isCustom && !pool.length && <p className="text-center text-sm text-muted">Fill in both words of at least one pair to start.</p>}
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} disabled={!pool.length} onClick={() => start()}>Deal the words</button>
+          {isCustom && !pool.length && <p className="text-center text-sm text-muted">Fill in both words of at least one pair to start.</p>}
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
         <Rules />
       </Enter>
     );
