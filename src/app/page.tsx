@@ -11,6 +11,8 @@ import Footer from "@/components/layout/Footer";
 import { MotionRoot } from "@/components/motion/Reveal";
 import { ScrollProgress } from "@/components/motion/Scroll";
 import Backdrop from "@/components/landing/Backdrop";
+import Kite from "@/components/landing/nostalgia/Kite";
+import BachpanCorner from "@/components/landing/nostalgia/BachpanCorner";
 import JsonLd from "@/components/seo/JsonLd";
 import { homeJsonLd } from "@/lib/seo";
 
@@ -23,9 +25,10 @@ export default function Home() {
       <ScrollProgress />
       <Navbar />
       <main>
-        <Backdrop kind="paper"><Hero /></Backdrop>
+        <Backdrop kind="paper"><Kite /><Hero /></Backdrop>
         <Backdrop kind="graph"><ValueStrip /></Backdrop>
         <Backdrop kind="pinboard"><GameGrid /></Backdrop>
+        <Backdrop kind="gingham"><BachpanCorner /></Backdrop>
         <Backdrop kind="confetti"><Together /></Backdrop>
         <Backdrop kind="ruled"><HowItWorks /></Backdrop>
         <Backdrop kind="index"><HomeFaq /></Backdrop>

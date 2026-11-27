@@ -33,6 +33,7 @@ The Firebase web config is in `src/lib/firebase.ts` with the current values as d
 | `page_view` | Load and every route change | `page_path`, `page_title`, `page_location` |
 | `cta_click` | Navbar/hero/closing call-to-action | `cta_id` (`play_now`, `explore_games`, `how_it_works`), `location` (`navbar`, `navbar_menu`, `hero`, `final_cta`) |
 | `nav_click` | Navbar link | `item` (`games`, `how_it_works`, `about`), `location` (`navbar`, `navbar_menu`) |
+| `toy_play` | First use of a toy in the Bachpan corner (draw on the slate, spin the lattu, turn the TV knob) | `toy` (`slate`/`lattu`/`tv`) |
 | `filter_games` | Play-mode or category chip on the game grid | `mode` (`all`/`online`/`local`/`computer`/`solo`), `category` |
 | `game_card_click` | Opening a game from the grid | `game_id`, `game_title`, `category`, `position` (1-based), `list` (`grid`) |
 | `share` (GA4 recommended) | Share button on a game card | `method` (`native`, `copy`), `content_type` (`game`), `item_id` (game id) |

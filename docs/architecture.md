@@ -28,6 +28,7 @@ src/
     play/<game-id>/page.tsx   One thin route per game
   components/
     landing/                  Landing-page sections (Hero, GameGrid, GameCard, ModeFilter, Backdrop, ...)
+      nostalgia/              Kite (hero), BachpanCorner with Slate, OldTv and Lattu
     layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, ClickSounds, GameShell
     art/                      Decorative SVG: GameArt (game covers), Avatar
     motion/                   Reveal, Float, MotionRoot (Framer Motion helpers); Scroll.tsx: PinIn, Scribble, Parallax,

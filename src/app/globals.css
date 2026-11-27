@@ -182,6 +182,12 @@ body {
   background-position: 0 4.5rem, 0 0;
   background-repeat: no-repeat, repeat;
 }
+:root[data-theme="dark"] .backdrop-confetti {
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--color-pink-soft) 55%, transparent) 4px, transparent 5px),
+    radial-gradient(color-mix(in srgb, var(--color-mint-soft) 55%, transparent) 3px, transparent 4px),
+    radial-gradient(color-mix(in srgb, var(--color-sun-soft) 55%, transparent) 5px, transparent 6px);
+}
 /* Checked tablecloth, like the one on Nani's dining table. */
 .backdrop-gingham {
   background-color: color-mix(in srgb, var(--color-pink-soft) 35%, transparent);

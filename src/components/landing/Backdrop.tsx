@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 
-export type BackdropKind = "paper" | "graph" | "pinboard" | "confetti" | "ruled" | "index";
+export type BackdropKind = "paper" | "graph" | "pinboard" | "gingham" | "confetti" | "ruled" | "index";
 
 /**
  * A full-width paper pattern behind one landing section. It fades in as the section scrolls
