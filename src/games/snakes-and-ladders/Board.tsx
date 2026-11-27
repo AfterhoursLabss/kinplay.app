@@ -114,3 +114,40 @@ export function Numbers() {
     </div>
   );
 }
+
+const OFFSETS: Record<number, [number, number][]> = {
+  1: [[0, 0]],
+  2: [[-2.4, 0], [2.4, 0]],
+  3: [[-2.4, -2.2], [2.4, -2.2], [0, 2.4]],
+  4: [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]],
+};
+
+/** The board with every token on it. Tokens that share a square spread out so all stay visible. */
+export function TokenBoard({ display, current, moveMs }: { display: number[]; current: number; moveMs: number }) {
+  const tokens = display.map((sq, i) => {
+    if (sq === 0) return null;
+    const mates = display.map((s, j) => (s === sq ? j : -1)).filter((j) => j >= 0);
+    const [dx, dy] = OFFSETS[mates.length][mates.indexOf(i)];
+    const c = centre(sq);
+    return { i, left: c.x + dx, top: c.y + dy };
+  });
+  return (
+    <div
+      className="relative mx-auto aspect-square overflow-hidden rounded-3xl border-2 border-line shadow-[0_6px_0_0_var(--line)]" data-sfx="off"
+      style={{ width: "min(100%, 42rem, calc(100dvh - 27rem))", minWidth: "min(100%, 20rem)" }}
+    >
+      <Grid />
+      <Overlay />
+      <Numbers />
+      {tokens.map((t) => t && (
+        <div
+          key={t.i} aria-hidden="true"
+          className={`absolute grid aspect-square w-[5%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-night text-[clamp(6px,1.9vw,9px)] font-extrabold text-night ${t.i === current ? "ring-2 ring-ink ring-offset-1 ring-offset-transparent" : ""}`}
+          style={{ left: `${t.left}%`, top: `${t.top}%`, background: TOKEN_COLORS[t.i], transition: `left ${moveMs}ms ease-out, top ${moveMs}ms ease-out` }}
+        >
+          {t.i + 1}
+        </div>
+      ))}
+    </div>
+  );
+}

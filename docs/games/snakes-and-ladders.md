@@ -1,7 +1,7 @@
 # Snakes & Ladders
 
 - **Route:** `/play/snakes-and-ladders`
-- **Players:** 2–4, one shared phone (pass-and-play)
+- **Players:** 2–4 on one shared phone, or 2–4 online on their own phones (computer players can fill seats)
 - **Category:** Multiplayer
 - **Code:** `src/games/snakes-and-ladders/`
 
@@ -15,6 +15,17 @@ The classic race to square 100. Roll a die, move that many squares, climb ladder
 2. Everyone starts off the board. On your turn tap **Roll**; the token walks square by square.
 3. Landing on the **bottom of a ladder** climbs to its top. Landing on a **snake's head** slides down to its tail.
 4. Reach 100 first to win.
+
+
+## Online
+
+2–4 players, each on their own phone. Tap **Play online with friends**, **Create a room** and share the code; friends tap **Join**. In the lobby the host sets the two rule switches and can add up to 3 **computer players** (they just roll; there are no decisions in this game). Seats are random.
+
+- The host's phone rolls and works out the move. Every phone then plays the same animation (die tumble, step-by-step walk, ladder or snake jump), timed from the roll's server time so all phones move in step. The result only counts once the animation has finished.
+- Each person has 20 s to roll (5 s if their phone has dropped off); after that the die is rolled for them.
+- The game ends when someone reaches 100; the host can take everyone **Back to lobby**.
+
+Rooms and rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## Options
 
@@ -70,10 +81,12 @@ None. The board layout is the `LADDERS` / `SNAKES` tables in `engine.ts`; the dr
 | File | Responsibility |
 | --- | --- |
 | `engine.ts` | Rules, board tables, `applyRoll` |
-| `Board.tsx` | Grid, numbers, snakes and ladders drawing, token colours |
+| `Board.tsx` | Grid, numbers, snakes and ladders drawing, token colours, `TokenBoard` (board plus tokens, shared by both modes) |
 | `SnakesAndLadders.tsx` | Setup, animation timeline, turn UI, win screen |
 | `index.ts` | Re-export |
 | `src/app/play/snakes-and-ladders/page.tsx` | Route |
+| `online.ts` | `snlOnline`: the online game (host rolls, animation timing, computer players, turn timer) |
+| `PlayOnline.tsx` | Online screen: board, players, die, results |
 
 Shared: `components/game/Die.tsx`, `PlayerSetup`, `PlayerAvatar`.
 

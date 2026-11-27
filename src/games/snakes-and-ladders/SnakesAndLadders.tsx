@@ -10,9 +10,13 @@ import { track } from "@/lib/analytics";
 import { sfx } from "@/lib/feedback";
 import { randInt } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
-import { Grid, Numbers, Overlay, TOKEN_COLORS, centre } from "./Board";
+import { TOKEN_COLORS, TokenBoard } from "./Board";
 import { applyRoll, newGame, type GameState, type Outcome, type Rules } from "./engine";
 import { useGamePhase } from "@/lib/gamePhase";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import PlayOnline from "./PlayOnline";
 
 /** One beat of the roll animation. */
 type Step =
@@ -20,13 +24,6 @@ type Step =
   | { kind: "walk" | "jump"; square: number; ms: number }
   | { kind: "commit"; ms: number };
 interface Anim { steps: Step[]; idx: number; roll: number; player: number; outcome: Outcome }
-
-const OFFSETS: Record<number, [number, number][]> = {
-  1: [[0, 0]],
-  2: [[-2.4, 0], [2.4, 0]],
-  3: [[-2.4, -2.2], [2.4, -2.2], [0, 2.4]],
-  4: [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]],
-};
 
 function Switch({ label, help, on, onChange }: { label: string; help: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -57,7 +54,9 @@ export default function SnakesAndLadders() {
   const [rollKey, setRollKey] = useState(0);
   const [moveMs, setMoveMs] = useState(190);
   const [message, setMessage] = useState("");
-  useGamePhase(screen === "setup");
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(screen === "setup" && !online && !invite);
 
   function start(replay = false) {
     sfx.select();
@@ -124,6 +123,17 @@ export default function SnakesAndLadders() {
     return () => window.clearTimeout(id);
   }, [anim, players]);
 
+  if (online || invite) {
+    return (
+      <PlayOnline
+        initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }}
+        switchRow={(label, help, on, set) => set
+          ? <Switch label={label} help={help} on={on} onChange={set} />
+          : <p className="text-sm"><span className="font-semibold">{label}:</span> {on ? "on" : "off"}</p>}
+      />
+    );
+  }
+
   if (screen === "setup") {
     return (
       <Enter key="setup" className="grid gap-6">
@@ -142,7 +152,10 @@ export default function SnakesAndLadders() {
             on={rules.sixAgain} onChange={(v) => setRules({ ...rules, sixAgain: v })}
           />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the race</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the race</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }
@@ -175,34 +188,9 @@ export default function SnakesAndLadders() {
   }
   const busy = anim !== null;
   const current = game.turn;
-  // Tokens that share a square are spread out so all of them stay visible.
-  const tokens = display.map((sq, i) => {
-    if (sq === 0) return null;
-    const mates = display.map((s, j) => (s === sq ? j : -1)).filter((j) => j >= 0);
-    const [dx, dy] = OFFSETS[mates.length][mates.indexOf(i)];
-    const c = centre(sq);
-    return { i, left: c.x + dx, top: c.y + dy };
-  });
-
   return (
     <Enter key="game" className="grid gap-4">
-      <div
-        className="relative mx-auto aspect-square overflow-hidden rounded-3xl border-2 border-line shadow-[0_6px_0_0_var(--line)]" data-sfx="off"
-        style={{ width: "min(100%, 42rem, calc(100dvh - 27rem))", minWidth: "min(100%, 20rem)" }}
-      >
-        <Grid />
-        <Overlay />
-        <Numbers />
-        {tokens.map((t) => t && (
-          <div
-            key={t.i} aria-hidden="true"
-            className={`absolute grid aspect-square w-[5%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-night text-[clamp(6px,1.9vw,9px)] font-extrabold text-night ${t.i === current ? "ring-2 ring-ink ring-offset-1 ring-offset-transparent" : ""}`}
-            style={{ left: `${t.left}%`, top: `${t.top}%`, background: TOKEN_COLORS[t.i], transition: `left ${moveMs}ms ease-out, top ${moveMs}ms ease-out` }}
-          >
-            {t.i + 1}
-          </div>
-        ))}
-      </div>
+      <TokenBoard display={display} current={current} moveMs={moveMs} />
 
       <ul className="mx-auto grid w-full max-w-2xl grid-cols-2 gap-2 sm:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ "--n": players.length } as React.CSSProperties} aria-label="Players">
         {players.map((name, i) => (
