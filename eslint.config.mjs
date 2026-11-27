@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Compiled engine tests (npm test).
+    ".test-build/**",
   ]),
 ]);
 

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Firebase emulator logs
 *-debug.log
+
+# Compiled engine tests (npm test)
+/.test-build

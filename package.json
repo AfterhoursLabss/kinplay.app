@@ -11,7 +11,8 @@
     "emulators": "npx -y firebase-tools@13 emulators:start --only auth,database --project kinplayy-119b7",
     "brand:loader": "node scripts/export-loader.mjs",
     "check:seo": "node scripts/check-seo.mjs",
-    "check:social": "node scripts/check-social.mjs"
+    "check:social": "node scripts/check-social.mjs",
+    "test": "tsc -p tsconfig.test.json && node --test .test-build/"
   },
   "dependencies": {
     "firebase": "^12.19.0",
