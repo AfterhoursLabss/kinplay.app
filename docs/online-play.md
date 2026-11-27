@@ -26,6 +26,7 @@ Every online game uses the same pieces:
 | Screens | `src/components/online/OnlineRoom.tsx` | Name and code, lobby (players, computer players, settings, start), room bar, back to lobby |
 | Setup button | `src/components/online/OnlineButton.tsx` | "Play online with friends" under each game's Start button |
 | Invite links | `src/components/online/useInviteCode.ts`, `invite.ts` | Reads and clears `?room=CODE` |
+| Races | `src/lib/online/race.ts`, `src/components/online/RaceRoom.tsx` | `raceGame()`: everyone plays their own board from the same seed against the clock, with a 3-2-1 countdown, live leaderboard and standings. A game supports it by taking an optional `race` prop (`seed`, `onProgress(score, done)`) |
 
 ```text
 host phone                                    Firebase                           other phones

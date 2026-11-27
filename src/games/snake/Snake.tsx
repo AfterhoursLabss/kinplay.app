@@ -12,6 +12,11 @@ import { randomSeed } from "@/lib/prng";
 import { button, panel } from "@/lib/ui";
 import { newGame, reduce, speedMs, type Dir } from "./engine";
 import { useGamePhase } from "@/lib/gamePhase";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import type { RaceMode } from "@/components/online/RaceRoom";
+import PlayOnline from "./PlayOnline";
 
 const COLS = 15;
 const ROWS = 15;
@@ -28,15 +33,22 @@ const EYES: Record<Dir, [string, string][]> = {
 };
 const SWIPE_PX = 22;
 
-export default function Snake() {
-  const [difficulty, setDifficulty] = useState<Level>("Easy");
-  const [walls, setWalls] = useState<(typeof WALLS)[number]>("Solid");
-  const [screen, setScreen] = useState<"setup" | "game">("setup");
-  const [game, dispatch] = useReducer(reduce, undefined, () => newGame({ cols: COLS, rows: ROWS, wrap: false }, 1));
+/** Race settings when playing online: everyone starts from the same seed with the same speed and walls. */
+export interface SnakeRace extends RaceMode { level: Level; wrap: boolean }
+
+export default function Snake({ race }: { race?: SnakeRace } = {}) {
+  const [chosenDifficulty, setDifficulty] = useState<Level>("Easy");
+  const [chosenWalls, setWalls] = useState<(typeof WALLS)[number]>("Solid");
+  const difficulty = race?.level ?? chosenDifficulty;
+  const walls = race ? (race.wrap ? "Wrap" : "Solid") : chosenWalls;
+  const [screen, setScreen] = useState<"setup" | "game">(race ? "game" : "setup");
+  const [game, dispatch] = useReducer(reduce, undefined, () => newGame({ cols: COLS, rows: ROWS, wrap: race?.wrap ?? false }, race?.seed ?? 1));
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
   const [best, submitBest] = useBestScore(`snake:${difficulty}:${walls}`);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const { status, ticks, score } = game;
-  useGamePhase(screen === "setup");
+  useGamePhase(screen === "setup" && !race && !online && !invite);
 
   function start(replay = false) {
     sfx.select();
@@ -78,11 +90,18 @@ export default function Snake() {
   // Eating.
   useEffect(() => { if (score > 0) sfx.correct(); }, [score]);
 
+  // In a race, tell the room whenever the score changes or the game ends.
+  const finished = status === "over" || status === "won";
+  const report = useRef(race?.onProgress);
+  useEffect(() => { report.current = race?.onProgress; });
+  useEffect(() => { report.current?.(score, finished); }, [score, finished]);
+
   // Game over.
   useEffect(() => {
     if (screen !== "game" || (status !== "over" && status !== "won")) return;
     submitBest(score);
     (status === "won" ? sfx.win : sfx.wrong)();
+    if (race) return;
     track("game_end", { game_id: "snake", score, difficulty, walls, result: status, cause: game.cause, length: game.snake.length });
   }, [screen, status]); // eslint-disable-line react-hooks/exhaustive-deps -- fire once per ending, not on every score change
 
@@ -98,6 +117,8 @@ export default function Snake() {
     dispatch({ type: "turn", dir: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up" });
     swipe.current = { x: e.clientX, y: e.clientY }; // allows a chain of swipes without lifting the finger
   }
+
+  if (!race && (online || invite)) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
 
   if (screen === "setup") {
     return (
@@ -121,12 +142,25 @@ export default function Snake() {
             <Trophy size={18} aria-hidden="true" /> Your best on this setting: {best}
           </p>
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Play</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Play</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }
 
   const over = status === "over" || status === "won";
+
+  if (over && race) {
+    return (
+      <div className={`${panel} grid gap-2 text-center`} role="status">
+        <p className="font-display text-2xl font-extrabold">{status === "won" ? "You filled the board!" : game.cause === "wall" ? "You hit the wall." : "You ran into yourself."}</p>
+        <p className="text-muted">Your score: <span className="font-display text-2xl font-extrabold text-ink">{score}</span></p>
+        <p className="text-sm text-muted">Waiting for the others to finish…</p>
+      </div>
+    );
+  }
 
   if (over) {
     return (

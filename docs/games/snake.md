@@ -1,7 +1,7 @@
 # Snake
 
 - **Route:** `/play/snake`
-- **Players:** 1
+- **Players:** 1, or 2–8 online in a race on their own phones
 - **Category:** Casual
 - **Code:** `src/games/snake/`
 
@@ -15,6 +15,17 @@ The arcade classic. Steer a snake around a 15×15 board to eat apples. Every app
 2. Tap the board (or press any arrow key) to start.
 3. Steer with a **swipe** on the board, the **on-screen arrows** (touch devices), or the **arrow keys / WASD**.
 4. Eat the pink apples. Pause with the pause button, **Space** or **P**.
+
+
+## Online
+
+**Snake race** for 2–8 players, each on their own phone. Tap **Play online with friends**, **Create a room** and share the code; friends tap **Join**. The host picks the speed and walls.
+
+- After a 3-2-1 countdown everyone plays their own snake at the same time, **starting from the same board** (shared random seed; apples then appear wherever each board allows).
+- A live leaderboard above the board shows everyone's score as it changes, plus the time left. The race lasts **2 minutes**, or ends early once every snake is out.
+- If your snake crashes you see your score while the others finish. Highest score wins.
+
+Built on the shared race layer (`raceGame`, `RaceRoom`); `Snake` takes an optional `race` prop that skips setup, uses the shared seed and reports the score. Rooms and rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## Options
 
@@ -66,6 +77,7 @@ None. The board size (`COLS`/`ROWS`) and speeds (`BASE_MS`) are constants at the
 | `Snake.tsx` | Setup, board rendering, input, game loop |
 | `index.ts` | Re-export |
 | `src/app/play/snake/page.tsx` | Route |
+| `PlayOnline.tsx` | Snake race: `snakeRace` (2 minutes), lobby settings, race screen around `<Snake race>` |
 
 Shared: `lib/prng.ts`, `lib/bestScore.ts`, `lib/levels.ts`.
 
