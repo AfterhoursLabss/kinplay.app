@@ -1,7 +1,7 @@
 # Tic-Tac-Toe
 
 - **Route:** `/play/tic-tac-toe`
-- **Players:** 1–2 (two people on one phone, or you against the computer)
+- **Players:** 1–2 (two people on one phone, you against the computer, or two people online on their own phones)
 - **Category:** Strategy
 - **Code:** `src/games/tic-tac-toe/`
 
@@ -15,6 +15,11 @@ The classic 3×3 game. Players take turns placing X and O; the first to get thre
 2. Tap a square (or press **1–9**, left to right and top to bottom) to place your mark.
 3. Three in a row wins. The winning line is struck through, then the result card replaces the board.
 4. **Play again** swaps who plays X, and X always moves first, so the starter alternates. A scoreboard (wins for each player and draws) is kept until you change the setup.
+
+
+## Online
+
+Two people, each on their own phone. Tap **Play online with friends** on the setup screen, then **Create a room** and share the 4-character code or invite link; the other player taps **Join**. Seats (and so who starts as X) are random. After each round either player taps **Play again**: marks swap so the other player starts, and a running score of wins and draws is kept. Rooms, the lobby and the rules are shared by every online game ([online-play.md](../online-play.md)).
 
 ## Options
 
@@ -61,6 +66,10 @@ None.
 | `TicTacToe.tsx` | Setup, board, marks, strike line, turn flow, scoreboard |
 | `index.ts` | Re-export |
 | `src/app/play/tic-tac-toe/page.tsx` | Route |
+| `BoardGrid.tsx` | The 3x3 board and winning line, shared by both modes |
+| `MarkIcon.tsx` | The drawn X and O |
+| `online.ts` | `tttOnline`: the online game (turn check, rounds, score) |
+| `PlayOnline.tsx` | Online screen: both players, board, round result and Play again |
 
 ## Testing notes
 

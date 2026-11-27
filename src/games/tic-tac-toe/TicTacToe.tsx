@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { Bot, Handshake, RotateCcw } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
@@ -14,6 +13,12 @@ import { randomSeed } from "@/lib/prng";
 import { button, panel } from "@/lib/ui";
 import { chooseMove, emptyBoard, isFull, other, play, winner, type Board, type Level, type Mark } from "./engine";
 import { useGamePhase } from "@/lib/gamePhase";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import BoardGrid from "./BoardGrid";
+import PlayOnline from "./PlayOnline";
+import MarkIcon from "./MarkIcon";
 
 const MODES = ["Two players", "Vs computer"] as const;
 type Mode = (typeof MODES)[number];
@@ -22,24 +27,6 @@ const LEVEL_HELP: Record<Level, string> = {
   Medium: "Blocks and wins, but can be tricked.",
   Hard: "Never loses. The best you can do is a draw.",
 };
-
-/** A hand-drawn style X or O that draws itself in. */
-function MarkIcon({ kind, draw = false, className = "" }: { kind: Mark; draw?: boolean; className?: string }) {
-  const stroke = kind === "X" ? "stroke-lav-text" : "stroke-[#E56A86]";
-  const anim = (delay: number) => (draw ? { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.22, delay, ease: "easeOut" as const } } : {});
-  return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true" fill="none" strokeWidth="13" strokeLinecap="round">
-      {kind === "X" ? (
-        <>
-          <motion.path d="M26 26 L74 74" className={stroke} {...anim(0)} />
-          <motion.path d="M74 26 L26 74" className={stroke} {...anim(0.18)} />
-        </>
-      ) : (
-        <motion.circle cx="50" cy="50" r="27" className={stroke} {...anim(0)} />
-      )}
-    </svg>
-  );
-}
 
 interface Game {
   board: Board;
@@ -68,7 +55,9 @@ export default function TicTacToe() {
   const [level, setLevel] = useState<Level>("Medium");
   const [names, setNames] = useState(["Player 1", "Player 2"]);
   const [screen, setScreen] = useState<"setup" | "game">("setup");
-  useGamePhase(screen === "setup");
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(screen === "setup" && !online && !invite);
   const [p1Mark, setP1Mark] = useState<Mark>("X"); // player 1's mark this round; X always moves first
   const [tally, setTally] = useState({ p1: 0, p2: 0, draws: 0 });
   const [game, setGame] = useState<Game>(() => fresh(1));
@@ -142,6 +131,8 @@ export default function TicTacToe() {
     return () => window.clearTimeout(id);
   }, [screen, game.status]);
 
+  if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
+
   if (screen === "setup") {
     return (
       <Enter key="setup" className="grid gap-6">
@@ -159,7 +150,10 @@ export default function TicTacToe() {
           )}
           <PlayerSetup key={mode} names={cpu ? names.slice(0, 1) : names} onChange={(n) => setNames(cpu ? [n[0], names[1]] : n)} min={cpu ? 1 : 2} max={cpu ? 1 : 2} />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the game</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Start the game</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }
@@ -206,45 +200,10 @@ export default function TicTacToe() {
     );
   };
 
-  // Centre of a cell in the 0-100 space of the winning-line overlay.
-  const at = (i: number) => ({ x: [16, 50, 84][i % 3], y: [16, 50, 84][Math.floor(i / 3)] });
-  const from = game.line.length ? at(game.line[0]) : null;
-  const to = game.line.length ? at(game.line[2]) : null;
-
   return (
     <Enter key="game" className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex gap-2">{chip(1)}{chip(2)}</div>
-
-      <div className="relative mx-auto" data-sfx="off" style={{ width: "min(100%, 30rem, calc(100dvh - 21rem))", minWidth: "min(100%, 16rem)" }}>
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Board. Choose a square, or press keys 1 to 9.">
-          {game.board.map((cell, i) => {
-            const open = !over && !cpuTurn && cell === null;
-            return (
-              <button
-                key={i} type="button" disabled={!open} onClick={() => humanPlay(i)}
-                aria-label={`Square ${i + 1}: ${cell ?? "empty"}`}
-                className={`group relative grid aspect-square place-items-center rounded-2xl border-2 bg-card shadow-[0_4px_0_0_var(--line)] outline-offset-2 transition-colors disabled:cursor-default ${
-                  game.line.includes(i) ? "border-lav-strong bg-lav-soft" : "border-line"
-                } ${open ? "hover:bg-lav-soft focus-visible:bg-lav-soft" : ""}`}
-              >
-                {cell ? (
-                  <MarkIcon kind={cell} draw className="size-[72%]" />
-                ) : open ? (
-                  <MarkIcon kind={game.turn} className="size-[72%] opacity-0 transition-opacity group-hover:opacity-25 group-focus-visible:opacity-25" />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-        {from && to && (
-          <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
-            <motion.line
-              x1={from.x} y1={from.y} x2={to.x} y2={to.y} strokeWidth="4.5" strokeLinecap="round" className="stroke-ink"
-              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.25, ease: "easeOut" }}
-            />
-          </svg>
-        )}
-      </div>
+      <BoardGrid board={game.board} line={game.line} turn={game.turn} canPlay={!over && !cpuTurn} onPlay={humanPlay} />
 
       <p className="text-center font-semibold text-muted" aria-live="polite">
         {over ? (game.status === "draw" ? "It’s a draw." : "Three in a row!") : cpuTurn ? "The computer is thinking…" : `${labels[playerOf(game.turn) - 1]}, pick a square. Keys 1 to 9 work too.`}
