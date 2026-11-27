@@ -78,7 +78,7 @@ The landing page should feel like a well-loved scrapbook: paper, tape and things
   | `ruled` | Notebook lines with a pink margin | How it works |
   | `index` | Index-card lines | FAQ |
 
-  Non-hero backdrops fade in as the section scrolls into view and fade out at their top and bottom edges, so sections blend. Patterns use theme tokens (`--color-line`, the soft tints), so they work in both themes; the crumpled texture multiplies in light mode and soft-lights in dark. Each backdrop wrapper clips horizontal overflow so tilted cards can never cause sideways scrolling.
+  Non-hero backdrops fade in as the section scrolls into view and fade out at their top and bottom edges, so sections blend. Patterns draw with `--pattern` (the line colour, softened in dark mode) and the soft tints. The crumpled texture is high-contrast grey: it multiplies onto the cream in light mode (flat areas stay near white so the cream stays warm), and in dark mode it is inverted and screened so creases show as soft light lines with no grey haze. Tape (`--tape-opacity`) and paper shadows (`--paper-shadow`) are also toned per theme. Each backdrop wrapper clips horizontal overflow so tilted cards can never cause sideways scrolling.
 - **Paper and tape** (`globals.css`): `.paper` is a card with a lifted paper shadow; `.tape` is a strip of washi tape with torn ends, coloured with `--tape` (a pastel fill). Game cards, the hero cards (as polaroids), the Why Kinplay cards and the How it works sticky notes use them.
 - **Scroll motion** (`components/motion/Scroll.tsx`):
   - `PinIn`: drops in with a spin and lands at a slight `tilt`, like a card being pinned up. Cards use a set of small angles so neighbours differ.

@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
-  <!-- Crumpled paper: ridged noise lit from the top left gives soft creases. Grey only; the page colour comes from CSS. -->
-  <filter id="creases" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="turbulence" baseFrequency="0.0045 0.006" numOctaves="4" seed="11" stitchTiles="stitch" result="n"/>
-    <feDiffuseLighting in="n" lighting-color="#ffffff" surfaceScale="2.6" result="lit">
+  <!-- Crumpled paper: ridged noise lit from one side gives creases, then the contrast is pushed so they read clearly. Grey only. -->
+  <filter id="creases" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.0055 0.0075" numOctaves="5" seed="11" stitchTiles="stitch" result="n"/>
+    <feDiffuseLighting in="n" lighting-color="#ffffff" surfaceScale="6" result="lit">
       <feDistantLight azimuth="225" elevation="58"/>
     </feDiffuseLighting>
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="1.7" intercept="-0.38"/>
+      <feFuncG type="linear" slope="1.7" intercept="-0.38"/>
+      <feFuncB type="linear" slope="1.7" intercept="-0.38"/>
+    </feComponentTransfer>
   </filter>
   <rect width="900" height="900" filter="url(#creases)"/>
 </svg>
