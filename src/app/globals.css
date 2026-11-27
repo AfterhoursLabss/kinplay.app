@@ -135,6 +135,14 @@ body {
   mix-blend-mode: var(--crease-blend);
   filter: var(--crease-filter);
 }
+/* A second light angle laid over the first softens the creases into the look of real crumpled paper. Static. */
+.backdrop-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/textures/crumpled-paper-lit.svg") center / 900px 900px repeat;
+  opacity: 0.35;
+}
 /* Pattern lines, tape and paper shadows are toned for each theme. */
 :root { --pattern: var(--color-line); --tape-opacity: 0.88; --paper-shadow: 0 1px 0 var(--color-line), 0 14px 26px -16px rgba(41, 38, 56, 0.35); }
 :root[data-theme="dark"] {
