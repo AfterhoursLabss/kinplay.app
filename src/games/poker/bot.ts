@@ -31,6 +31,8 @@ export const STYLES: readonly Style[] = [
   { name: "Priya", tight: 0.55, aggro: 0.55, bluff: 0.14, tricky: 0.35, skill: 0.85 },
   { name: "Sam", tight: 0.85, aggro: 0.4, bluff: 0.04, tricky: 0.05, skill: 0.65 },
   { name: "Leo", tight: 0.45, aggro: 0.65, bluff: 0.18, tricky: 0.25, skill: 0.55 },
+  { name: "Nina", tight: 0.6, aggro: 0.35, bluff: 0.08, tricky: 0.4, skill: 0.75 },
+  { name: "Omar", tight: 0.25, aggro: 0.6, bluff: 0.2, tricky: 0.1, skill: 0.45 },
 ];
 
 const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));

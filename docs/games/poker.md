@@ -1,7 +1,7 @@
 # Poker
 
 - **Route:** `/play/poker`
-- **Players:** 1 human against 1–3 computer players, single device
+- **Players:** 1 human against 1–7 computer players, single device
 - **Category:** Strategy
 - **Code:** `src/games/poker/`
 
@@ -22,7 +22,7 @@ No-limit Texas Hold'em against computer players that play like people, not like 
 
 | Option | Values | Default |
 | --- | --- | --- |
-| Opponents | 1, 2, 3 | 2 |
+| Opponents | 1–7 | 2 |
 | Starting chips | 500, 1,000, 2,000 | 1,000 |
 
 Blinds start at 10/20 and rise every 8 hands (`BLINDS` and `HANDS_PER_LEVEL` in `engine.ts`), so every game finishes.
@@ -33,7 +33,7 @@ Blinds start at 10/20 and rise every 8 hands (`BLINDS` and `HANDS_PER_LEVEL` in 
 - **Hand strength:** `equity()` deals the unseen cards out at random 160 (preflop) or 220 (later) times against the number of opponents still in the hand and counts how often the bot wins. It's an estimate, like a person's guess.
 - **Human error:** a random misjudgement is added to the estimate. Less skilled styles misjudge more.
 - **Reading bets:** facing a bet, the estimate is lowered according to the bet size and the number of raises (tighter players respect bets more).
-- **Personality:** six styles (`STYLES`: Rocky, Maya, Jules, Priya, Sam, Leo) with different values for tightness, aggression, bluffing, slow-playing and skill. Each game picks some at random and nudges their numbers with `jitterStyle`, so no two games feel the same. The results screen says how each one played.
+- **Personality:** eight styles (`STYLES`: Rocky, Maya, Jules, Priya, Sam, Leo, Nina, Omar) with different values for tightness, aggression, bluffing, slow-playing and skill. Each game picks some at random and nudges their numbers with `jitterStyle`, so no two games feel the same. The results screen says how each one played.
 - **Decisions:** junk hands are usually folded before the flop (loose players still limp sometimes). After that, a bot calls when its chances beat the price (pot odds), raises strong hands, sometimes checks a monster to set a trap, makes continuation bets after raising before the flop, bluffs more heads-up and in late position, and now and then makes a stubborn call.
 - **Bet sizes:** rough fractions of the pot with some variety, rounded to 5 (25 at higher blinds), going all in when the bet would be most of the stack.
 - **Tilt:** losing a big pot (over 30% of its chips) at a showdown raises a bot's `mood`. A tilted bot plays looser, wilder and bluffs more. Mood fades by a quarter each hand.
@@ -49,6 +49,7 @@ Measured over 4,347 simulated bot-only hands: Sam played 14% of hands, Rocky 24%
 - Your seat shows what you currently have ("Pair of Nines").
 - Sounds: a flip for deals and folds, a tap for checks and calls, a select tone for raises, a fanfare when you win a pot, a buzz when you lose a showdown.
 - On tablet and desktop (`md`+) your seat and the controls sit side by side, and the page uses the `wide` shell.
+- With 4 or more opponents the seats shrink and sit in a 4-column grid, starting with the player on your left.
 
 ## Flow / state machine
 
@@ -68,7 +69,10 @@ None. Styles are in `bot.ts`.
 | `engine.ts` | Table state, blinds, `startHand`, `legal`, `act`, side pots (`buildPots`), showdown, `viewFor` |
 | `bot.ts` | Styles, Monte Carlo `equity`, `decide`, `sizeBet` |
 | `PlayingCard.tsx` | Face-up/face-down card with Lucide suit icons |
-| `Poker.tsx` | Setup, table, controls, hand results, results card |
+| `TableView.tsx` | The table as one player sees it (seats, board, your cards, controls, raise panel, hand result, optional timers) |
+| `text.ts` | Action, deal and result messages; `STACKS`; style labels |
+| `Standings.tsx` | Final chip counts on the results card |
+| `Poker.tsx` | Setup, game flow and results |
 | `index.ts` | Re-export |
 | `src/app/play/poker/page.tsx` | Route |
 
