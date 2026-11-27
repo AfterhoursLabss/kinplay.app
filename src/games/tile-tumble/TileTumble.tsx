@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Circle, CircleHelp, Clover, Diamond, Flame, Flower2, Heart, Moon, RotateCcw, Square, Star, Sun, Trophy, Triangle, type LucideIcon } from "lucide-react";
+import { Flame, RotateCcw, Star, Trophy, type LucideIcon } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import PlayerSetup, { cleanNames } from "@/components/game/PlayerSetup";
@@ -13,21 +13,14 @@ import { track } from "@/lib/analytics";
 import { shuffle } from "@/lib/random";
 import { button, panel } from "@/lib/ui";
 import { useGamePhase } from "@/lib/gamePhase";
+import { faces, sizes } from "./tiles";
+import TileCard from "./TileCard";
+import OnlineButton from "@/components/online/OnlineButton";
+import { clearInvite } from "@/components/online/invite";
+import { useInviteCode } from "@/components/online/useInviteCode";
+import PlayOnline from "./PlayOnline";
 
 interface Tile { id: number; label: string; Icon: LucideIcon; bg: string; matched: boolean }
-
-const faces: { Icon: LucideIcon; label: string; bg: string }[] = [
-  { Icon: Star, label: "star", bg: "#FFD98E" }, { Icon: Heart, label: "heart", bg: "#FFB7C5" },
-  { Icon: Circle, label: "circle", bg: "#A8D8C8" }, { Icon: Triangle, label: "triangle", bg: "#FFCBA4" },
-  { Icon: Square, label: "square", bg: "#C9C1FB" }, { Icon: Diamond, label: "diamond", bg: "#A8D8C8" },
-  { Icon: Moon, label: "moon", bg: "#FFD98E" }, { Icon: Clover, label: "clover", bg: "#FFB7C5" },
-  { Icon: Sun, label: "sun", bg: "#FFCBA4" }, { Icon: Flower2, label: "flower", bg: "#C9C1FB" },
-];
-const sizes = [
-  { name: "Easy", pairs: 6, cols: "grid-cols-3" },
-  { name: "Medium", pairs: 8, cols: "grid-cols-4" },
-  { name: "Hard", pairs: 10, cols: "grid-cols-4" },
-] as const;
 
 function deal(pairs: number): Tile[] {
   const list = shuffle(faces.slice(0, pairs).flatMap((f) => [f, f]));
@@ -45,7 +38,9 @@ export default function TileTumble() {
   const [combo, setCombo] = useState(0);
   const [up, setUp] = useState<number[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useGamePhase(!tiles);
+  const invite = useInviteCode();
+  const [online, setOnline] = useState(false);
+  useGamePhase(!tiles && !online && !invite);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -88,6 +83,8 @@ export default function TileTumble() {
     }
   }
 
+  if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
+
   if (!tiles) {
     return (
       <Enter key="setup" className="grid gap-6">
@@ -99,7 +96,10 @@ export default function TileTumble() {
           <PlayerSetup names={names} onChange={setNames} min={1} max={4} />
           <Segmented label="Board size" options={sizes.map((s) => s.name)} value={size} onChange={setSize} />
         </div>
-        <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Shuffle and play</button>
+        <div className="grid gap-3">
+          <button type="button" className={button("primary", "xl", "w-full")} onClick={() => start()}>Shuffle and play</button>
+          <OnlineButton onClick={() => setOnline(true)} />
+        </div>
       </Enter>
     );
   }
@@ -174,27 +174,7 @@ export default function TileTumble() {
       <div className={`mx-auto grid w-full max-w-sm gap-2.5 ${cfg.cols}`}>
         {tiles.map((t, i) => {
           const shown = t.matched || up.includes(i);
-          return (
-            <motion.button
-              key={t.id} type="button" onClick={() => flip(i)}
-              animate={t.matched ? { scale: [1, 1.12, 1] } : {}} transition={{ duration: 0.3 }}
-              aria-label={shown ? `${t.label}${t.matched ? ", matched" : ""}` : `Tile ${i + 1}, face down`}
-              aria-disabled={t.matched}
-              className={`btn-3d aspect-square rounded-2xl [--depth:4px] [perspective:600px] ${shown ? "[--edge:rgba(41,38,56,0.28)]" : "[--edge:var(--lav-edge)]"} ${t.matched ? "opacity-60" : ""}`}
-            >
-              <span className={`relative block size-full transition-transform duration-300 [transform-style:preserve-3d] motion-reduce:transition-none ${shown ? "[transform:rotateY(180deg)]" : ""}`}>
-                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-lav-strong text-white [backface-visibility:hidden]" aria-hidden="true">
-                  <CircleHelp size={30} strokeWidth={2} />
-                </span>
-                <span
-                  data-face={t.label} style={{ background: t.bg }} aria-hidden="true"
-                  className="absolute inset-0 grid place-items-center rounded-2xl text-night [backface-visibility:hidden] [transform:rotateY(180deg)]"
-                >
-                  <t.Icon size={34} strokeWidth={2} fill="currentColor" fillOpacity={0.15} />
-                </span>
-              </span>
-            </motion.button>
-          );
+          return <TileCard key={t.id} index={i} face={faces.findIndex((f) => f.label === t.label)} shown={shown} matched={t.matched} onFlip={() => flip(i)} />;
         })}
       </div>
     </Enter>

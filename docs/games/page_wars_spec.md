@@ -67,14 +67,15 @@ In a real book, left pages are always even and right pages are always odd. Readi
 - Result: every last digit 0–9 has an equal 10% chance, so Odd and Even are perfectly fair.
 - Use a seedable RNG so games can be replayed and tested.
 
-### 2.6 Defaults that need confirming (implement as configurable options)
-These weren't fully settled. Implement them with the defaults below and expose them in a "House Rules" settings panel:
+### 2.6 Confirmed fixed rules (not configurable)
+- **Dead is dead.** A taken-down character can never be revived or redrawn.
+- **Unlimited shots.** An armed character fires every time its digit comes up.
+- **Shooter picks the target** from the opponent's living characters.
+- **Win** = all of the opponent's characters are dead.
 
-| Option | Default | Alternatives |
-|--------|---------|--------------|
-| Dead characters | Stay dead | Can be redrawn from step 1 |
-| Shots per gun | Unlimited (shoots every time its digit comes up) | One shot, then must redraw gun |
-| Target choice | Shooter chooses | Random enemy |
+### 2.7 Optional house rules (settings panel, off by default)
+| Option | Default | Alternative |
+|--------|---------|-------------|
 | Characters per player | 5 | 3 (quick game: Odd uses 1/3/5, Even uses 0/2/4; other digits = wasted turn) |
 | Bonus turn on own digit | Off | On |
 
