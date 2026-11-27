@@ -5,7 +5,7 @@ import { liveGames, livePlayerRange } from "@/lib/catalogue";
 
 const features: { Icon: LucideIcon; title: string; body: string; bg: string; edge: string }[] = [
   { Icon: Gamepad2, title: "Pick a game", body: "Browse games everyone can enjoy, from quick reflex duels to word bluffing.", bg: "bg-lav-soft", edge: "var(--lav-soft)" },
-  { Icon: Users, title: "Bring your people", body: "Play with friends, cousins and family. Pass one phone around the room.", bg: "bg-pink-soft", edge: "var(--pink-soft)" },
+  { Icon: Users, title: "Bring your people", body: "Play with friends, cousins and family. Pass one phone around, or join online from anywhere.", bg: "bg-pink-soft", edge: "var(--pink-soft)" },
   { Icon: Zap, title: "Start instantly", body: "Click a game and jump right in. Nothing to install, nobody to sign up.", bg: "bg-sun-soft", edge: "var(--sun-soft)" },
 ];
 
@@ -14,7 +14,7 @@ export default function ValueStrip() {
   const facts: { Icon: LucideIcon; text: string }[] = [
     { Icon: Gamepad2, text: `${liveGames.length} games live` },
     { Icon: Users, text: `Up to ${max} players` },
-    { Icon: Smartphone, text: "One phone" },
+    { Icon: Smartphone, text: "One phone or online" },
     { Icon: LockOpen, text: "Free, no sign-up" },
   ];
   return (

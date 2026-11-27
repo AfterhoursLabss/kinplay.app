@@ -84,6 +84,23 @@ export const collections: Collection[] = [
     ],
   },
   {
+    slug: "online-games",
+    heading: "Online games to play with friends",
+    title: "Free Online Games to Play with Friends",
+    description: "Free online games to play with friends on your own phones: Poker, Imposter, Trivia, Four in a Row and more. Join with a code. No sign-up.",
+    keywords: ["online games with friends", "games to play online with friends", "multiplayer games on phone", "play with friends online free", "online party games", "games with a room code"],
+    intro: [
+      "Not in the same room? These free games work online. One person creates a room, everyone else joins with a four-letter code or an invite link, and you all play on your own phones from wherever you are.",
+      "Answer trivia at the same time, find the imposter with typed clues and a secret vote, play poker with private cards, or race each other at Snake and 2048. Some games let you fill empty seats with computer players.",
+    ],
+    games: ["poker", "imposter", "trivia-trail", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "pass-the-bomb", "snakes-and-ladders", "tile-tumble", "fast-fingers", "snake", "2048"],
+    faq: [
+      { q: "How do I play these games online with friends?", a: "Open a game, tap Play online with friends and create a room. Share the four-letter code or the invite link; friends tap Join on their own phones. No account or download is needed." },
+      { q: "Can people in different cities play together?", a: "Yes. Everyone plays on their own phone over the internet, so it works across rooms, cities or countries." },
+      { q: "Can other players see my cards or secret word?", a: "No. Private information such as your poker cards or your Imposter word is only sent to your own phone." },
+    ],
+  },
+  {
     slug: "brain-games",
     heading: "Brain games and puzzles",
     title: "Free Brain Games and Puzzle Games Online",
@@ -121,9 +138,10 @@ export const collectionBySlug = (slug: string) => collections.find((c) => c.slug
 
 /** Questions shown on the home page, and in its FAQ structured data. */
 export const homeFaq: Faq[] = [
-  { q: "What is Kinplay?", a: "Kinplay is a free collection of games to play with friends, cousins and family. Most games run on a single phone that you pass around, so nobody needs an account or a download." },
+  { q: "What is Kinplay?", a: "Kinplay is a free collection of games to play with friends, cousins and family. Pass one phone around, or play online with everyone on their own phone. Nobody needs an account or a download." },
   { q: "Is Kinplay free?", a: "Yes. Every game is free to play, with no sign-up and no in-app purchases." },
-  { q: "Do we each need a phone?", a: "No. The games are made for one shared phone. Pass it around for Imposter, Trivia Trail and Pass the Bomb, or sit side by side for Tic-Tac-Toe, Four in a Row and Fast Fingers." },
+  { q: "Do we each need a phone?", a: "No, but you can. Most games work on one shared phone that you pass around. Almost every game can also be played online: one person makes a room and the others join with a four-letter code on their own phones, from anywhere." },
+  { q: "How do I play online with friends?", a: "Open a game and tap Play online with friends, then Create a room. Share the code or invite link. Friends tap Join and enter their name. No account is needed, and some games let you fill empty seats with computer players." },
   { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048, Hold or Roll and Poker, with more on the way." },
   { q: "What are the best games to play with cousins or family?", a: "Snakes and Ladders, Hold or Roll and the Easy trivia quiz suit all ages. Imposter and Pass the Bomb are great once the group is warmed up." },
 ];
