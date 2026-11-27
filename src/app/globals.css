@@ -126,9 +126,9 @@ body {
  * Section backdrops (components/landing/Backdrop.tsx). The hero sits on static crumpled paper;
  * other sections fade in their own paper pattern as they scroll into view. Textures are grey and patterns use theme tokens, so both themes work.
  */
-:root { --crease-opacity: 0.85; --crease-blend: multiply; --crease-filter: none; }
+:root { --crease-opacity: 0.55; --crease-blend: multiply; --crease-filter: none; }
 /* On dark paper the creases show as soft light lines: invert the texture and screen it. */
-:root[data-theme="dark"] { --crease-opacity: 0.4; --crease-blend: screen; --crease-filter: invert(1); }
+:root[data-theme="dark"] { --crease-opacity: 0.28; --crease-blend: screen; --crease-filter: invert(1); }
 .backdrop-paper {
   background: url("/textures/crumpled-paper.svg") center / 900px 900px repeat;
   opacity: var(--crease-opacity);

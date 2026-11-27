@@ -4,9 +4,13 @@ import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useSpring,
 
 /**
  * A patang flying over the hero. It drifts in the breeze and follows your mouse or finger
- * (anywhere over the hero) on a string from the bottom-right corner, tilting as it is pulled.
+ * (anywhere over the hero) on a string wound from a charkhi (spool) in the hero's bottom-right
+ * corner, tilting as it is pulled.
  * Purely decorative: the layer ignores clicks so the hero stays usable.
  */
+/** Where the charkhi sits, in px from the hero's bottom-right corner. */
+const SPOOL = { right: 20, bottom: 56 };
+
 export default function Kite() {
   const box = useRef<HTMLDivElement>(null);
   const string = useRef<SVGPathElement>(null);
@@ -47,9 +51,9 @@ export default function Kite() {
     const dt = Math.max(1, t - last.current.t);
     vx.set(((kx - last.current.x) / dt) * 1000 * (reduced ? 0 : 1));
     last.current.x = kx; last.current.t = t;
-    // The string: from the flyer's hand (bottom right) up to the kite, sagging in the middle.
+    // The string: from the charkhi in the bottom-right corner up to the kite, sagging in the middle.
     const W = r.width, H = r.height;
-    const ax = W * 0.98, ay = H * 1.02, bx = kx * W, by = ky * H + 36; // the bridle, where the sticks cross
+    const ax = W - SPOOL.right - 30, ay = H - SPOOL.bottom - 34, bx = kx * W, by = ky * H + 36; // the bridle, where the sticks cross
     const mx = (ax + bx) / 2 + 30, my = Math.max(ay, by) - Math.abs(ax - bx) * 0.08 + 40;
     string.current?.setAttribute("d", `M${ax},${ay} Q${mx},${my} ${bx},${by}`);
   });
@@ -61,6 +65,14 @@ export default function Kite() {
     <div ref={box} className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
       <svg className="absolute inset-0 size-full overflow-visible">
         <path ref={string} fill="none" stroke="var(--color-ink)" strokeOpacity="0.35" strokeWidth="1.3" />
+      </svg>
+      {/* The charkhi: a wooden spool with the string wound on it. */}
+      <svg className="absolute size-[60px]" style={{ right: SPOOL.right, bottom: SPOOL.bottom }} viewBox="0 0 60 60">
+        <rect x="27" y="40" width="6" height="20" rx="3" fill="#FFCBA4" stroke="#292638" strokeWidth="2" />
+        <ellipse cx="30" cy="26" rx="22" ry="22" fill="#FFD98E" stroke="#292638" strokeWidth="2.5" />
+        <ellipse cx="30" cy="26" rx="14" ry="14" fill="#FFB7C5" stroke="#292638" strokeWidth="1.5" />
+        {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx="30" cy="26" r={4 + i * 2} fill="none" stroke="#FFF9F3" strokeOpacity="0.55" strokeWidth="0.8" />)}
+        <circle cx="30" cy="26" r="3" fill="#292638" />
       </svg>
       <motion.div className="absolute -ml-[38px] -mt-[8px] w-[76px]" style={{ left, top, rotate: tilt }}>
         <svg viewBox="0 0 60 110" className="w-full drop-shadow-[0_6px_6px_rgba(41,38,56,0.18)]">
