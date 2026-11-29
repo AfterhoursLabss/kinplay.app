@@ -116,7 +116,7 @@ export default function PageWars() {
     setS({ ...s, game: pending });
     setPending(null);
     setMessage(describe(r, s.names));
-    if (r.kind === "build" || r.kind === "armed") sfx.pencil();
+    if (r.kind === "build" || r.kind === "armed" || r.kind === "load") sfx.pencil();
     else if (r.kind === "shoot") sfx.go();
     else sfx.tap();
   }, [s, pending]);
@@ -192,7 +192,7 @@ export default function PageWars() {
                 <li>Flip the book. Even reads the left page, Odd the right page. Only its last digit matters.</li>
                 <li>That digit&apos;s character gets its next part. Head, face, body, hands, legs, then a gun.</li>
                 <li>If that character has already been taken down, your turn is wasted.</li>
-                <li>An armed character fires every time its digit comes up. You pick which of theirs to take down.</li>
+                <li>Once it has a gun, each hit loads one bullet. With 3 loaded, each hit fires one: you pick which of theirs to take down. Empty? Load 3 again.</li>
                 <li>Dead is dead. Take down all of theirs to win.</li>
               </ol>
             </Enter>
@@ -235,7 +235,7 @@ export default function PageWars() {
   const shooter = g.turn;
   const chars = (side: Side) => g.characters.filter((c) => c.owner === side);
   const lastResult = !busy ? g.log[g.log.length - 1] : undefined;
-  const changed = lastResult && (lastResult.kind === "build" || lastResult.kind === "armed") ? lastResult.digit : null;
+  const changed = lastResult && (lastResult.kind === "build" || lastResult.kind === "armed" || lastResult.kind === "load") ? lastResult.digit : null;
   const sheet = (side: Side) => (
     <Sheet
       side={side} name={s.names[side]} characters={chars(side)} active={!over && g.turn === side}
@@ -291,7 +291,7 @@ export default function PageWars() {
             <ol className="mt-1 space-y-0.5 text-sm">
               {log.map((r, i) => (
                 <li key={g.log.length - i}>
-                  p.{r.page}, {r.digit}: {r.kind === "wasted" || r.kind === "dead-character" ? "wasted" : r.kind === "build" ? `${CREW[r.digit].name} ${STAGES[r.newStage].toLowerCase()}` : r.kind === "armed" ? `${CREW[r.digit].name} armed` : r.target !== undefined ? `${CREW[r.digit].name} shot ${CREW[r.target].name}` : `${CREW[r.digit].name} fires`}
+                  p.{r.page}, {r.digit}: {r.kind === "wasted" || r.kind === "dead-character" ? "wasted" : r.kind === "build" ? `${CREW[r.digit].name} ${STAGES[r.newStage].toLowerCase()}` : r.kind === "armed" ? `${CREW[r.digit].name} armed` : r.kind === "load" ? `${CREW[r.digit].name} loads (${r.ammo}/3)` : r.target !== undefined ? `${CREW[r.digit].name} shot ${CREW[r.target].name}` : `${CREW[r.digit].name} fires`}
                 </li>
               ))}
             </ol>

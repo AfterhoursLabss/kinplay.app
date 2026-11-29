@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pickTarget } from "./ai";
 import { BOOK } from "./handbook";
-import { ARMED, applyPage, characterOf, chooseTarget, flip, isGameOver, newGame, pickPage, sideOf, type GameState, type Side } from "./engine";
+import { ARMED, MAGAZINE, applyPage, characterOf, chooseTarget, flip, isGameOver, newGame, pickPage, sideOf, type GameState, type Side } from "./engine";
 
 /** A page ending in `digit` (the engine only cares about the last digit). */
 const pageFor = (digit: number) => 20 + digit;
@@ -38,10 +38,39 @@ test("stages advance one at a time in order and stop at armed", () => {
   }
   assert.deepEqual(kinds, ["build", "build", "build", "build", "build", "armed"]);
   assert.equal(characterOf(s, 7)!.stage, ARMED);
-  // The next 7 is a shot, not another stage.
+  // The next 7 loads a bullet, not another stage.
   s = applyPage(s, pageFor(7));
-  assert.equal(s.phase, "choosing-target");
+  assert.equal(s.phase, "idle");
   assert.equal(characterOf(s, 7)!.stage, ARMED);
+  assert.equal(characterOf(s, 7)!.ammo, 1);
+});
+
+test("a gun loads 3 bullets before it fires, fires 3, then must reload", () => {
+  let s = build(newGame(1), "odd", 7, 6);
+  const hit = () => { if (s.turn !== "odd") s = applyPage(s, pageFor(1)); s = applyPage(s, pageFor(7)); };
+  const loads: string[] = [];
+  for (let i = 1; i <= MAGAZINE; i++) {
+    hit();
+    const r = s.log.at(-1)!;
+    loads.push(r.kind);
+    assert.equal(s.phase, "idle");
+    assert.equal(r.kind === "load" && r.ammo, i);
+  }
+  assert.deepEqual(loads, ["load", "load", "load"]);
+  assert.equal(characterOf(s, 7)!.ready, true);
+  for (const [i, target] of [0, 2, 4].entries()) {
+    hit();
+    const r = s.log.at(-1)!;
+    assert.equal(s.phase, "choosing-target");
+    assert.equal(r.kind === "shoot" && r.left, MAGAZINE - 1 - i);
+    s = chooseTarget(s, target);
+  }
+  // Empty: the next hit loads again.
+  assert.equal(characterOf(s, 7)!.ammo, 0);
+  assert.equal(characterOf(s, 7)!.ready, false);
+  hit();
+  assert.equal(s.log.at(-1)!.kind, "load");
+  assert.equal(characterOf(s, 7)!.kills, 3);
 });
 
 test("the opponent's digit wastes the turn and changes nothing else", () => {
@@ -53,7 +82,7 @@ test("the opponent's digit wastes the turn and changes nothing else", () => {
 });
 
 test("shooting takes down exactly one living enemy; dead characters cannot act", () => {
-  let s = build(newGame(1), "odd", 1, 6);
+  let s = build(newGame(1), "odd", 1, 6 + MAGAZINE);
   s = applyPage(s.turn === "odd" ? s : applyPage(s, pageFor(1)), pageFor(1));
   assert.equal(s.phase, "choosing-target");
   assert.throws(() => chooseTarget(s, 3), /other side/);
@@ -71,7 +100,7 @@ test("shooting takes down exactly one living enemy; dead characters cannot act",
   assert.equal(s.log.at(-1)!.kind, "dead-character");
   assert.equal(characterOf(s, 4)!.alive, false);
   assert.equal(characterOf(s, 4)!.stage, stage);
-  // A dead character cannot be shot again.
+  // A dead character cannot be shot again (the 1 still has 2 bullets).
   s = applyPage(s, pageFor(1));
   assert.throws(() => chooseTarget(s, 4), /already down/);
 });
@@ -79,8 +108,10 @@ test("shooting takes down exactly one living enemy; dead characters cannot act",
 test("win when all five enemies are down", () => {
   let s = build(newGame(1), "odd", 9, 6);
   for (const target of [0, 2, 4, 6, 8]) {
-    if (s.turn !== "odd") s = applyPage(s, pageFor(1));
-    s = applyPage(s, pageFor(9));
+    do {
+      if (s.turn !== "odd") s = applyPage(s, pageFor(1));
+      s = applyPage(s, pageFor(9));
+    } while (s.phase === "idle"); // loading
     assert.equal(s.phase, "choosing-target");
     s = chooseTarget(s, target);
   }
@@ -98,7 +129,7 @@ test("house rule: quick game has 3 characters each and other digits are unused",
   s = applyPage(s, pageFor(6));
   assert.equal(s.log.at(-1)!.kind, "wasted");
   // Three takedowns win a quick game.
-  s = build(s, "odd", 5, 6);
+  s = build(s, "odd", 5, 6 + MAGAZINE);
   for (const t of [0, 2, 4]) {
     if (s.turn !== "odd") s = applyPage(s, pageFor(1));
     s = applyPage(s, pageFor(5));
@@ -111,15 +142,17 @@ test("house rule: bonus turn only after a takedown", () => {
   let s = newGame(1, { quick: false, bonusTurn: true });
   s = applyPage(s, pageFor(3));
   assert.equal(s.turn, "even", "drawing a part passes the turn");
-  // Arm Odd's 1, then shoot: with the rule on, Odd flips again.
-  s = build(s, "odd", 1, 6);
-  if (s.turn !== "odd") s = applyPage(s, pageFor(1));
+  // Arm and load Odd's 1, then shoot: with the rule on, Odd flips again.
+  s = build(s, "odd", 1, 6 + MAGAZINE);
+  assert.equal(s.log.at(-1)!.kind, "load");
+  assert.equal(s.turn, "even", "loading a bullet passes the turn");
+  s = applyPage(s, pageFor(1)); // Even wastes a turn on Odd's 1
   s = applyPage(s, pageFor(1));
   assert.equal(s.phase, "choosing-target");
   s = chooseTarget(s, 0);
   assert.equal(s.turn, "odd", "a takedown keeps the turn");
   // Without the rule the turn always passes after a shot.
-  let plain = build(newGame(1), "odd", 1, 6);
+  let plain = build(newGame(1), "odd", 1, 6 + MAGAZINE);
   if (plain.turn !== "odd") plain = applyPage(plain, pageFor(1));
   plain = chooseTarget(applyPage(plain, pageFor(1)), 0);
   assert.equal(plain.turn, "even");
@@ -173,6 +206,9 @@ test("AI: Normal shoots armed enemies first, then the most drawn; Easy picks any
   let s = newGame(1);
   s = { ...s, turn: "odd", characters: s.characters.map((c) => (c.digit === 6 ? { ...c, stage: 6 } : c.digit === 2 ? { ...c, stage: 4 } : c.digit === 8 ? { ...c, alive: false, stage: 6 } : c)) };
   assert.equal(pickTarget(s, "Normal", Math.random), 6);
+  // A loaded gun is worse than one still loading.
+  const loaded = { ...s, characters: s.characters.map((c) => (c.digit === 0 ? { ...c, stage: 6 as const, ammo: 1, ready: true } : c.digit === 6 ? { ...c, ammo: 2 } : c)) };
+  assert.equal(pickTarget(loaded, "Normal", Math.random), 0);
   s = { ...s, characters: s.characters.map((c) => (c.digit === 6 ? { ...c, alive: false } : c)) };
   assert.equal(pickTarget(s, "Normal", Math.random), 2);
   for (let i = 0; i < 50; i++) assert.ok([0, 2, 4].includes(pickTarget(s, "Easy", Math.random)));
@@ -186,7 +222,11 @@ test("simulation: random games always end with a winner and keep invariants", ()
     let guard = 0;
     while (s.phase !== "game-over") {
       s = s.phase === "choosing-target" ? chooseTarget(s, pickTarget(s, g % 2 ? "Easy" : "Normal", rng)) : flip(s);
-      for (const c of s.characters) assert.ok(c.stage >= 0 && c.stage <= 6);
+      for (const c of s.characters) {
+        assert.ok(c.stage >= 0 && c.stage <= 6);
+        assert.ok((c.ammo ?? 0) >= 0 && (c.ammo ?? 0) <= MAGAZINE);
+        if (c.stage < 6) assert.equal(c.ammo, 0);
+      }
       assert.ok(++guard < 5000, "game too long");
     }
     assert.ok(s.winner === "odd" || s.winner === "even");

@@ -67,7 +67,7 @@ function Match({ room }: { room: Room<PwView, unknown, PwMove, PwState> }) {
     setShown(live);
     setShot(null);
     if (r) setMessage(describe(r, names));
-    if (r?.kind === "build" || r?.kind === "armed") sfx.pencil(); else if (r?.kind === "shoot") sfx.go(); else sfx.tap();
+    if (r?.kind === "build" || r?.kind === "armed" || r?.kind === "load") sfx.pencil(); else if (r?.kind === "shoot") sfx.go(); else sfx.tap();
   }
 
   const now = useNow(!!room.view.deadline);

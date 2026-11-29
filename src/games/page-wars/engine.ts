@@ -3,7 +3,8 @@
  * (0 2 4 6 8), each with one character per digit. Flip the book open and read your own side:
  * Even reads the left page (always even), Odd the right page (always odd). Its last digit picks
  * one of your characters, which gets its next part (head, face, body, hands, legs, gun). Once it
- * has a gun, every later hit on its digit is a shot at one enemy character. A taken-down
+ * has a gun it must load it: each hit on its digit loads one bullet, and with all 3 loaded every
+ * later hit fires one at an enemy character until the gun is empty and must be loaded again. A taken-down
  * character's digit (or, in a quick game, an unused one) wastes the turn. Take down all of
  * theirs to win.
  *
@@ -16,6 +17,8 @@ export type Side = "odd" | "even";
 export type Stage = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export const STAGES = ["", "Head", "Face", "Body", "Hands", "Legs", "Gun"] as const;
 export const ARMED: Stage = 6;
+/** Bullets a gun holds. It must be full before it can fire, and empty before it reloads. */
+export const MAGAZINE = 3;
 
 export const PAGES = 240;
 /** Page 1 is the title page; any page from here up can be the one that counts. */
@@ -31,7 +34,13 @@ export interface HouseRules {
 }
 export const DEFAULT_RULES: HouseRules = { quick: false, bonusTurn: false };
 
-export interface Character { digit: number; owner: Side; stage: Stage; alive: boolean; kills: number }
+export interface Character {
+  digit: number; owner: Side; stage: Stage; alive: boolean; kills: number;
+  /** Bullets in the gun (0 to MAGAZINE). Missing in games saved before bullets existed. */
+  ammo?: number;
+  /** True from the moment the gun is full until its last bullet is fired. */
+  ready?: boolean;
+}
 
 export type FlipResult =
   /** The digit is the opponent's (or nobody's in a quick game): nothing happens. */
@@ -40,8 +49,10 @@ export type FlipResult =
   | { kind: "dead-character"; side: Side; page: number; digit: number }
   | { kind: "build"; side: Side; page: number; digit: number; newStage: Stage }
   | { kind: "armed"; side: Side; page: number; digit: number }
-  /** An armed character fired; `target` is set once the shooter has chosen. */
-  | { kind: "shoot"; side: Side; page: number; digit: number; target?: number };
+  /** An armed character loaded a bullet; `ammo` is how many are in now (MAGAZINE = ready). */
+  | { kind: "load"; side: Side; page: number; digit: number; ammo: number }
+  /** An armed character fired; `left` bullets remain, `target` is set once the shooter has chosen. */
+  | { kind: "shoot"; side: Side; page: number; digit: number; left: number; target?: number };
 
 export interface GameState {
   /** RNG state; advances with every flip. */
@@ -66,7 +77,7 @@ export const lastDigit = (page: number) => page % 10;
 
 export function newGame(seed: number, options: HouseRules = DEFAULT_RULES, first: Side = "odd"): GameState {
   const characters: Character[] = [...digitsOf("odd", options.quick), ...digitsOf("even", options.quick)].map((digit) => ({
-    digit, owner: sideOf(digit), stage: 0, alive: true, kills: 0,
+    digit, owner: sideOf(digit), stage: 0, alive: true, kills: 0, ammo: 0, ready: false,
   }));
   return { seed, options: { ...options }, turn: first, characters, log: [], phase: "idle", page: null, winner: null, flips: 0 };
 }
@@ -116,8 +127,17 @@ export function applyPage(s: GameState, page: number): GameState {
     const result: FlipResult = newStage === ARMED ? { kind: "armed", side, page, digit } : { kind: "build", side, page, digit, newStage };
     return { ...pass(result), characters };
   }
-  // Armed: fire. The shooter now picks a target (there is always one: otherwise the game is over).
-  return { ...base, log: [...s.log, { kind: "shoot", side, page, digit }], phase: "choosing-target" };
+  const ammo = ch.ammo ?? 0;
+  if (!ch.ready) {
+    // Loading: one bullet per hit until the gun is full.
+    const loaded = ammo + 1;
+    const characters = s.characters.map((c) => (c.digit === digit ? { ...c, ammo: loaded, ready: loaded >= MAGAZINE } : c));
+    return { ...pass({ kind: "load", side, page, digit, ammo: loaded }), characters };
+  }
+  // Full gun: fire one bullet. The shooter now picks a target (there is always one: otherwise the game is over).
+  const left = ammo - 1;
+  const characters = s.characters.map((c) => (c.digit === digit ? { ...c, ammo: left, ready: left > 0 } : c));
+  return { ...base, characters, log: [...s.log, { kind: "shoot", side, page, digit, left }], phase: "choosing-target" };
 }
 
 /** The shooter takes down one living enemy character. */

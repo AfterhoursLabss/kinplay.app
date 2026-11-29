@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Crosshair } from "lucide-react";
 import { CREW } from "./crew";
 import Doodle from "./Doodle";
-import { STAGES, type Character, type Side } from "./engine";
+import { ARMED, MAGAZINE, STAGES, type Character, type Side } from "./engine";
 
 const hand = "font-[family-name:var(--font-kalam)]";
 
@@ -62,15 +62,15 @@ export default function Sheet({ side, name, characters, active, targeting = fals
             <>
               <Doodle digit={c.digit} stage={c.stage} alive={c.alive} instant={instant} className="w-full" />
               <span className="block text-center text-base font-bold leading-none">{c.digit}</span>
-              <span className="block h-4 text-center text-xs leading-4 text-muted" aria-label={c.kills ? `${c.kills} takedowns` : undefined}>
-                {c.alive ? (c.stage === 6 ? "|".repeat(c.kills) || "armed" : c.stage ? STAGES[c.stage].toLowerCase() : "") : "out"}
-              </span>
+              {c.alive && c.stage === ARMED ? <Bullets c={c} /> : (
+                <span className="block h-4 text-center text-xs leading-4 text-muted">{c.alive ? (c.stage ? STAGES[c.stage].toLowerCase() : "") : "out"}</span>
+              )}
             </>
           );
           return (
             <li key={c.digit} className={`relative rounded-lg transition-colors ${changed === c.digit ? "bg-sun-soft" : ""}`}>
               {changed === c.digit && (
-                <motion.span key={`new-${c.digit}-${c.stage}`} className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -rotate-6 rounded-full bg-sun px-1.5 text-xs font-bold text-night"
+                <motion.span key={`new-${c.digit}-${c.stage}-${c.ammo ?? 0}`} className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -rotate-6 rounded-full bg-sun px-1.5 text-xs font-bold text-night"
                   initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }} transition={{ duration: 0.4 }}>new!</motion.span>
               )}
               {pickable ? (
@@ -112,5 +112,22 @@ export default function Sheet({ side, name, characters, active, targeting = fals
         </motion.div>
       )}
     </section>
+  );
+}
+
+/**
+ * An armed character's gun: three bullet dots, hollow while loading and filled red once the gun
+ * is full and firing, plus a tally mark per takedown.
+ */
+function Bullets({ c }: { c: Character }) {
+  const ammo = c.ammo ?? 0;
+  const label = c.ready ? `${ammo} of ${MAGAZINE} bullets left` : `${ammo} of ${MAGAZINE} bullets loaded`;
+  return (
+    <span className="flex h-4 items-center justify-center gap-1" role="img" aria-label={`${label}${c.kills ? `, ${c.kills} takedowns` : ""}`}>
+      {Array.from({ length: MAGAZINE }, (_, i) => (
+        <span key={i} className={`size-2 rounded-full border-[1.5px] ${i < ammo ? (c.ready ? "border-suit-red bg-suit-red" : "border-ink bg-ink") : "border-muted"}`} />
+      ))}
+      {c.kills > 0 && <span className="ml-0.5 text-xs leading-none text-muted">{"|".repeat(c.kills)}</span>}
+    </span>
   );
 }

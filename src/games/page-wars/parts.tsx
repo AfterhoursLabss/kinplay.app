@@ -1,6 +1,6 @@
 "use client";
 import { CREW } from "./crew";
-import { STAGES, type FlipResult, type Side } from "./engine";
+import { MAGAZINE, STAGES, type FlipResult, type Side } from "./engine";
 import { kalam } from "./font";
 
 /** Tailwind class for the notebook handwriting font. */
@@ -19,8 +19,16 @@ export function describe(r: FlipResult, names: Record<Side, string>) {
       : `Page ${r.page} ends in ${r.digit}. That's ${poss(them)} number (${r.digit % 2 ? "odd" : "even"}), so ${poss(names[r.side])} turn is wasted.`;
     case "dead-character": return `Page ${r.page} ends in ${r.digit}, but ${ch(r.digit)} is already down. Turn wasted.`;
     case "build": return `${head} ${ch(r.digit)} gets a ${STAGES[r.newStage].toLowerCase()}!`;
-    case "armed": return `${head} ${ch(r.digit)} gets a gun. Armed!`;
-    case "shoot": return r.target === undefined ? `${head} ${ch(r.digit)} fires! ${names[r.side] === "You" ? "Choose" : `${names[r.side]}, choose`} a target.` : `${head} ${ch(r.digit)} took down ${ch(r.target)}. Pew!`;
+    case "armed": return `${head} ${ch(r.digit)} gets a gun. Now load ${MAGAZINE} bullets!`;
+    case "load": return r.ammo >= MAGAZINE
+      ? `${head} ${ch(r.digit)} loads the last bullet. Ready to fire!`
+      : `${head} ${ch(r.digit)} loads a bullet (${r.ammo} of ${MAGAZINE}).`;
+    case "shoot": {
+      const left = r.left ? `${r.left} bullet${r.left === 1 ? "" : "s"} left.` : "Out of bullets, load again.";
+      return r.target === undefined
+        ? `${head} ${ch(r.digit)} fires! ${names[r.side] === "You" ? "Choose" : `${names[r.side]}, choose`} a target.`
+        : `${head} ${ch(r.digit)} took down ${ch(r.target)}. Pew! ${left}`;
+    }
   }
 }
 
