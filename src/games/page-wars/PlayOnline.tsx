@@ -112,7 +112,7 @@ function Match({ room }: { room: Room<PwView, unknown, PwMove, PwState> }) {
         </p>
         <Book page={live.page} flipKey={live.flips} onSettled={settled} onFlipRequest={() => room.send({ t: "flip", flips: live.flips })} disabled={!myTurn || g.phase !== "idle"} />
         <div className={`mx-auto mt-6 w-full max-w-xl rounded-sm bg-sun-soft px-4 py-2 text-center text-lg leading-snug ${hand}`} aria-live="polite">{flipping ? "…" : message}</div>
-        <button type="button" className={button("primary", "xl", "mx-auto w-full max-w-xs")} disabled={!myTurn || g.phase !== "idle"} onClick={() => { sfx.tap(); room.send({ t: "flip", flips: live.flips }); }}>Flip!</button>
+        <button type="button" className={button(g.turn === "odd" ? "primary" : "pink", "xl", "mx-auto w-full max-w-xs transition-colors")} disabled={!myTurn || g.phase !== "idle"} onClick={() => { sfx.tap(); room.send({ t: "flip", flips: live.flips }); }}>Flip!</button>
         <div className="grid gap-4 lg:grid-cols-2">{sheet(me === "even" ? "even" : "odd")}{sheet(me === "even" ? "odd" : "even")}</div>
       </div>
     </Desk>

@@ -277,7 +277,8 @@ export default function PageWars() {
         <div className={`mx-auto mt-6 w-full max-w-xl rounded-sm bg-sun-soft px-4 py-2 text-center text-lg leading-snug shadow-[0_6px_12px_-8px_rgba(41,38,56,0.5)] ${hand}`} aria-live="polite">
           {busy ? "…" : message}
         </div>
-        <button type="button" className={button("primary", "xl", "mx-auto w-full max-w-xs")} disabled={busy || aiTurn || g.phase !== "idle"} onClick={flipNow}>
+        {/* The button wears the colour of the side whose turn it is: lavender for Odd, pink for Even. */}
+        <button type="button" className={button(g.turn === "odd" ? "primary" : "pink", "xl", "mx-auto w-full max-w-xs transition-colors")} disabled={busy || aiTurn || g.phase !== "idle"} onClick={flipNow}>
           Flip!
         </button>
         <p className="-mt-2 hidden text-center text-sm text-muted [@media(pointer:fine)]:block">Space or Enter flips too. Tap the book on a phone.</p>

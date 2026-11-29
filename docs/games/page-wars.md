@@ -14,7 +14,7 @@ The notebook game from the last bench. One player is **Odd** (1 3 5 7 9), the ot
 
 1. On the cover tap **Play** (or **Continue the last game**, **House rules**, **How to play**, **Play online with friends**).
 2. Choose **Pass & play** or **Vs computer** (Easy or Normal), names, and who is Odd (**Coin toss** by default). Odd flips first.
-3. Tap **Flip!**, tap the book, or press Space/Enter. The book opens with a riffle; your page (left for Even, right for Odd) gets a pencil circle, its last digit pulses, and the other page dims.
+3. Tap **Flip!** (lavender on Odd's turn, pink on Even's, matching each side's tape), tap the book, or press Space/Enter. The book opens with a riffle; your page (left for Even, right for Odd) gets a pencil circle, its last digit pulses, and the other page dims.
 4. That digit's character draws its next part in pencil (head, face, body, hands, legs, gun). A taken-down character's digit (or, in a quick game, an unused one) wastes the turn.
 5. An armed character loads one bullet per hit (shown as three dots under it). With all 3 loaded it fires on each hit: the other side's living characters get a crosshair. Tap one (or use the arrow keys and Enter). It's hit with a dashed pencil shot and "PEW!", scribbled out, and its face turns X_X.
 6. Take down all of the other side's characters to win: the winner's sheet gets an "Excellent!" teacher stamp and a gold star, and the school bell rings.
