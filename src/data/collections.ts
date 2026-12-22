@@ -45,7 +45,7 @@ export const collections: Collection[] = [
       "Family gatherings are better with a game everyone can join. These free games are easy to learn, work for all ages and need only one phone, so cousins, parents and grandparents can all take a turn.",
       "Start with Snakes and Ladders or Hold or Roll for a relaxed game, try the Easy trivia quiz for mixed ages, or pick Imposter when the group is ready for some bluffing.",
     ],
-    games: ["ludo", "snakes-and-ladders", "dots-and-boxes", "chain-reaction", "trivia-trail", "hold-or-roll", "imposter", "pass-the-bomb", "tile-tumble"],
+    games: ["ludo", "uno", "snakes-and-ladders", "dots-and-boxes", "chain-reaction", "trivia-trail", "hold-or-roll", "imposter", "pass-the-bomb", "tile-tumble"],
     faq: [
       { q: "What games can cousins play together on one phone?", a: "Snakes and Ladders (2 to 4 players), Trivia Trail (1 to 8), Imposter (3 to 12) and Pass the Bomb (2 to 12) all work by passing a single phone around." },
       { q: "Are there games for young children?", a: "Snakes and Ladders, Tile Tumble and the Easy level of Trivia Trail are simple enough for young children to play with a grown-up." },
@@ -93,7 +93,7 @@ export const collections: Collection[] = [
       "Not in the same room? These free games work online. One person creates a room, everyone else joins with a four-letter code or an invite link, and you all play on your own phones from wherever you are.",
       "Answer trivia at the same time, find the imposter with typed clues and a secret vote, play poker with private cards, or race each other at Snake and 2048. Some games let you fill empty seats with computer players.",
     ],
-    games: ["poker", "ludo", "bingo", "dots-and-boxes", "chain-reaction", "imposter", "trivia-trail", "page-wars", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "pass-the-bomb", "snakes-and-ladders", "tile-tumble", "fast-fingers", "snake", "2048"],
+    games: ["poker", "uno", "ludo", "bingo", "dots-and-boxes", "chain-reaction", "imposter", "trivia-trail", "page-wars", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "pass-the-bomb", "snakes-and-ladders", "tile-tumble", "fast-fingers", "snake", "2048"],
     faq: [
       { q: "How do I play these games online with friends?", a: "Open a game, tap Play online with friends and create a room. Share the four-letter code or the invite link; friends tap Join on their own phones. No account or download is needed." },
       { q: "Can people in different cities play together?", a: "Yes. Everyone plays on their own phone over the internet, so it works across rooms, cities or countries." },
@@ -126,7 +126,7 @@ export const collections: Collection[] = [
       "Playing solo? These free games are made for one. Chase a high score in Snake and 2048, earn stars in the Tile Tumble memory game, or quiz yourself in Trivia Trail.",
       "There is nothing to install and no account to make. Your best scores are saved on your device.",
     ],
-    games: ["snake", "2048", "poker", "tile-tumble", "trivia-trail", "tic-tac-toe", "four-in-a-row", "bingo", "dots-and-boxes", "chain-reaction"],
+    games: ["snake", "2048", "poker", "tile-tumble", "trivia-trail", "tic-tac-toe", "four-in-a-row", "bingo", "dots-and-boxes", "chain-reaction", "uno"],
     faq: [
       { q: "What games can I play alone?", a: "Snake, 2048, Tile Tumble, Trivia Trail, and Poker, Tic-Tac-Toe and Four in a Row against the computer." },
       { q: "Do I need to create an account to play?", a: "No. Kinplay games are free with no sign-up." },
@@ -142,6 +142,6 @@ export const homeFaq: Faq[] = [
   { q: "Is Kinplay free?", a: "Yes. Every game is free to play, with no sign-up and no in-app purchases." },
   { q: "Do we each need a phone?", a: "No, but you can. Most games work on one shared phone that you pass around. Almost every game can also be played online: one person makes a room and the others join with a four-letter code on their own phones, from anywhere." },
   { q: "How do I play online with friends?", a: "Open a game and tap Play online with friends, then Create a room. Share the code or invite link. Friends tap Join and enter their name. No account is needed, and some games let you fill empty seats with computer players." },
-  { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048, Hold or Roll, Bingo, Dots and Boxes, Chain Reaction and Poker, with more on the way." },
+  { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048, Hold or Roll, Bingo, Dots and Boxes, Chain Reaction, UNO and Poker, with more on the way." },
   { q: "What are the best games to play with cousins or family?", a: "Snakes and Ladders, Hold or Roll and the Easy trivia quiz suit all ages. Imposter and Pass the Bomb are great once the group is warmed up." },
 ];

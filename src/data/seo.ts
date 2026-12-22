@@ -275,6 +275,35 @@ export const gameSeo: Record<string, GameSeo> = {
     related: ["dots-and-boxes", "ludo", "four-in-a-row"],
   },
 
+  uno: {
+    title: "UNO Online with Stacking: Friends or Bots",
+    description: "Play UNO free online with stacking. Pass on the +2s and +4s, call UNO and empty your hand first. Play three bots or 2 to 10 friends with a code.",
+    aka: ["Uno card game", "Crazy Eights style game", "Colour card game"],
+    keywords: ["uno", "uno online", "uno with friends", "uno with stacking", "uno multiplayer", "play uno online free", "uno against bots", "card games with friends"],
+    intro:
+      "Match the top card by colour, number or symbol and be the first to empty your hand. This version of UNO has stacking: answer a +2 with another +2 or a +4, and the whole pile lands on the first player who can't or won't add to it. Call UNO when you are down to one card, or someone will catch you. The game goes on for 2nd, 3rd and every place down to the loser. Play against three Easy, Medium or Hard bots, or make a room for 2 to 10 friends, each on their own phone. Kinplay is a fan-made site and is not connected to the makers of the UNO card game.",
+    howTo: [
+      "Choose Play with bot and a level, or Play with friends and create or join a room. Friends tap Ready, then the host taps Start.",
+      "On your turn, tap a raised card to play it, or tap Draw. If the card you draw fits, you can play it at once.",
+      "When a +2 or +4 is played on you, stack another one or draw the whole stack and miss your turn.",
+      "Tap UNO just before or just after playing your second-last card.",
+      "If someone forgets, tap Catch before the next player acts and they draw 2 cards.",
+    ],
+    tips: [
+      "Keep a +2 or +4 in your hand, so you have an answer when a stack comes round.",
+      "Save Wild cards for the end, when nothing else fits.",
+      "Watch the card counts and hit the next player when they are nearly out.",
+    ],
+    faq: [
+      { q: "How many players can play?", a: "2 to 10 friends online, each on their own phone, or just you against three bots." },
+      { q: "How does stacking work?", a: "A +2 can be answered with a +2 of any colour or a +4. A +4 can only be answered with a +4. Whoever doesn't add a card draws the total and misses their turn." },
+      { q: "What happens if I forget to call UNO?", a: "Any other player can tap Catch until the next player acts, and you draw 2 cards." },
+      { q: "Can other players see my cards?", a: "No. Your cards are only sent to your own phone. Others see how many you hold." },
+      { q: "Is there a time limit?", a: "Only with friends: 15 seconds a turn, including choosing a colour. After that the game plays the turn for you." },
+    ],
+    related: ["poker", "bingo", "ludo"],
+  },
+
   "snakes-and-ladders": {
     title: "Snakes and Ladders: Play Free Online",
     description: "Play Snakes and Ladders free with 2-4 players on one phone. Roll a 3D die, climb ladders, dodge snakes and race to 100. Saanp Seedhi online.",

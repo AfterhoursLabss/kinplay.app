@@ -241,6 +241,28 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="38" cy="56" r="10" fill={C.lav} /><circle cx="44" cy="150" r="7" fill={C.ink} /><circle cx="284" cy="44" r="12" fill={C.peach} />
       </>);
     }
+    case "uno": {
+      // A fan of four cards, one of them wild, and a +4 stack badge.
+      const cards: [number, number, number, string, string][] = [[-24, 92, 112, "#FFCBD5", "7"], [-8, 138, 98, "#FFE3A3", "+2"], [8, 184, 98, "#A8D8C8", "4"]];
+      return (<>
+        <ellipse cx="160" cy="180" rx="130" ry="12" fill={C.white} opacity=".7" />
+        {cards.map(([r, x, y, fill, l]) => (
+          <g key={l} transform={`rotate(${r} ${x} ${y})`}>
+            <rect x={x - 38} y={y - 56} width="76" height="112" rx="13" fill={fill} stroke={C.ink} strokeWidth="4" />
+            <rect x={x - 27} y={y - 33} width="54" height="66" rx="11" fill={C.white} />
+            <text x={x} y={y + 13} textAnchor="middle" fontSize="36" fontWeight="800" fill={C.ink}>{l}</text>
+          </g>
+        ))}
+        <g transform="rotate(24 230 112)">
+          <rect x="192" y="56" width="76" height="112" rx="13" fill={C.ink} stroke={C.ink} strokeWidth="4" />
+          <path d="M203 112 V90 a11 11 0 0 1 11 -11 H230 V112z" fill={C.pink} /><path d="M230 79 H246 a11 11 0 0 1 11 11 V112 H230z" fill={C.sun} />
+          <path d="M257 112 V134 a11 11 0 0 1 -11 11 H230 V112z" fill={C.mint} /><path d="M230 145 H214 a11 11 0 0 1 -11 -11 V112 H230z" fill={C.lav} />
+        </g>
+        <circle cx="274" cy="42" r="25" fill={C.pink} stroke={C.ink} strokeWidth="4" />
+        <text x="273" y="51" textAnchor="middle" fontSize="25" fontWeight="800" fill={C.ink}>+4</text>
+        <circle cx="38" cy="46" r="11" fill={C.lav} /><circle cx="52" cy="160" r="7" fill={C.ink} />
+      </>);
+    }
     case "ludo": {
       // A small four-sided board: cell (c, r) of a 15 x 15 grid starting at (88, 28), 9.6 units a square.
       const u = 9.6, ox = 88, oy = 28;

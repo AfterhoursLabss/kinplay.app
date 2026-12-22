@@ -26,6 +26,7 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | Bingo | `/play/bingo` | 1 vs a bot, or 2–5 online | [games/bingo.md](games/bingo.md) |
 | Dots and Boxes | `/play/dots-and-boxes` | 1 vs a bot, 2–6 on one phone, or 2–6 online | [games/dots-and-boxes.md](games/dots-and-boxes.md) |
 | Chain Reaction | `/play/chain-reaction` | 1 vs a bot, 2–8 on one phone, or 2–8 online | [games/chain-reaction.md](games/chain-reaction.md) |
+| UNO | `/play/uno` | 1 vs three bots, or 2–10 online | [games/uno.md](games/uno.md) |
 | Snakes & Ladders | `/play/snakes-and-ladders` | 2–4 | [games/snakes-and-ladders.md](games/snakes-and-ladders.md) |
 | Four in a Row | `/play/four-in-a-row` | 1–2 | [games/four-in-a-row.md](games/four-in-a-row.md) |
 | Tic-Tac-Toe | `/play/tic-tac-toe` | 1–2 | [games/tic-tac-toe.md](games/tic-tac-toe.md) |
