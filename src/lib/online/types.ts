@@ -42,4 +42,6 @@ export interface OnlineGame<S, M, O extends object = Record<string, never>, V = 
   over(s: S): boolean;
   /** Whether to shuffle seats at the start (default true). */
   shuffleSeats?: boolean;
+  /** Keep taking moves and running timers after the game is over, for a "Play again" inside the room (Bingo). */
+  rematch?: boolean;
 }

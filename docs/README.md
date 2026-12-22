@@ -23,6 +23,7 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | Tile Tumble | `/play/tile-tumble` | 1–4 | [games/tile-tumble.md](games/tile-tumble.md) |
 | Snake | `/play/snake` | 1 | [games/snake.md](games/snake.md) |
 | Ludo | `/play/ludo` | 2–6: vs 1–5 bots, on one phone, or online | [games/ludo.md](games/ludo.md) |
+| Bingo | `/play/bingo` | 1 vs a bot, or 2–5 online | [games/bingo.md](games/bingo.md) |
 | Snakes & Ladders | `/play/snakes-and-ladders` | 2–4 | [games/snakes-and-ladders.md](games/snakes-and-ladders.md) |
 | Four in a Row | `/play/four-in-a-row` | 1–2 | [games/four-in-a-row.md](games/four-in-a-row.md) |
 | Tic-Tac-Toe | `/play/tic-tac-toe` | 1–2 | [games/tic-tac-toe.md](games/tic-tac-toe.md) |

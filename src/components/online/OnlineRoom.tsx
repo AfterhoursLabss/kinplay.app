@@ -106,7 +106,14 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   // Tell analytics once when a hosted game finishes.
   const ended = useRef(false);
   useEffect(() => {
-    if (!pub?.over || !isHost || ended.current) return;
+    if (!pub || !isHost) return;
+    if (!pub.over) {
+      // The same room started another game by itself (games with `rematch`).
+      if (ended.current) track("game_start", { game_id: game.id, replay: true, mode: "online", players: pub.seats.filter((s) => s.uid).length, bots: pub.seats.filter((s) => !s.uid).length });
+      ended.current = false;
+      return;
+    }
+    if (ended.current) return;
     ended.current = true;
     track("game_end", { game_id: game.id, mode: "online", players: pub.seats.filter((s) => s.uid).length, bots: pub.seats.filter((s) => !s.uid).length });
   }, [pub, isHost, game.id]);

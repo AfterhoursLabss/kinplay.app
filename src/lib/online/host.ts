@@ -70,6 +70,9 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
     this.unsub = null;
   }
 
+  /** Over for good: no more moves or timers. */
+  private finished = (s: S) => this.game.over(s) && !this.game.rematch;
+
   private clear() { this.timers.forEach(clearTimeout); this.timers = []; }
 
   private listen() {
@@ -79,7 +82,7 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
       if (!this.st || !intent || this.lastNonce.get(uid) === intent.n) return;
       this.lastNonce.set(uid, intent.n);
       const seat = this.st.seats.findIndex((x) => x.uid === uid);
-      if (seat < 0 || this.game.over(this.st.s)) return;
+      if (seat < 0 || this.finished(this.st.s)) return;
       let next: S | null = null;
       try { next = this.game.move(this.st.s, seat, intent.m as M, this.ctx()); } catch { next = null; }
       this.commit(next);
@@ -96,7 +99,7 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
   private schedule() {
     this.clear();
     const st = this.st;
-    if (!st || this.game.over(st.s)) return;
+    if (!st || this.finished(st.s)) return;
     const version = st.version;
     let timers: ReturnType<typeof this.game.timers> = [];
     try { timers = this.game.timers(st.s, this.ctx()); } catch (e) { console.error("online timers", e); }

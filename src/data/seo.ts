@@ -189,6 +189,35 @@ export const gameSeo: Record<string, GameSeo> = {
     related: ["snakes-and-ladders", "hold-or-roll", "poker"],
   },
 
+  bingo: {
+    title: "Bingo Online: Play Free with Friends or a Bot",
+    description: "Play the classic notebook Bingo free: arrange 1 to 25, take turns calling numbers and cut B-I-N-G-O. Play a bot or 2 to 5 friends online.",
+    aka: ["BINGO number game", "Notebook Bingo", "1 to 25 Bingo", "School Bingo"],
+    keywords: ["bingo", "bingo online", "bingo game with friends", "bingo number game", "1 to 25 bingo", "play bingo online free", "two player bingo", "bingo multiplayer"],
+    intro:
+      "This is the Bingo you played on the last page of a notebook. Fill a grid with the numbers 1 to 25 in any order you like, then take turns calling a number that everyone strikes off. Every full row, column or diagonal cuts one letter of B-I-N-G-O, and the first player to cut them all and press the BINGO button wins. Play one against one with an Easy, Medium or Hard bot, or make a room for 2 to 5 friends, each on their own phone. With more players the grid grows up to 8 by 8 and the word gets longer: WINNER, VICTORY or CHAMPION.",
+    howTo: [
+      "Choose Play with bot and a level, or Play with friends and create or join a room.",
+      "Tap the empty squares to place 1, 2, 3 and so on, or tap Shuffle. Then tap Ready.",
+      "On your turn, tap a number on your grid to call it.",
+      "When someone else calls a number, find it on your own grid and tap it to strike it.",
+      "Each full row, column or diagonal cuts a letter. Cut them all, then press BINGO before anyone else.",
+    ],
+    tips: [
+      "Call numbers that sit on several of your lines at once, such as the middle square and the diagonals.",
+      "Everyone strikes the number you call, so watch for how fast the game is moving.",
+      "Cutting the last letter is not enough. You only win when you press BINGO.",
+    ],
+    faq: [
+      { q: "How many players can play Bingo?", a: "2 to 5 friends online, each on their own phone, or just you against a bot." },
+      { q: "How big is the grid?", a: "Two players use a 5 by 5 grid with 1 to 25. Three players use 6 by 6, four use 7 by 7 and five use 8 by 8, with a longer word to cut each time." },
+      { q: "Can other players see my grid?", a: "No. Your grid is only sent to your own phone, and the bot never looks at it either." },
+      { q: "What if two players finish on the same number?", a: "Both see the BINGO button, and whoever presses it first wins." },
+      { q: "Is there a time limit?", a: "Only with friends: 60 to 150 seconds to arrange your grid, 15 seconds to call a number and 10 seconds to strike it. There are no timers against the bot." },
+    ],
+    related: ["ludo", "tic-tac-toe", "tile-tumble"],
+  },
+
   "snakes-and-ladders": {
     title: "Snakes and Ladders: Play Free Online",
     description: "Play Snakes and Ladders free with 2-4 players on one phone. Roll a 3D die, climb ladders, dodge snakes and race to 100. Saanp Seedhi online.",

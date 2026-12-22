@@ -163,6 +163,30 @@ function Scene({ art }: { art: ArtKind }) {
           </g>
         ))}
       </>);
+    case "bingo": {
+      // A tilted number grid with one struck row, and a called-number ball.
+      const nums = [7, 21, 3, 16, 12, 9, 25, 1, 5, 14, 19, 8, 22, 2, 11, 24];
+      return (<>
+        <g transform="rotate(-6 140 104)">
+          <rect x="70" y="30" width="148" height="148" rx="18" fill={C.white} stroke={C.ink} strokeWidth="4" />
+          {nums.map((n, i) => {
+            const x = 80 + (i % 4) * 33, y = 40 + Math.floor(i / 4) * 33, hit = Math.floor(i / 4) === 1 || n === 3 || n === 24;
+            return (
+              <g key={n}>
+                <rect x={x} y={y} width="29" height="29" rx="7" fill={hit ? C.mint : "#FFF9F3"} stroke={C.ink} strokeWidth="2" />
+                <text x={x + 14.5} y={y + 20} textAnchor="middle" fontSize="15" fontWeight="800" fill={C.ink}>{n}</text>
+              </g>
+            );
+          })}
+          <path d="M84 87.5 H205" stroke={C.lav} strokeWidth="6" strokeLinecap="round" opacity=".85" />
+        </g>
+        <circle cx="256" cy="66" r="32" fill={C.sun} stroke={C.ink} strokeWidth="4" />
+        <circle cx="256" cy="66" r="20" fill={C.white} stroke={C.ink} strokeWidth="2.5" />
+        <text x="256" y="74" textAnchor="middle" fontSize="22" fontWeight="800" fill={C.ink}>25</text>
+        <g transform="rotate(8 262 142)"><rect x="242" y="122" width="40" height="40" rx="11" fill={C.pink} stroke={C.ink} strokeWidth="3" /><text x="262" y="151" textAnchor="middle" fontSize="25" fontWeight="800" fill={C.ink}>B</text></g>
+        <circle cx="40" cy="60" r="10" fill={C.peach} /><circle cx="44" cy="156" r="7" fill={C.ink} />
+      </>);
+    }
     case "ludo": {
       // A small four-sided board: cell (c, r) of a 15 x 15 grid starting at (88, 28), 9.6 units a square.
       const u = 9.6, ox = 88, oy = 28;

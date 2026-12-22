@@ -23,7 +23,7 @@ Every online game uses the same pieces:
 | Game contract | `src/lib/online/types.ts` | `OnlineGame`: `start`, `move`, `view` (public), `secret` (per player), `timers`, `over`, seat and computer-player limits, lobby settings |
 | Rooms | `src/lib/online/rooms.ts` | Firebase sign-in, create/join by code, reads and writes |
 | Host | `src/lib/online/host.ts` | `RoomHost` runs a game on the room creator's phone: applies moves, fires timers, publishes views |
-| Screens | `src/components/online/OnlineRoom.tsx` | Name and code, lobby (players, computer players, settings, start), room bar, back to lobby. With `seatTarget(opts)` the room has a fixed size chosen in the lobby settings: joins stop at that size and the host's phone starts the game by itself once it is full and everyone is online (Ludo) |
+| Screens | `src/components/online/OnlineRoom.tsx` | Name and code, lobby (players, computer players, settings, start), room bar, back to lobby. With `seatTarget(opts)` the room has a fixed size chosen in the lobby settings: joins stop at that size and the host's phone starts the game by itself once it is full and everyone is online (Ludo, Bingo) |
 | Setup button | `src/components/online/OnlineButton.tsx` | "Play online with friends" under each game's Start button |
 | Invite links | `src/components/online/useInviteCode.ts`, `invite.ts` | Reads and clears `?room=CODE` |
 | Races | `src/lib/online/race.ts`, `src/components/online/RaceRoom.tsx` | `raceGame()`: everyone plays their own board from the same seed against the clock, with a 3-2-1 countdown, live leaderboard and standings. A game supports it by taking an optional `race` prop (`seed`, `onProgress(score, done)`) |
@@ -40,6 +40,7 @@ RoomHost(game) ─────────────────────�
 - **Timers** (computer moves, turn timeouts, countdowns, "next round") come from `game.timers(state)`. They are recomputed after every change, so they survive a host reload. Deadlines are stored in server time; each phone converts with `.info/serverTimeOffset` (`room.local()`).
 - **Away players:** seats whose phone dropped off or who left are passed to the game as `ctx.away`, so it can shorten their turn.
 - **Host reload:** the full state is saved in `secret`. Coming back to the room (same browser, same code) carries on.
+- **Play again in the room:** a game that sets `rematch: true` keeps getting moves and timers after `over`, so it can collect "Play again" taps and start its next round with only those players (Bingo). Other games go back to the lobby.
 - **Host gone:** the game pauses for everyone. There is no host hand-over yet.
 - A code typed into the wrong game says which game it belongs to, with a link.
 
