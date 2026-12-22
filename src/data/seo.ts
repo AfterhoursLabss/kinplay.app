@@ -197,7 +197,7 @@ export const gameSeo: Record<string, GameSeo> = {
     intro:
       "This is the Bingo you played on the last page of a notebook. Fill a grid with the numbers 1 to 25 in any order you like, then take turns calling a number that everyone strikes off. Every full row, column or diagonal cuts one letter of B-I-N-G-O, and the first player to cut them all and press the BINGO button wins. Play one against one with an Easy, Medium or Hard bot, or make a room for 2 to 5 friends, each on their own phone. With more players the grid grows up to 8 by 8 and the word gets longer: WINNER, VICTORY or CHAMPION.",
     howTo: [
-      "Choose Play with bot and a level, or Play with friends and create or join a room.",
+      "Choose Play with bot and a level, or Play with friends and create or join a room. Friends tap Ready, then the host taps Start.",
       "Tap the empty squares to place 1, 2, 3 and so on, or tap Shuffle. Then tap Ready.",
       "On your turn, tap a number on your grid to call it.",
       "When someone else calls a number, find it on your own grid and tap it to strike it.",

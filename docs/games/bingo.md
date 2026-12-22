@@ -30,9 +30,10 @@ The start screen has two buttons: **Play with bot** and **Play with friends**.
 
 1. The host selects 2 to 5 players and creates a room. A room code is shown.
 2. Friends enter their name and the room code.
-3. The game starts when the room is full.
-4. Everyone arranges their grid within the time limit.
-5. A player is picked at random to call first, then turns follow the joining order.
+3. Each friend taps **Ready** in the room.
+4. When the room is full and everyone is ready, the host taps **Start**. Only the host has this button.
+5. Everyone arranges their grid within the time limit.
+6. A player is picked at random to call first, then turns follow the joining order.
 
 ## 3. Grid size and word
 
@@ -124,7 +125,7 @@ A bot never sees the player's grid. It strikes called numbers automatically.
 |---|---|
 | Start | Play with bot, Play with friends |
 | Bot setup | Easy, Medium, Hard |
-| Room | Room code, player count, players joined |
+| Room | Room code, player count, players joined and who is ready, Ready (friends), Start (host) |
 | Arrange | Empty grid, timer, Undo, Shuffle, Ready |
 | Who starts | The name of the randomly picked first caller |
 | Game | Own grid, word letters, called number, whose turn, timer, players |
@@ -154,7 +155,7 @@ The **BINGO** button appears below the grid. On an 8×8 grid, a phone must use t
 
 - **Bot** (`Bingo.tsx`): `start` → `bot` (level) → `arrange` → `first` (who starts) → `game` → result.
 - **Engine** (`engine.ts`): `call` → `strike` → `call` for the next player → … → `over`.
-- **Online** (`online.ts`): lobby (the host picks the room size; the game starts by itself when the room is full) → `arrange` → `first` → `play` → `over` → `arrange` again for those who tap Play again.
+- **Online** (`online.ts`): lobby (the host picks the room size; friends tap Ready; the host taps Start once the room is full and everyone is ready) → `arrange` → `first` → `play` → `over` → `arrange` again for those who tap Play again.
 
 ## 14. Files
 

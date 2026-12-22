@@ -20,7 +20,7 @@ export default function PlayOnline({ initialCode, onExit }: { initialCode: strin
       <OnlineRoom
         game={bingoOnline} title="Bingo with friends" initialCode={initialCode} onExit={onExit}
         blurb="2 to 5 players, each on their own phone. One of you makes a room and picks its size, the rest join with the code."
-        seatTarget={(o) => Number(o.players) || 4}
+        seatTarget={(o) => Number(o.players) || 4} readyUp
         settings={(opts, set) => {
           const players = Number(opts.players) || 4;
           const { size, word } = setupFor(players);

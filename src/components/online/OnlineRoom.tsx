@@ -8,8 +8,8 @@ import { sfx } from "@/lib/feedback";
 import { useGamePhase } from "@/lib/gamePhase";
 import { RoomHost } from "@/lib/online/host";
 import {
-  CODE_LENGTH, MAX_PEOPLE, cleanCode, cleanName, clearGame, connect, createRoom, joinRoom, leaveRoom, removePlayer, roomGame,
-  sendMove, updateMeta, watchRoom, type Conn, type JoinError, type Meta, type Player, type Published,
+  CODE_LENGTH, MAX_PEOPLE, cleanCode, cleanName, clearGame, clearReady, collectReady, connect, createRoom, isReady, joinRoom, leaveRoom,
+  readyUids, removePlayer, roomGame, sendMove, sendReady, updateMeta, watchRoom, type Conn, type JoinError, type Meta, type Player, type Published,
 } from "@/lib/online/rooms";
 import type { Ctx, OnlineGame, Seat } from "@/lib/online/types";
 import { games } from "@/data/games";
@@ -54,7 +54,7 @@ const JOIN_ERRORS: Record<JoinError, string> = {
  * (rendered by `children`). The phone that creates the room hosts the game.
  */
 export default function OnlineRoom<S, M, O extends object, V, P>({
-  game, title, blurb, initialCode, onExit, botNames = [], settings, seatTarget, children,
+  game, title, blurb, initialCode, onExit, botNames = [], settings, seatTarget, readyUp = false, children,
 }: {
   game: OnlineGame<S, M, O, V, P>;
   title: string;
@@ -66,6 +66,8 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   settings?: (opts: O, set: ((patch: Partial<O>) => void) | null) => ReactNode;
   /** A fixed room size chosen in the lobby settings. The room then fills to it and starts by itself. */
   seatTarget?: (opts: O) => number;
+  /** Everyone but the host taps Ready in the lobby, and only then can the host start (instead of starting by itself). */
+  readyUp?: boolean;
   children: (room: Room<V, P, M, S>) => ReactNode;
 }) {
   const [conn, setConn] = useState<Conn | null>(null);
@@ -164,10 +166,18 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   const allOnline = people.every(([, p]) => p.online !== false);
 
   // A room with a fixed size starts as soon as it is full and everyone is connected.
-  const autoStart = !!target && isHost && meta?.status === "lobby" && seatCount === target && allOnline;
+  const autoStart = !!target && !readyUp && isHost && meta?.status === "lobby" && seatCount === target && allOnline;
+
+  // Ready taps go through the host's phone. Someone who leaves has to tap it again.
+  const collecting = readyUp && isHost && meta?.status === "lobby";
+  useEffect(() => (conn && code && collecting ? collectReady(conn, code) : undefined), [conn, code, collecting]);
+  const gone = collecting ? readyUids(meta).filter((u) => !players[u]).join() : "";
+  useEffect(() => { if (conn && code && gone) void clearReady(conn, code, gone.split(",")); }, [conn, code, gone]);
+  const waitingReady = readyUp ? people.filter(([u]) => u !== meta?.host && !isReady(meta, u)).length : 0;
 
   async function startGame() {
     if (!conn || !code || !meta) return;
+    if (readyUp && (seatCount !== target || waitingReady > 0 || !allOnline)) return;
     if (seatCount < game.minSeats || seatCount > game.maxSeats) return;
     sfx.select();
     track("game_start", { game_id: game.id, mode: "online", players: people.length, bots });
@@ -177,6 +187,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
     ended.current = false;
     await h.start(people.map(([u, p]) => ({ uid: u, name: p.name })), bots, botNames, opts);
     h.setAway(awayUids);
+    if (readyUp) await clearReady(conn, code, readyUids(meta));
   }
 
   const starting = useRef(false);
@@ -283,6 +294,9 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
                 <PlayerAvatar index={i} size={32} />
                 <span className="min-w-0 flex-1 truncate font-bold">{p.name}{u === uid ? " (you)" : ""}</span>
                 {u === meta.host && <span className="inline-flex items-center gap-1 rounded-full bg-sun-soft px-2 py-0.5 text-xs font-bold"><Crown size={12} aria-hidden="true" />Host</span>}
+                {readyUp && u !== meta.host && (isReady(meta, u)
+                  ? <span className="inline-flex items-center gap-1 rounded-full bg-mint-soft px-2 py-0.5 text-xs font-bold"><Check size={12} aria-hidden="true" />Ready</span>
+                  : <span className="text-sm text-muted">Not ready</span>)}
                 {p.online === false && <WifiOff size={16} className="text-muted" aria-label="Offline" />}
                 {isHost && u !== uid && (
                   <button type="button" aria-label={`Remove ${p.name}`} className={button("ghost", "sm", "!px-0 w-10")} onClick={() => { sfx.tap(); void removePlayer(conn, code, u); }}>
@@ -323,6 +337,23 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
         <p role="status" className="rounded-2xl bg-pink-soft px-4 py-3 text-center font-semibold">You were removed from this room.</p>
       ) : hostGone ? (
         <p role="status" className="rounded-2xl bg-pink-soft px-4 py-3 text-center font-semibold">The host left this room. Make a new one to keep playing.</p>
+      ) : target && readyUp ? (
+        <div className="grid gap-3">
+          {isHost ? (
+            <button type="button" className={button("primary", "xl", "w-full")} disabled={seatCount !== target || waitingReady > 0 || !allOnline} onClick={startGame}>Start</button>
+          ) : (
+            <button type="button" aria-pressed={isReady(meta, uid)} className={button(isReady(meta, uid) ? "ghost" : "primary", "xl", "w-full")} onClick={() => { sfx.select(); void sendReady(conn, code, !isReady(meta, uid)); }}>
+              {isReady(meta, uid) ? "Not ready" : "Ready"}
+            </button>
+          )}
+          <p className="text-center font-semibold text-muted" role="status">
+            {tooMany ? `Room is for ${target}. ${isHost ? "Remove someone, or pick a bigger room." : "Waiting for the host."}`
+              : seatCount < target ? `Waiting for ${target - seatCount} more to join${isHost && seatCount >= game.minSeats ? ", or pick a smaller room" : ""}…`
+              : !allOnline ? "Waiting for someone to reconnect…"
+              : waitingReady > 0 ? (isHost || isReady(meta, uid) ? `Waiting for ${waitingReady} to tap Ready…` : "Tap Ready when you're set.")
+              : isHost ? "Everyone's ready. Tap Start." : `Waiting for ${players[meta.host]?.name ?? "the host"} to start…`}
+          </p>
+        </div>
       ) : target ? (
         <p className="text-center font-semibold text-muted" role="status">
           {tooMany ? `Room is for ${target}. ${isHost ? "Remove someone, or pick a bigger room." : "Waiting for the host."}` : seatCount < target ? `Waiting for ${target - seatCount} more to join…` : "Everyone's here. Starting…"}

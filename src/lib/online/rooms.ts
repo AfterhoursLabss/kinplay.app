@@ -164,6 +164,22 @@ export function watchIntents(c: Conn, code: string, on: (uid: string, i: Intent)
     s.forEach((child) => { on(child.key!, child.val() as Intent); });
   });
 }
+/* Ready in the lobby. Players can't write to the room themselves, so they tell the host, whose phone notes it in the room's opts. */
+const readyKey = (uid: string) => `ready:${uid}`;
+export const isReady = (meta: Meta | null, uid: string) => meta?.opts?.[readyKey(uid)] === true;
+export const sendReady = (c: Conn, code: string, on: boolean) => sendMove(c, code, { t: "lobby-ready", on });
+/** Host only: listens for Ready taps while the room is in the lobby. */
+export function collectReady(c: Conn, code: string) {
+  return watchIntents(c, code, (uid, { m }) => {
+    void clearIntent(c, code, uid);
+    const msg = m as { t?: string; on?: boolean } | null;
+    if (msg?.t === "lobby-ready") void updateMeta(c, code, { [`opts/${readyKey(uid)}`]: msg.on === true });
+  });
+}
+/** Host only: forgets Ready for these players (they left, or the game is starting). */
+export const clearReady = (c: Conn, code: string, uids: string[]) =>
+  updateMeta(c, code, Object.fromEntries(uids.map((u) => [`opts/${readyKey(u)}`, null])));
+export const readyUids = (meta: Meta | null) => Object.keys(meta?.opts ?? {}).filter((k) => k.startsWith("ready:")).map((k) => k.slice(6));
 /** Ends the game and returns everyone to the lobby. */
 export const clearGame = (c: Conn, code: string) =>
   c.sdk.update(c.sdk.ref(c.db, path(code)), { public: null, private: null, secret: null, intents: null, "meta/status": "lobby" });
