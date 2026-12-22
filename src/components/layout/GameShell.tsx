@@ -12,9 +12,10 @@ import ScrollTopOnPhase from "./ScrollTopOnPhase";
  * (back, icon + title, sound, theme) and the game centred in the space below.
  * The header spans the page (up to 72rem) on desktop. The content column is 32rem on phones and
  * grows to 42rem from `md`. Pass `wide` for board games that should use more of a desktop screen
- * (48rem), and `stretch` for games that should fill the whole area (e.g. split-screen).
+ * (48rem), `wide="xl"` for board games with a side panel on laptops (48rem, 64rem from `lg`), and `stretch`
+ * for games that should fill the whole area (e.g. split-screen).
  */
-export default function GameShell({ gameId, title, icon: Icon, children, stretch = false, wide = false }: { gameId: string; title: string; icon?: LucideIcon; children: ReactNode; stretch?: boolean; wide?: boolean }) {
+export default function GameShell({ gameId, title, icon: Icon, children, stretch = false, wide = false }: { gameId: string; title: string; icon?: LucideIcon; children: ReactNode; stretch?: boolean; wide?: boolean | "xl" }) {
   return (
     <MotionRoot>
       <GameAnalytics gameId={gameId} title={title} />
@@ -38,7 +39,7 @@ export default function GameShell({ gameId, title, icon: Icon, children, stretch
             </div>
           </div>
         </header>
-        <main className={`mx-auto flex w-full flex-1 flex-col ${wide ? "max-w-3xl" : "max-w-lg md:max-w-2xl"} px-4 sm:px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]`}>
+        <main className={`mx-auto flex w-full flex-1 flex-col ${wide === "xl" ? "max-w-3xl lg:max-w-5xl" : wide ? "max-w-3xl" : "max-w-lg md:max-w-2xl"} px-4 sm:px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]`}>
           <div className={stretch ? "flex flex-1 flex-col" : "my-auto w-full"}>{children}</div>
         </main>
       </div>

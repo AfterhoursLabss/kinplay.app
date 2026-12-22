@@ -159,6 +159,35 @@ export const gameSeo: Record<string, GameSeo> = {
     related: ["2048", "tile-tumble", "tic-tac-toe"],
   },
 
+  ludo: {
+    title: "Ludo Online: Play Free with Friends or Bots",
+    description: "Play Ludo free with 2 to 6 players: against bots, on one phone, or online with friends. Classic rules, safe stars, captures and a six-player board.",
+    aka: ["Ludo board game", "Pachisi", "Chaupar", "Parcheesi"],
+    keywords: ["ludo", "ludo online", "ludo game", "play ludo with friends", "ludo with bots", "6 player ludo", "ludo online multiplayer", "free ludo game"],
+    intro:
+      "Ludo is the classic race game played across India and the world. Each player has four tokens in their yard. Roll a 6 to bring a token out, move it round the board, and bring all four into the centre before anyone else. Land on a lone opponent to send it back to its yard, and use the star squares to stay safe. Play against 1 to 5 bots, pass one phone around with up to 6 friends, or play online with each person on their own phone. Games with 5 or 6 players use a six-sided board.",
+    howTo: [
+      "Choose Play with bot, or Play with friends on one device or your own devices.",
+      "Pick a colour. Everyone gets a different one.",
+      "On your turn tap Roll. A 6 brings a token out of the yard onto your start square.",
+      "Tap a token to move it. Land on a single opponent token to send it home, then roll again.",
+      "Bring all four tokens up your home column to the centre. You need the exact number to finish.",
+    ],
+    tips: [
+      "Spread your risk: a token alone just ahead of an opponent is easy to capture.",
+      "Star squares and start squares are safe. Park there when someone is close behind.",
+      "Two of your tokens on one square can't be captured.",
+    ],
+    faq: [
+      { q: "How many players can play this Ludo?", a: "2 to 6. Up to 4 players use the classic four-sided board; 5 or 6 players use a six-sided board with 78 track squares." },
+      { q: "Do I need a 6 to start?", a: "Yes. A token only leaves the yard on a 6. A 6 also gives you another roll, but three 6s in a row end your turn." },
+      { q: "What are the safe squares?", a: "Every start square and the star square 8 steps after each one. Tokens there can't be captured." },
+      { q: "Can I play Ludo online with friends?", a: "Yes. Choose Play with friends, then Own device. One person creates a room and picks its size, friends join with the code, everyone picks a colour and taps Ready. Each turn has 15 seconds." },
+      { q: "What happens if someone's phone disconnects?", a: "A bot plays for them for up to 5 turns. If they come back in time they carry on; otherwise they are removed and their tokens leave the board." },
+    ],
+    related: ["snakes-and-ladders", "hold-or-roll", "poker"],
+  },
+
   "snakes-and-ladders": {
     title: "Snakes and Ladders: Play Free Online",
     description: "Play Snakes and Ladders free with 2-4 players on one phone. Roll a 3D die, climb ladders, dodge snakes and race to 100. Saanp Seedhi online.",

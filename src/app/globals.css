@@ -295,3 +295,13 @@ body {
   .kp-marquee__track { width: auto; flex-wrap: wrap; justify-content: center; padding: 0 1.25rem; animation: none; }
   .kp-marquee__copy { display: none; }
 }
+
+/* Ludo tokens (src/games/ludo/Board.tsx). SVG units: 1px here is one board square. */
+.ludo-hop { animation: kp-ludo-hop 190ms ease-out; }
+.ludo-pulse { transform-box: fill-box; transform-origin: center; animation: kp-ludo-pulse 1s ease-in-out infinite; }
+.ludo-token:focus-visible .ludo-focus { opacity: 1; }
+@keyframes kp-ludo-hop { 0% { transform: translateY(0); } 45% { transform: translateY(-0.32px); } 100% { transform: translateY(0); } }
+@keyframes kp-ludo-pulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.3); opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .ludo-hop, .ludo-pulse { animation: none; }
+}

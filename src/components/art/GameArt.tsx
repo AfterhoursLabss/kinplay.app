@@ -1,4 +1,5 @@
 import type { Accent, ArtKind } from "@/data/games";
+import type { ReactNode } from "react";
 
 const C = {
   lav: "#8B7CF6", pink: "#FFB7C5", mint: "#A8D8C8", sun: "#FFD98E",
@@ -162,6 +163,44 @@ function Scene({ art }: { art: ArtKind }) {
           </g>
         ))}
       </>);
+    case "ludo": {
+      // A small four-sided board: cell (c, r) of a 15 x 15 grid starting at (88, 28), 9.6 units a square.
+      const u = 9.6, ox = 88, oy = 28;
+      const sq = (c: number, r: number, fill: string, k: string) => <rect key={k} x={ox + c * u} y={oy + r * u} width={u} height={u} fill={fill} stroke={C.ink} strokeWidth="1" />;
+      const yards: [number, number, string][] = [[0, 0, C.pink], [9, 0, C.mint], [9, 9, C.sun], [0, 9, C.lav]];
+      const cells: ReactNode[] = [];
+      for (let i = 0; i < 6; i++) {
+        for (const c of [6, 7, 8]) { cells.push(sq(c, i, C.white, `t${c}-${i}`), sq(c, 14 - i, C.white, `b${c}-${i}`)); }
+        for (const r of [6, 7, 8]) { cells.push(sq(i, r, C.white, `l${r}-${i}`), sq(14 - i, r, C.white, `r${r}-${i}`)); }
+      }
+      for (let i = 1; i < 6; i++) cells.push(sq(i, 7, C.pink, `hp${i}`), sq(7, i, C.mint, `hm${i}`), sq(14 - i, 7, C.sun, `hs${i}`), sq(7, 14 - i, C.lav, `hl${i}`));
+      cells.push(sq(1, 6, C.pink, "sp"), sq(8, 1, C.mint, "sm"), sq(13, 8, C.sun, "ss"), sq(6, 13, C.lav, "sl"));
+      const mid = (c: number, r: number) => `${ox + c * u},${oy + r * u}`;
+      return (<>
+        <rect x={ox - 4} y={oy - 4} width={15 * u + 8} height={15 * u + 8} rx="12" fill={C.white} stroke={C.ink} strokeWidth="4" />
+        {yards.map(([c, r, fill]) => (
+          <g key={`${c}${r}`}>
+            <rect x={ox + c * u} y={oy + r * u} width={6 * u} height={6 * u} rx="6" fill={fill} stroke={C.ink} strokeWidth="2.5" />
+            <rect x={ox + (c + 1) * u} y={oy + (r + 1) * u} width={4 * u} height={4 * u} rx="6" fill={C.white} stroke={C.ink} strokeWidth="2" />
+          </g>
+        ))}
+        {cells}
+        <polygon points={`${mid(6, 6)} ${mid(7.5, 7.5)} ${mid(6, 9)}`} fill={C.pink} stroke={C.ink} strokeWidth="1.5" />
+        <polygon points={`${mid(6, 6)} ${mid(7.5, 7.5)} ${mid(9, 6)}`} fill={C.mint} stroke={C.ink} strokeWidth="1.5" />
+        <polygon points={`${mid(9, 6)} ${mid(7.5, 7.5)} ${mid(9, 9)}`} fill={C.sun} stroke={C.ink} strokeWidth="1.5" />
+        <polygon points={`${mid(6, 9)} ${mid(7.5, 7.5)} ${mid(9, 9)}`} fill={C.lav} stroke={C.ink} strokeWidth="1.5" />
+        {[[2, 2, C.pink], [4, 4, C.pink], [11, 2, C.mint], [13, 4, C.mint], [11, 11, C.sun], [2, 13, C.lav], [4, 11, C.lav], [3.5, 6.5, C.pink], [7.5, 11.5, C.sun]].map(([c, r, fill], i) => (
+          <g key={i}>
+            <circle cx={ox + (c as number) * u} cy={oy + (r as number) * u + 2} r="5.5" fill={fill as string} stroke={C.ink} strokeWidth="2.5" />
+            <circle cx={ox + (c as number) * u} cy={oy + (r as number) * u - 4} r="3.6" fill={fill as string} stroke={C.ink} strokeWidth="2.2" />
+          </g>
+        ))}
+        <g transform="rotate(14 268 150)">
+          <rect x="246" y="128" width="44" height="44" rx="10" fill={C.white} stroke={C.ink} strokeWidth="4" />
+          {[[256, 138], [280, 138], [256, 150], [280, 150], [256, 162], [280, 162]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.8" fill={C.ink} />)}
+        </g>
+      </>);
+    }
     case "dice":
       return (<>
         <g transform="rotate(-12 110 110)">

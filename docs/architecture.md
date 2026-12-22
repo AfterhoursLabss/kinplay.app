@@ -60,7 +60,7 @@ src/
     bestScore.ts              useBestScore: a personal best in localStorage
     levels.ts                 Level ("Easy" | "Medium" | "Hard") shared by Imposter and Trivia Trail
     sessionHistory.ts         loadKeys/saveKeys/takeFresh: "never repeat within a session" helpers
-    feedback.ts               Sound (Web Audio) and haptics: sfx.click (site-wide) and tap/flip/correct/wrong/win/boom (games)
+    feedback.ts               Sound (Web Audio) and haptics: sfx.click (site-wide) and tap/flip/correct/wrong/win/boom/dice and more (games)
     online/                   Online play (see online-play.md): types.ts (OnlineGame contract), rooms.ts (Firebase),
                               host.ts (RoomHost runs a game on the host's phone)
 ```

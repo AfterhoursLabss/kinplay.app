@@ -99,6 +99,8 @@ export const sfx = {
   scribble() { mark(); for (let i = 0; i < 6; i++) noise(i * 0.09, 0.08, 0.09, 1500 + (i % 2) * 900, 1.2); vibrate([30, 30, 30]); },
   /** A cartoon "pew". */
   pew() { mark(); tone(1400, 0, 0.18, "square", 0.05, 380); vibrate(20); },
+  /** A die rattling in a cupped hand, then landing. */
+  dice() { mark(); for (let i = 0; i < 5; i++) noise(i * 0.07, 0.05, 0.07, 1800 + i * 260, 1.4); tone(300, 0.4, 0.07, "triangle", 0.06); vibrate([8, 30, 8]); },
   /** The school bell: a bright ring that fades. */
   bell() { mark(); for (let i = 0; i < 6; i++) { tone(1568, i * 0.11, 0.1, "triangle", 0.06); tone(2093, i * 0.11 + 0.05, 0.08, "sine", 0.04); } vibrate([40, 40, 40, 40, 80]); },
 };
