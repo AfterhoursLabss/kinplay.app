@@ -214,9 +214,8 @@ With 5 or 6 players, all player panels must fit around the six-sided board witho
 | `anim.ts` | Animation timings and `displayAt` (where tokens are drawn mid-move). Shared with the online host so it waits for animations. |
 | `useTable.ts` | Animation clock and sounds for a roll or move. |
 | `Board.tsx` | The SVG board and pawns. |
-| `paint.ts` | Piece colours (`PAINT`), shared by the board, die and mark. |
 | `LudoMark.tsx` | The header mark next to the title: a mini board with four coloured yards and the centre triangles. |
-| `parts.tsx` | `ColourPicker`, player panels, and `Table` (the game screen layout for phones and laptops). |
+| `parts.tsx` | Player panels, and `Table` (the game screen layout for phones and laptops). |
 | `text.ts` | Log entries for each roll and move, and the status line text built from them. |
 | `Dice.tsx` | The tap-to-roll die that tumbles in 3D and lands face-on. |
 | `Ludo.tsx` | Setup screens, the bot and one-device game, results, analytics. |

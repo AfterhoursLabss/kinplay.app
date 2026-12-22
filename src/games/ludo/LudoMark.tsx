@@ -1,4 +1,4 @@
-import { PAINT } from "./paint";
+import { PAINT } from "@/lib/colours";
 
 /**
  * Ludo's mark for the game header: a tiny board with four coloured yards and the centre's four

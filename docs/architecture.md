@@ -38,7 +38,7 @@ src/
     online/                   Online play screens shared by every game: OnlineRoom (join, lobby, room bar),
                               OnlineButton, useInviteCode / invite (?room= links)
     game/                     UI shared by games: PlayerSetup, PlayerAvatar, Select, Segmented,
-                              ProgressBar, TimerRing, FeedbackSheet, Die (3D), ResultCard, Enter
+                              ProgressBar, TimerRing, TimerBar, ColourPicker, FeedbackSheet, Die (3D), ResultCard, Enter
   games/
     <game-id>/
       index.ts                Re-exports the game's default component
@@ -58,6 +58,8 @@ src/
     random.ts                 randInt, pick, shuffle
     prng.ts                   Seeded random for pure game reducers (nextRandom, randomSeed)
     bestScore.ts              useBestScore: a personal best in localStorage
+    colours.ts                The six player colours and their fills (Ludo, Dots and Boxes)
+    useCountdown.ts           Milliseconds left until a deadline, for online timers
     levels.ts                 Level ("Easy" | "Medium" | "Hard") shared by Imposter and Trivia Trail
     sessionHistory.ts         loadKeys/saveKeys/takeFresh: "never repeat within a session" helpers
     feedback.ts               Sound (Web Audio) and haptics: sfx.click (site-wide) and tap/flip/correct/wrong/win/boom/dice and more (games)

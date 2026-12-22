@@ -2,7 +2,7 @@
 import { Star } from "lucide-react";
 import { ARM, COLOUR_NAMES, HOME_LEN, YARD, finishPos, isSafe, lastTrack, startSquare, type Colour, type GameState } from "./engine";
 import type { Hop } from "./anim";
-import { PAINT } from "./paint";
+import { PAINT } from "@/lib/colours";
 import { bounds, cell, homeCell, homeTriangle, poly, tokenPoint, trackCell, yard, type Pt } from "./geometry";
 
 const INK = "#292638";

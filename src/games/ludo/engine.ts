@@ -11,9 +11,9 @@
  * the middle of the same arm.
  */
 
-export const COLOURS = ["red", "green", "yellow", "blue", "purple", "orange"] as const;
-export type Colour = (typeof COLOURS)[number];
-export const COLOUR_NAMES: Record<Colour, string> = { red: "Red", green: "Green", yellow: "Yellow", blue: "Blue", purple: "Purple", orange: "Orange" };
+import { COLOURS, COLOUR_NAMES, type Colour } from "../../lib/colours";
+
+export { COLOURS, COLOUR_NAMES, type Colour };
 
 export const TOKENS = 4;
 export const ARM = 13;

@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Bot, Check, Timer, Trophy, WifiOff } from "lucide-react";
+import { Bot, Check, Trophy, WifiOff } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import ResultCard, { type ResultAction } from "@/components/game/ResultCard";
+import TimerBar from "@/components/game/TimerBar";
 import { sfx } from "@/lib/feedback";
 import { button, panel } from "@/lib/ui";
 import BingoGrid from "./BingoGrid";
@@ -33,18 +34,6 @@ export function Word({ word, cut }: { word: string; cut: number }) {
         </motion.span>
       ))}
     </p>
-  );
-}
-
-export function TimerBar({ left, total, note }: { left: number; total: number; note?: string }) {
-  const secs = Math.ceil(left / 1000);
-  return (
-    <div className="grid gap-1" role="timer" aria-label={`${secs} seconds left`}>
-      <div className="h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-        <div className={`h-full rounded-full transition-[width] duration-300 ease-linear ${secs <= 5 ? "bg-pink" : "bg-mint"}`} style={{ width: `${Math.min(100, (left / total) * 100)}%` }} />
-      </div>
-      <p className="flex items-center justify-center gap-1 text-xs font-bold text-muted"><Timer size={12} aria-hidden="true" /> {secs}s{note}</p>
-    </div>
   );
 }
 

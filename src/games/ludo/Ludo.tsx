@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Bot, ChevronLeft, Globe, RotateCcw, Smartphone, Trophy, Users } from "lucide-react";
+import { Chip, ColourPicker } from "@/components/game/ColourPicker";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import ResultCard from "@/components/game/ResultCard";
@@ -9,12 +10,13 @@ import { clearInvite } from "@/components/online/invite";
 import { useInviteCode } from "@/components/online/useInviteCode";
 import { track } from "@/lib/analytics";
 import { sfx } from "@/lib/feedback";
+import { nextFree } from "@/lib/colours";
 import { useGamePhase } from "@/lib/gamePhase";
 import { randInt, shuffle } from "@/lib/random";
 import { button, input, panel } from "@/lib/ui";
 import { NO_MOVE_MS, ROLL_MS, moveMs, type Anim } from "./anim";
 import { COLOURS, COLOUR_NAMES, botChoice, move, movable, newGame, onlyChoice, roll, type BotLevel, type Colour, type GameState } from "./engine";
-import { Chip, ColourPicker, Table, type SeatInfo } from "./parts";
+import { Table, type SeatInfo } from "./parts";
 import PlayOnline from "./PlayOnline";
 import { logText, moveEntry, ordinal, type LogEntry } from "./text";
 import { useTable } from "./useTable";
@@ -25,8 +27,6 @@ const now = () => Date.now();
 
 type Screen = "start" | "bot" | "friends" | "local" | "game";
 interface Seat extends SeatInfo { colour: Colour }
-
-const nextFree = (taken: (Colour | null)[]) => COLOURS.find((c) => !taken.includes(c)) ?? COLOURS[0];
 
 export default function Ludo() {
   const invite = useInviteCode();

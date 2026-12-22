@@ -167,7 +167,6 @@ The **BINGO** button appears below the grid. On an 8×8 grid, a phone must use t
 | `online.test.ts` | Online rules, plus random games with players dropping off. |
 | `BingoGrid.tsx` | The grid, used for arranging and playing. |
 | `parts.tsx` | `Arrange`, `WhoStarts`, `Table` (the game screen), `Result` and the small pieces they use. |
-| `useCountdown.ts` | Time left until a deadline. |
 | `Bingo.tsx` | Start and bot screens, the bot game, analytics. |
 | `PlayOnline.tsx` | Online screens. |
 

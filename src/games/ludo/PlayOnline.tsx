@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Check, LogOut, Timer, Trophy, WifiOff } from "lucide-react";
+import { Chip, ColourPicker } from "@/components/game/ColourPicker";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import ResultCard from "@/components/game/ResultCard";
 import Segmented from "@/components/game/Segmented";
@@ -9,7 +10,7 @@ import { sfx } from "@/lib/feedback";
 import { button, panel } from "@/lib/ui";
 import type { Anim } from "./anim";
 import { COLOUR_NAMES, movable, onlyChoice } from "./engine";
-import { Chip, ColourPicker, Table, type SeatInfo } from "./parts";
+import { Table, type SeatInfo } from "./parts";
 import { TURN_MS, ludoOnline, type LudoMove, type LudoOnline } from "./online";
 import { logText, ordinal } from "./text";
 import { useTable } from "./useTable";

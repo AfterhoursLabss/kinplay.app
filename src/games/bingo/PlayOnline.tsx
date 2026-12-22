@@ -2,13 +2,14 @@
 import { Check, ChevronLeft, WifiOff } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import Segmented from "@/components/game/Segmented";
+import TimerBar from "@/components/game/TimerBar";
 import OnlineRoom, { type Room } from "@/components/online/OnlineRoom";
 import { sfx } from "@/lib/feedback";
 import { panel } from "@/lib/ui";
+import { useCountdown } from "@/lib/useCountdown";
 import { setupFor, wordFor } from "./engine";
 import { CALL_MS, STRIKE_MS, bingoOnline, type BingoMove, type BingoOnline, type BingoSecret, type BingoView } from "./online";
-import { Arrange, Face, Result, Table, TimerBar, WhoStarts, type Player } from "./parts";
-import { useCountdown } from "./useCountdown";
+import { Arrange, Face, Result, Table, WhoStarts, type Player } from "./parts";
 
 type R = Room<BingoView, BingoSecret, BingoMove, BingoOnline>;
 const now = () => Date.now();

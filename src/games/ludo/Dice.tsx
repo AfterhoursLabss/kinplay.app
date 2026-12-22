@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import { PAINT } from "./paint";
+import { PAINT } from "@/lib/colours";
 import type { Colour } from "./engine";
 
 /** Pip positions (percent of the face) for each number. */
