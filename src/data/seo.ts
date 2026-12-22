@@ -182,6 +182,7 @@ export const gameSeo: Record<string, GameSeo> = {
       { q: "How many players can play this Ludo?", a: "2 to 6. Up to 4 players use the classic four-sided board; 5 or 6 players use a six-sided board with 78 track squares." },
       { q: "Do I need a 6 to start?", a: "Yes. A token only leaves the yard on a 6. A 6 also gives you another roll, but three 6s in a row end your turn." },
       { q: "What are the safe squares?", a: "Every start square and the star square 8 steps after each one. Tokens there can't be captured." },
+      { q: "Can I change how good the bots are?", a: "Yes. Pick Easy, Medium or Hard before you start. Easy bots mostly move any token, Medium bots capture and run from danger, and Hard bots weigh every move." },
       { q: "Can I play Ludo online with friends?", a: "Yes. Choose Play with friends, then Own device. One person creates a room and picks its size, friends join with the code, everyone picks a colour and taps Ready. Each turn has 15 seconds." },
       { q: "What happens if someone's phone disconnects?", a: "A bot plays for them for up to 5 turns. If they come back in time they carry on; otherwise they are removed and their tokens leave the board." },
     ],

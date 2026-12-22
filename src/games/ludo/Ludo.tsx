@@ -13,7 +13,7 @@ import { useGamePhase } from "@/lib/gamePhase";
 import { randInt, shuffle } from "@/lib/random";
 import { button, input, panel } from "@/lib/ui";
 import { NO_MOVE_MS, ROLL_MS, moveMs, type Anim } from "./anim";
-import { COLOURS, COLOUR_NAMES, botChoice, move, movable, newGame, onlyChoice, roll, type Colour, type GameState } from "./engine";
+import { COLOURS, COLOUR_NAMES, botChoice, move, movable, newGame, onlyChoice, roll, type BotLevel, type Colour, type GameState } from "./engine";
 import { Chip, ColourPicker, Table, type SeatInfo } from "./parts";
 import PlayOnline from "./PlayOnline";
 import { logText, moveEntry, ordinal, type LogEntry } from "./text";
@@ -38,6 +38,7 @@ export default function Ludo() {
   const [myName, setMyName] = useState("");
   const [myColour, setMyColour] = useState<Colour>("red");
   const [bots, setBots] = useState(3);
+  const [level, setLevel] = useState<BotLevel>("Medium");
   const [count, setCount] = useState(4);
   const [names, setNames] = useState<string[]>(["", "", "", "", "", ""]);
   const [colours, setColours] = useState<Colour[]>(["red", "green", "yellow", "blue", "purple", "orange"]);
@@ -55,7 +56,7 @@ export default function Ludo() {
 
   function begin(list: Seat[], m: "bot" | "local", replay = false) {
     sfx.select();
-    track("game_start", { game_id: "ludo", replay, mode: m, players: list.length, bots: list.filter((s) => s.bot).length });
+    track("game_start", { game_id: "ludo", replay, mode: m, players: list.length, bots: list.filter((s) => s.bot).length, level: m === "bot" ? level : undefined });
     setMode(m); setSeats(list);
     setGame(newGame(list.map((s) => s.colour)));
     setAnim(null); setDie({ face: null, key: 0 }); setLog([]); ended.current = false;
@@ -104,7 +105,7 @@ export default function Ludo() {
     if (screen !== "game" || game.phase === "over" || busy) return;
     const wait = humansRacing ? BOT_MS : 350;
     if (turnIsBot) {
-      const id = window.setTimeout(() => (game.phase === "roll" ? doRoll() : doMove(botChoice(game))), wait);
+      const id = window.setTimeout(() => (game.phase === "roll" ? doRoll() : doMove(botChoice(game, level, randInt(1_000_000) / 1_000_000))), wait);
       return () => window.clearTimeout(id);
     }
     const only = onlyChoice(game);
@@ -121,11 +122,11 @@ export default function Ludo() {
     ended.current = true;
     const winner = game.finished[0];
     track("game_end", {
-      game_id: "ludo", mode, players: seats.length, bots: seats.filter((s) => s.bot).length, turns: game.turns,
+      game_id: "ludo", mode, players: seats.length, bots: seats.filter((s) => s.bot).length, turns: game.turns, level: mode === "bot" ? level : undefined,
       winner_type: seats[winner]?.bot ? "computer" : mode === "bot" ? "human" : "player",
       human_place: mode === "bot" ? game.finished.indexOf(0) + 1 : undefined,
     });
-  }, [over, screen, game, mode, seats]);
+  }, [over, screen, game, mode, seats, level]);
 
   if (online || invite) return <PlayOnline initialCode={invite} onExit={() => { setOnline(false); clearInvite(); }} />;
 
@@ -172,6 +173,14 @@ export default function Ludo() {
           </div>
           <Segmented label="Bots" options={[1, 2, 3, 4, 5]} value={bots} onChange={setBots} />
           <p className="-mt-3 text-sm text-muted">{bots + 1} players in all, on the {bots + 1 > 4 ? "six" : "four"}-sided board. Bots get the other colours at random.</p>
+          <div className="grid gap-2">
+            <Segmented label="Bot level" options={["Easy", "Medium", "Hard"] as const} value={level} onChange={setLevel} />
+            <p className="text-sm text-muted">
+              {level === "Easy" ? "Bots mostly move any token. Good for little ones."
+                : level === "Medium" ? "Bots capture when they can and run from danger."
+                : "Bots weigh every move: they hunt, hide on safe squares and stay out of reach."}
+            </p>
+          </div>
         </div>
         <div className="grid gap-3">
           <button type="button" className={button("primary", "xl", "w-full")} onClick={startBots}>Start</button>

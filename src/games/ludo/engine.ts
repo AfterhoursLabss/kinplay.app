@@ -221,28 +221,106 @@ export function removePlayer(s: GameState, p: number): GameState {
 
 /* ---------- Bot logic (section 7 of the spec) ---------- */
 
-/** A token on the shared track that an opponent could land on with one roll. */
-export function inDanger(s: GameState, p: number, token: number): boolean {
+/**
+ * How many opponent tokens could land on this token with one roll: it must be alone on a normal
+ * track square, and they must be 1 to 6 squares behind it without turning into their home column first.
+ */
+export function threats(s: GameState, p: number, token: number): number {
   const b = s.board;
   const pl = s.players[p];
   const pos = pl.tokens[token];
-  if (pos < 0 || pos > lastTrack(b)) return false;
+  if (pos < 0 || pos > lastTrack(b)) return 0;
   const sq = globalSquare(b, pl.arm, pos);
-  if (isSafe(b, sq)) return false;
-  if (pl.tokens.some((t, j) => j !== token && t === pos)) return false; // not alone
+  if (isSafe(b, sq)) return 0;
+  if (pl.tokens.some((t, j) => j !== token && t === pos)) return 0; // not alone
   const n = trackLen(b);
-  return s.players.some((o, q) => q !== p && !o.out && o.tokens.some((t) => {
-    if (t < 0 || t > lastTrack(b)) return false;
-    const dist = (sq - globalSquare(b, o.arm, t) + n) % n;
-    return dist >= 1 && dist <= 6 && t + dist <= lastTrack(b); // it stays on the shared track that far
-  }));
+  let count = 0;
+  s.players.forEach((o, q) => {
+    if (q === p || o.out) return;
+    for (const t of o.tokens) {
+      if (t < 0 || t > lastTrack(b)) continue;
+      const dist = (sq - globalSquare(b, o.arm, t) + n) % n;
+      if (dist >= 1 && dist <= 6 && t + dist <= lastTrack(b)) count++;
+    }
+  });
+  return count;
 }
+
+/** A token on the shared track that an opponent could land on with one roll. */
+export const inDanger = (s: GameState, p: number, token: number) => threats(s, p, token) > 0;
 
 /** Progress of a token, for "furthest ahead" (the yard counts as least). */
 const progress = (pos: number) => pos;
 
-/** The token a bot (or a timed-out player) moves. Phase must be "move". */
-export function botChoice(s: GameState): number {
+export type BotLevel = "Easy" | "Medium" | "Hard";
+
+/**
+ * The token a bot moves. Phase must be "move". `r` is a random number in [0, 1).
+ * - Easy: usually a random token (70%), otherwise the Medium choice.
+ * - Medium: the priority list in section 7 of the spec. Also used for timed-out and away players.
+ * - Hard: scores every move (see `hardChoice`).
+ */
+export function botChoice(s: GameState, level: BotLevel = "Medium", r = 0): number {
+  if (s.phase !== "move" || s.dice === null) throw new Error("Roll first");
+  if (level === "Easy" && r < 0.7) {
+    const can = movable(s, s.turn, s.dice);
+    return can[Math.min(can.length - 1, Math.floor((r / 0.7) * can.length))];
+  }
+  return level === "Hard" ? hardChoice(s) : ruleChoice(s);
+}
+
+/** Chance that at least one of `k` opponent tokens rolls the exact number to land on us. */
+const hitChance = (k: number) => 1 - (5 / 6) ** k;
+
+/**
+ * Hard bot: weighs each move instead of taking the first rule that fits. It values reaching home,
+ * captures (more for tokens far along), escaping and avoiding danger (scaled by how many opponents
+ * can hit and how much progress is at stake), safe squares, pairs that block, and setting up a capture,
+ * and it counts the danger the move leaves for its other tokens.
+ */
+function hardChoice(s: GameState): number {
+  const p = s.turn;
+  const b = s.board;
+  const n = trackLen(b);
+  // Everything is measured in squares of progress. A token in the yard is worth -OUT: it needs a 6,
+  // and getting tokens out early matters (tuned by simulating games against Medium).
+  const OUT = 30;
+  const worth = (pos: number) => (pos === YARD ? -OUT : pos);
+  const risk = (st: GameState, t: number) => hitChance(threats(st, p, t)) * (worth(st.players[p].tokens[t]) + OUT) * 0.7;
+  let best = -1;
+  let bestScore = -Infinity;
+  for (const token of movable(s, p, s.dice!)) {
+    const from = s.players[p].tokens[token];
+    const out = move(s, token);
+    const after = out.state;
+    const to = out.event.to;
+    let score = worth(to) - worth(from);
+    if (out.event.home) score += 10;
+    if (from <= lastTrack(b) && to > lastTrack(b)) score += 4;
+    for (const c of out.event.captured) score += c.from + OUT + 6; // their loss, plus our extra roll
+    if (to <= lastTrack(b) && after.players[p].tokens.filter((t) => t === to).length > 1) score += 2;
+    // Danger to all our tokens, before the move and after it.
+    for (let t = 0; t < s.players[p].tokens.length; t++) score += risk(s, t) - risk(after, t);
+    // A lone opponent 1-6 squares ahead is a capture we might make next turn.
+    if (to >= 0 && to <= lastTrack(b)) {
+      const sq = globalSquare(b, s.players[p].arm, to);
+      after.players.forEach((o, q) => {
+        if (q === p || o.out) return;
+        o.tokens.forEach((t, k) => {
+          if (t < 0 || t > lastTrack(b) || isSafe(b, globalSquare(b, o.arm, t))) return;
+          if (o.tokens.some((u, m) => m !== k && u === t)) return;
+          const d = (globalSquare(b, o.arm, t) - sq + n) % n;
+          if (d >= 1 && d <= 6 && to + d <= lastTrack(b)) score += (t + OUT) / 4;
+        });
+      });
+    }
+    if (score > bestScore || (score === bestScore && from > s.players[p].tokens[best])) { best = token; bestScore = score; }
+  }
+  return best;
+}
+
+/** The priority list from section 7 of the spec. */
+function ruleChoice(s: GameState): number {
   if (s.phase !== "move" || s.dice === null) throw new Error("Roll first");
   const p = s.turn;
   const b = s.board;

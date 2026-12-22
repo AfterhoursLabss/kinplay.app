@@ -68,7 +68,7 @@ Online games (any game, sent only by the host's phone) send `game_start` with `m
 | 2048 | *(none)* | `score`, `best_tile`, `moves`, `won` |
 | Tic-Tac-Toe | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
 | Four in a Row | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
-| Ludo | `mode` (`bot`/`local`), `players` (2-6), `bots` | `mode`, `players`, `bots`, `turns`, `winner_type` (`human`/`computer`/`player`), `human_place` (bot mode only) |
+| Ludo | `mode` (`bot`/`local`), `players` (2-6), `bots`, `level` (`Easy`/`Medium`/`Hard`, bot mode only) | `mode`, `players`, `bots`, `level`, `turns`, `winner_type` (`human`/`computer`/`player`), `human_place` (bot mode only) |
 | Snakes & Ladders | `players`, `exact_finish`, `six_again` | `players`, `winner` (1-based), `rolls` (total), `exact_finish`, `six_again` |
 | Snake | `difficulty` (`Easy`/`Medium`/`Hard`), `walls` (`Solid`/`Wrap`) | `score`, `difficulty`, `walls`, `result` (`over`/`won`), `cause` (`wall`/`self`), `length` |
 

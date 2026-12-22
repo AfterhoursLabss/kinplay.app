@@ -23,7 +23,7 @@ The start screen has two buttons: **Play with bot** and **Play with friends**. B
 ### 2.1 Play with bot
 
 1. The player enters a name and picks a colour.
-2. The player selects 1 to 5 bots (2 to 6 players in total).
+2. The player selects 1 to 5 bots (2 to 6 players in total) and a bot level: Easy, Medium (default) or Hard. See section 7.
 3. Each bot gets a random colour from those not taken.
 4. The game starts. There is no turn timer.
 
@@ -141,7 +141,13 @@ A player rolls again after:
 
 ## 7. Bot logic
 
-Used by bots, timed-out turns and disconnected players. Pick the first action on this list that is possible:
+Bots have three levels, chosen in Bot setup:
+
+- **Easy:** 70% of the time a random movable token; otherwise the Medium choice.
+- **Medium:** the list below. It is also used for timed-out turns and disconnected players, at any level.
+- **Hard:** scores every possible move instead of taking the first rule that fits, all in "squares of progress": progress made, a token brought out (a token in the yard counts as 30 squares behind), a token home or into its home column, captures (worth the victim's progress), the chance each of its tokens gets captured before and after the move (from how many opponents sit 1 to 6 behind), pairs that can't be captured, and lone opponents 1 to 6 ahead that it could capture next turn. In simulated two-player games Hard beats Medium about 54% of the time and Medium beats Easy about 85% (Ludo is mostly luck, so a few points is a real edge).
+
+Medium logic: pick the first action on this list that is possible:
 
 1. Move a token to the centre.
 2. Capture an opponent's token (the one furthest ahead).
@@ -163,7 +169,7 @@ A bot waits about 1 second before rolling and before moving, so players can foll
 | Screen | What it shows |
 |---|---|
 | Start | Play with bot, Play with friends |
-| Bot setup | Name, colour, number of bots, Start |
+| Bot setup | Name, colour, number of bots, bot level, Start |
 | Friends setup | One device or Own device |
 | One device setup | Player count, names, colours, Ready |
 | Room | Room code, player count, players joined, names, colours, Ready |
@@ -184,7 +190,7 @@ With 5 or 6 players, all player panels must fit around the six-sided board witho
 
 - **Board:** drawn as SVG (`Board.tsx`) like a real printed board: cream squares with ink lines, yards with four token spots, coloured start squares with a white star, grey star squares, coloured home columns and a centre split into coloured triangles. The board keeps the same fixed colours in light and dark mode (like the game covers), on a frame with a soft 3D edge. Unused sides are grey.
 - **Tokens** are classic pawns (shaded base, body and head). Tokens that can move pulse with a ring and have a big invisible tap area (about 44px). Tokens that share a square spread out and shrink so all of them show.
-- **Die** (`Dice.tsx`): a flat white die that always shows its top face straight on, so the number is never in doubt. There is no Roll button: tap the die itself. When it's your turn it sits in a glow of your colour that pulses; when you tap it, it spins and hops, flicks through faces with a rattle (`sfx.dice`) and lands on the number. It stays showing that number while you pick a token. The pip on a 1 is red.
+- **Die** (`Dice.tsx`): a white die that rests showing its top face straight on, so the number is never in doubt. There is no Roll button: tap the die itself. When it's your turn it sits in a glow of your colour that pulses. Tapped (or when a bot rolls), it is a real 3D cube that tumbles over two to three times on both axes, hops and bounces with a shadow that shrinks under it, then lands flat on the number (about 0.7s, with a rattle from `sfx.dice`). With reduced motion it stays still and flicks through faces instead. It keeps showing the number while you pick a token. The pip on a 1 is red.
 - **Moves animate step by step:** the token hops square by square (`kp-ludo-hop`, 190ms a step, with a tick sound). A captured token stays until the attacker lands, then slides back to its yard with a bang (`sfx.boom`). A token reaching the centre chimes (`sfx.correct`); finishing all four plays `sfx.win`.
 - **Only one possible move:** it plays by itself after a short pause (also when all movable tokens sit on the same square), so nobody has to tap the obvious.
 - **Status line** (`aria-live`) says what just happened ("Rani captured Your token! Roll again.") and what to do next ("Tap a red token to move 4.").

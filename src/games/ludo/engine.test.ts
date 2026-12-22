@@ -261,3 +261,45 @@ test("simulation: bots finish games for 2-6 players with invariants intact", () 
     }
   }
 });
+
+test("bot levels: Easy is random, Medium follows the spec, Hard weighs danger", () => {
+  const base = newGame(["red", "blue"]);
+  // Medium and Hard both take the capture.
+  const cap = roll(place(base, [[20, 10, YARD, YARD], [40, YARD, YARD, YARD]]), 4).state;
+  assert.equal(botChoice(cap, "Medium"), 1);
+  assert.equal(botChoice(cap, "Hard"), 1);
+  // Easy below 0.7 picks by r; above it plays like Medium.
+  const easy = roll(place(base, [[2, 20, 30, YARD]]), 2).state;
+  assert.equal(botChoice(easy, "Easy", 0), 0);
+  assert.equal(botChoice(easy, "Easy", 0.69), 2);
+  assert.equal(botChoice(easy, "Easy", 0.9), botChoice(easy, "Medium"));
+  // Hard takes a token home over a plain move.
+  assert.equal(botChoice(roll(place(base, [[53, 10, YARD, YARD]]), 3).state, "Hard"), 0);
+});
+
+/** Plays one 2-player game between two levels; returns the winner's index. */
+function duel(levels: ("Easy" | "Medium" | "Hard")[], seed: number) {
+  const r = rng(seed);
+  let s = newGame(["red", "blue"]);
+  s = { ...s, turn: seed % 2 };
+  while (s.phase !== "over") {
+    const out = roll(s, 1 + Math.floor(r() * 6));
+    s = out.state;
+    if (out.kind === "move") s = move(s, botChoice(s, levels[s.turn], r())).state;
+  }
+  return s.finished[0];
+}
+
+test("Hard beats Medium, and Medium beats Easy, over many games", () => {
+  const rate = (a: "Easy" | "Medium" | "Hard", b: "Easy" | "Medium" | "Hard") => {
+    let wins = 0;
+    const games = 2000;
+    for (let g = 0; g < games; g++) if (duel([a, b], 9000 + g) === 0) wins++;
+    return wins / games;
+  };
+  const hm = rate("Hard", "Medium");
+  const me = rate("Medium", "Easy");
+  console.log(`Hard vs Medium ${hm}, Medium vs Easy ${me}`);
+  assert.ok(hm > 0.52, `Hard won ${hm}`); // Ludo is mostly luck: a few points is a real edge
+  assert.ok(me > 0.55, `Medium won ${me}`);
+});
