@@ -42,7 +42,7 @@ export interface Published<V = unknown> {
 }
 export interface Intent<M = unknown> { n: number; m: M }
 
-const DATABASE_URL = (process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL ?? `https://${firebaseConfig.projectId}-default-rtdb.firebaseio.com`).replace(/\/$/, "");
+const DATABASE_URL = (process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL ?? `https://${firebaseConfig.projectId}-default-rtdb.asia-southeast1.firebasedatabase.app`).replace(/\/$/, "");
 const EMULATOR = process.env.NEXT_PUBLIC_FIREBASE_EMULATOR === "1";
 
 export interface Conn {

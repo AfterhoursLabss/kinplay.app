@@ -9,7 +9,7 @@ Done once per Firebase project, in the [Firebase console](https://console.fireba
 1. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable.** Players get an anonymous id, with no account or email.
 2. **Build → Realtime Database → Create database.** Pick a location and start in **locked mode**.
 3. **Deploy the rules** from this repo: `npx -y firebase-tools@13 deploy --only database --project kinplayy-119b7` (after `npx -y firebase-tools@13 login`). Or paste `database.rules.json` into the console's **Rules** tab and publish.
-4. If the database location is **not** `us-central1`, copy its URL from the console into `NEXT_PUBLIC_FIREBASE_DATABASE_URL` (see `.env.example`) for every environment. The default is `https://kinplayy-119b7-default-rtdb.firebaseio.com`.
+4. The live database is in Singapore (`asia-southeast1`), and `src/lib/online/rooms.ts` uses its URL by default. For a database in another location, copy its URL from the console into `NEXT_PUBLIC_FIREBASE_DATABASE_URL` (see `.env.example`) for every environment. The default is `https://kinplayy-119b7-default-rtdb.asia-southeast1.firebasedatabase.app`. With the wrong location, creating a room fails and the console says "Database lives in a different region".
 5. Optional: in Google Cloud → APIs & Services → Credentials, restrict the browser API key to your domains.
 
 Until the database exists, online play shows "Couldn't reach the game server", and Vs computer keeps working.
