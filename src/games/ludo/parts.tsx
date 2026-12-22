@@ -1,10 +1,10 @@
 "use client";
 import type { ReactNode } from "react";
-import { Bot, Check, Crown, History, WifiOff } from "lucide-react";
-import Die from "@/components/game/Die";
+import { Bot, Check, Crown, WifiOff } from "lucide-react";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import type { Hop } from "./anim";
 import Board, { PAINT } from "./Board";
+import Dice from "./Dice";
 import { COLOURS, COLOUR_NAMES, finishPos, type Colour, type GameState } from "./engine";
 import { bounds } from "./geometry";
 import { ordinal } from "./text";
@@ -91,14 +91,15 @@ function Row({ game, seats, half, current, away, me }: { game: GameState; seats:
 
 /**
  * The game screen. Phones: players above and below the board, die at the bottom.
- * Laptops: board on the left; players, die and move history on the right.
+ * Laptops: board on the left; players and die on the right. Tap the die to roll.
  */
 export function Table({
-  game, seats, display, hop, stepMs, movable, onPick, current, die, status, action, timer, history, away = [], me = -1,
+  game, seats, display, hop, stepMs, movable, onPick, current, die, status, timer, away = [], me = -1,
 }: {
   game: GameState; seats: SeatInfo[]; display: number[][]; hop: Hop | null; stepMs: number; movable: number[];
-  onPick?: (t: number) => void; current: number | null; die: { face: number | null; key: number };
-  status: ReactNode; action: ReactNode; timer?: ReactNode; history: string[]; away?: number[]; me?: number;
+  onPick?: (t: number) => void; current: number | null;
+  die: { face: number | null; key: number; canRoll: boolean; onRoll: () => void };
+  status: ReactNode; timer?: ReactNode; away?: number[]; me?: number;
 }) {
   const box = bounds(game.board);
   const ratio = box.w / box.h;
@@ -126,20 +127,9 @@ export function Table({
         </ul>
         <p className="min-h-12 text-balance text-center font-semibold leading-snug" aria-live="polite">{status}</p>
         {timer}
-        <div className="flex items-center gap-3">
-          <Die value={die.face} rollKey={die.key} size={64} durationMs={650} />
-          <div className="min-w-0 flex-1">{action}</div>
+        <div className="flex justify-center">
+          <Dice value={die.face} rollKey={die.key} canRoll={die.canRoll} onRoll={die.onRoll} colour={game.players[current ?? game.turn].colour} />
         </div>
-        <section className="hidden rounded-3xl border border-line bg-card p-4 lg:block" aria-label="Move history">
-          <p className="flex items-center gap-2 font-display font-bold"><History size={16} aria-hidden="true" /> Moves</p>
-          {history.length === 0
-            ? <p className="mt-2 text-sm text-muted">No moves yet.</p>
-            : (
-              <ol className="mt-2 grid max-h-64 gap-1 overflow-y-auto text-sm">
-                {history.slice(-40).reverse().map((h, i) => <li key={history.length - i} className={i === 0 ? "font-semibold" : "text-muted"}>{h}</li>)}
-              </ol>
-            )}
-        </section>
       </div>
     </div>
   );

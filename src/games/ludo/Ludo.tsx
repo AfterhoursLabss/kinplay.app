@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Bot, ChevronLeft, Dices, Globe, RotateCcw, Smartphone, Trophy, Users } from "lucide-react";
+import { Bot, ChevronLeft, Globe, RotateCcw, Smartphone, Trophy, Users } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import ResultCard from "@/components/game/ResultCard";
@@ -283,7 +283,7 @@ export default function Ludo() {
   const lastText = last ? logText(last, playerNames) : "";
   const prompt = cur.bot
     ? `${cur.name} is ${game.phase === "roll" ? "rolling" : "moving"}…`
-    : game.phase === "roll" ? `${mode === "bot" ? "Your" : `${cur.name}'s`} turn. Roll the die.`
+    : game.phase === "roll" ? `${mode === "bot" ? "Your" : `${cur.name}'s`} turn. Tap the die to roll.`
     : canTap ? `Tap a ${COLOUR_NAMES[cur.colour].toLowerCase()} token to move ${game.dice}.` : "Moving…";
   const status = rolling ? `${cur.name} rolls…` : busy ? lastText : (
     <>{last && last.kind !== "roll" && <span className="block text-sm text-muted">{lastText}</span>}{prompt}</>
@@ -294,15 +294,8 @@ export default function Ludo() {
       <Table
         game={game} seats={seats} display={display} hop={hop} stepMs={stepMs}
         movable={canTap ? movable(game, game.turn, game.dice!) : []} onPick={(t) => { sfx.tap(); doMove(t); }}
-        current={game.turn} die={die} status={status} history={log.map((e) => logText(e, playerNames))}
-        action={
-          <button
-            type="button" className={button("primary", "xl", "w-full whitespace-nowrap !px-4")} disabled={!myTurn || game.phase !== "roll"}
-            onClick={() => { sfx.tap(); doRoll(); }}
-          >
-            <Dices size={22} aria-hidden="true" /> {cur.bot ? "Bot's turn" : game.phase === "move" && !busy ? "Pick a token" : "Roll"}
-          </button>
-        }
+        current={game.turn} status={status}
+        die={{ ...die, canRoll: myTurn && game.phase === "roll", onRoll: () => { sfx.tap(); doRoll(); } }}
       />
     </Enter>
   );

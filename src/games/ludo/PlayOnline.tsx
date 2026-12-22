@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, Dices, LogOut, Timer, Trophy, WifiOff } from "lucide-react";
+import { Check, LogOut, Timer, Trophy, WifiOff } from "lucide-react";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import ResultCard from "@/components/game/ResultCard";
 import Segmented from "@/components/game/Segmented";
@@ -137,7 +137,7 @@ function Game({ room }: { room: R }) {
   const lastText = last ? logText(last, names) : "";
   const who = names[turn];
   const prompt = turn === me
-    ? (g.phase === "roll" ? "Your turn. Roll the die." : canTap ? `Tap a ${COLOUR_NAMES[g.players[me].colour].toLowerCase()} token to move ${g.dice}.` : "Moving…")
+    ? (g.phase === "roll" ? "Your turn. Tap the die to roll." : canTap ? `Tap a ${COLOUR_NAMES[g.players[me].colour].toLowerCase()} token to move ${g.dice}.` : "Moving…")
     : `${who} ${g.phase === "roll" ? "rolls next" : "is choosing a token"}…`;
   const status = rolling ? `${turn === me ? "You roll" : `${who} rolls`}…` : busy ? lastText : (
     <>{last && last.kind !== "roll" && <span className="block text-sm text-muted">{lastText}</span>}{prompt}</>
@@ -149,7 +149,8 @@ function Game({ room }: { room: R }) {
     <Table
       game={g} seats={info} display={display} hop={hop} stepMs={stepMs} me={me} away={room.away}
       movable={canTap ? movable(g, turn, g.dice!) : []} onPick={(t) => { sfx.tap(); room.send({ t: "move", token: t, key: s.key }); }}
-      current={turn} die={s.die} status={status} history={s.log.map((e) => logText(e, names))}
+      current={turn} status={status}
+      die={{ ...s.die, canRoll: myTurn && g.phase === "roll", onRoll: () => { sfx.tap(); room.send({ t: "roll", key: s.key }); } }}
       timer={secs !== null && !busy && (
         <div className="grid gap-1" role="timer" aria-label={`${secs} seconds left`}>
           <div className="h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
@@ -158,14 +159,6 @@ function Game({ room }: { room: R }) {
           <p className="flex items-center justify-center gap-1 text-xs font-bold text-muted"><Timer size={12} aria-hidden="true" /> {secs}s{turn === me ? "" : ` for ${who}`}{room.away.includes(turn) ? ", away: the bot plays for them" : ""}</p>
         </div>
       )}
-      action={
-        <button
-          type="button" className={button("primary", "xl", "w-full whitespace-nowrap !px-4")} disabled={!myTurn || g.phase !== "roll"}
-          onClick={() => { sfx.tap(); room.send({ t: "roll", key: s.key }); }}
-        >
-          <Dices size={22} aria-hidden="true" /> {turn !== me ? "Wait" : g.phase === "move" && !busy ? "Pick a token" : "Roll"}
-        </button>
-      }
     />
   );
 }

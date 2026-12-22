@@ -176,7 +176,7 @@ A bot waits about 1 second before rolling and before moving, so players can foll
 |---|---|
 | Phone | Players above and below the board, die at the bottom |
 | Tablet | Same arrangement with a larger board |
-| Laptop | Board on the left; players, die and move history on the right |
+| Laptop | Board on the left; players and die on the right |
 
 With 5 or 6 players, all player panels must fit around the six-sided board without covering it.
 
@@ -184,12 +184,12 @@ With 5 or 6 players, all player panels must fit around the six-sided board witho
 
 - **Board:** drawn as SVG (`Board.tsx`) like a real printed board: cream squares with ink lines, yards with four token spots, coloured start squares with a white star, grey star squares, coloured home columns and a centre split into coloured triangles. The board keeps the same fixed colours in light and dark mode (like the game covers), on a frame with a soft 3D edge. Unused sides are grey.
 - **Tokens** are classic pawns (shaded base, body and head). Tokens that can move pulse with a ring and have a big invisible tap area (about 44px). Tokens that share a square spread out and shrink so all of them show.
-- **Die:** the shared 3D `Die`, with a rattle sound (`sfx.dice`).
+- **Die** (`Dice.tsx`): a flat white die that always shows its top face straight on, so the number is never in doubt. There is no Roll button: tap the die itself. When it's your turn it sits in a glow of your colour that pulses; when you tap it, it spins and hops, flicks through faces with a rattle (`sfx.dice`) and lands on the number. It stays showing that number while you pick a token. The pip on a 1 is red.
 - **Moves animate step by step:** the token hops square by square (`kp-ludo-hop`, 190ms a step, with a tick sound). A captured token stays until the attacker lands, then slides back to its yard with a bang (`sfx.boom`). A token reaching the centre chimes (`sfx.correct`); finishing all four plays `sfx.win`.
 - **Only one possible move:** it plays by itself after a short pause (also when all movable tokens sit on the same square), so nobody has to tap the obvious.
 - **Status line** (`aria-live`) says what just happened ("Rani captured Your token! Roll again.") and what to do next ("Tap a red token to move 4.").
 - **Bots** wait about a second before each roll and move. Once no person is still racing, they speed up to about 0.35s so the remaining places are settled quickly.
-- **Layout:** as in section 8. The shell uses `wide="xl"`: on laptops (`lg`) the board sits on the left and players, status, die and a scrolling move history sit in a sticky column on the right. The board's width is capped by the screen height so the die stays on screen on phones.
+- **Layout:** as in section 8. The shell uses `wide="xl"`: on laptops (`lg`) the board sits on the left and players, status and the die sit in a sticky column on the right. There is no move history on screen. The board's width is capped by the screen height so the die stays on screen on phones.
 - Reduced motion turns off the hop and pulse animations.
 
 ## 10. Flow / state machine
@@ -209,7 +209,8 @@ With 5 or 6 players, all player panels must fit around the six-sided board witho
 | `useTable.ts` | Animation clock and sounds for a roll or move. |
 | `Board.tsx` | The SVG board and pawns. Piece colours (`PAINT`). |
 | `parts.tsx` | `ColourPicker`, player panels, and `Table` (the game screen layout for phones and laptops). |
-| `text.ts` | Move history entries and their text. |
+| `text.ts` | Log entries for each roll and move, and the status line text built from them. |
+| `Dice.tsx` | The flat tap-to-roll die. |
 | `Ludo.tsx` | Setup screens, the bot and one-device game, results, analytics. |
 | `online.ts` | The `OnlineGame`: colour picks, Ready, turn timer, away players. |
 | `online.test.ts` | Online rules: picks, Ready, stale taps, time-outs, away players removed after 5 turns. |
