@@ -134,7 +134,8 @@ Other shared components: `GameShell` (game page chrome), `PlayerSetup` (name lis
 - **No emojis and no unicode symbol characters** (arrows, checks, hearts, stars) in UI text, and no hand-drawn one-off icons. They read as generic and inconsistent.
 - Decorative icons get `aria-hidden` (Lucide does this by default); icons that carry meaning need an `aria-label` or adjacent text.
 - Prefer no icon over a decorative arrow on a button. Primary CTAs are plain text.
-- Exceptions: the brand logo (`public/logo.svg`), the game cover illustrations in `components/art/GameArt.tsx`, and the avatar faces. These are illustrations, not UI icons.
+- Exceptions: the brand logo (`public/logo.svg`), the game cover illustrations in `components/art/GameArt.tsx`, the avatar faces, and a game's own header mark when no Lucide icon fits (Ludo's mini board, `games/ludo/LudoMark.tsx`). These are illustrations, not UI icons.
+- `GameShell`'s `icon` takes a Lucide icon or a component with the same props (`HeaderIconProps`: `size`, `strokeWidth`, `className`, `aria-hidden`). Draw such a mark on a 24×24 grid with its frame in `currentColor` so it follows the header's text colour in both themes.
 
 ## Buttons (3D, Duolingo-style)
 
@@ -163,7 +164,7 @@ Games should feel like Duolingo: chunky, bright, instant, and rewarding.
 - **Progress:** show a `ProgressBar` for anything with steps (questions, pairs, players).
 - **Feedback:** answers get an immediate colour change plus a bottom `FeedbackSheet` (mint = correct, pink = wrong) with a Continue button. Wrong answers shake, correct ones pop.
 - **Results replace the board.** When a game ends, render a `ResultCard` (`components/game/ResultCard.tsx`) *instead of* the board and controls, in the same place, not underneath them. It takes a title, subtitle, optional standings and a list of actions.
-- **Dice** are real 3D cubes (`components/game/Die.tsx`): set `value` and bump `rollKey` together and it tumbles to that face. Pips are thick (22% of a face). Ludo is the exception: its die (`games/ludo/Dice.tsx`) is flat and face-on, and you tap the die itself to roll, as in the board game apps people know.
+- **Dice** are real 3D cubes (`components/game/Die.tsx`): set `value` and bump `rollKey` together and it tumbles to that face. Pips are thick (22% of a face). Ludo has its own die (`games/ludo/Dice.tsx`): it rests face-on so the number is clear, tumbles in 3D when rolled, and you tap the die itself to roll, as in the board game apps people know.
 - **Rewards:** streak/combo chips (Lucide `Flame`), star ratings, trophy on the results screen.
 - **Avatars:** `PlayerAvatar index={i}` gives each player a consistent face and colour.
 - **Sound and haptics:** `sfx.*` from `lib/feedback.ts` (synthesised, no assets). Call it from event handlers. The header's sound toggle mutes it.

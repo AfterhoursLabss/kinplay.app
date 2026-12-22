@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, type LucideIcon } from "lucide-react";
 import SoundToggle from "./SoundToggle";
@@ -10,12 +10,16 @@ import ScrollTopOnPhase from "./ScrollTopOnPhase";
 /**
  * Page chrome for every playable game: a compact header pinned to the top
  * (back, icon + title, sound, theme) and the game centred in the space below.
+ * `icon` is a Lucide icon, or a game's own mark with the same props (e.g. Ludo's board).
  * The header spans the page (up to 72rem) on desktop. The content column is 32rem on phones and
  * grows to 42rem from `md`. Pass `wide` for board games that should use more of a desktop screen
  * (48rem), `wide="xl"` for board games with a side panel on laptops (48rem, 64rem from `lg`), and `stretch`
  * for games that should fill the whole area (e.g. split-screen).
  */
-export default function GameShell({ gameId, title, icon: Icon, children, stretch = false, wide = false }: { gameId: string; title: string; icon?: LucideIcon; children: ReactNode; stretch?: boolean; wide?: boolean | "xl" }) {
+/** The props GameShell passes to its header icon. */
+export interface HeaderIconProps { size?: number; strokeWidth?: number; className?: string; "aria-hidden"?: boolean | "true" | "false" }
+
+export default function GameShell({ gameId, title, icon: Icon, children, stretch = false, wide = false }: { gameId: string; title: string; icon?: LucideIcon | ComponentType<HeaderIconProps>; children: ReactNode; stretch?: boolean; wide?: boolean | "xl" }) {
   return (
     <MotionRoot>
       <GameAnalytics gameId={gameId} title={title} />
