@@ -68,7 +68,7 @@ function gamePage(g, others) {
       <div class="d" style="font-size:${size}px;line-height:1.04;white-space:nowrap"><span style="position:relative;display:inline-block">${g.title}<svg style="position:absolute;left:0;bottom:-4px;width:100%;height:18px" viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 9 Q50 1 100 8 T198 6" stroke="#FFB7C5" stroke-width="10" stroke-linecap="round" fill="none"/></svg></span></div>
       <p style="margin-top:38px;font-size:30px;line-height:1.35;color:#777384;max-width:540px">${g.description}</p>
     </div>
-    <div style="position:absolute;left:84px;bottom:56px;display:flex;gap:12px">${chip(g.category, tone)}${chip(g.players, "#E4F3EE")}${chip("Free · one phone", "#FFF1D2")}</div>
+    <div style="position:absolute;left:84px;bottom:56px;display:flex;gap:12px">${chip(g.category, tone)}${chip(g.players, "#E4F3EE")}${chip(g.title === "Bingo" ? "Free · online" : "Free · one phone", "#FFF1D2")}</div>
     ${o1 ? card(o1, "left:760px;top:34px;transform:rotate(-6deg)", 236) : ""}
     ${o2 ? card(o2, "left:976px;top:118px;transform:rotate(6deg)", 214) : ""}
     ${card(g, "left:712px;top:318px;transform:rotate(-3deg)", 300)}
