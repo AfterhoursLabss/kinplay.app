@@ -218,6 +218,35 @@ export const gameSeo: Record<string, GameSeo> = {
     related: ["ludo", "tic-tac-toe", "tile-tumble"],
   },
 
+  "dots-and-boxes": {
+    title: "Dots and Boxes Online: Play Friends or a Bot",
+    description: "Play Dots and Boxes free online. Draw lines, close squares and claim the most. Play a bot, 2 to 6 friends on one phone, or online with a code.",
+    aka: ["Dots", "Boxes", "Dot game", "Squares", "Paddocks"],
+    keywords: ["dots and boxes", "dots and boxes online", "dot game", "dots and boxes with friends", "dots and boxes 2 player", "dots and boxes multiplayer", "paper and pencil games", "connect the dots game"],
+    intro:
+      "Dots and Boxes is the pencil and paper game from the back of every school notebook. Take turns joining two neighbouring dots. Draw the fourth side of a square and it is yours: your initial goes in it and you draw again. When every line is drawn, the player with the most squares wins. Play against an Easy, Medium or Hard bot, pass one phone around with 2 to 6 players, or make a room and play with friends on their own phones. Pick any board from 4 by 4 to 9 by 9 dots.",
+    howTo: [
+      "Choose Play with bot, or Play with friends on one device or on your own devices.",
+      "Pick the board size and, with friends, a colour for each player. A random player starts.",
+      "On your turn, tap between two neighbouring dots to draw a line.",
+      "Draw the fourth side of a square to claim it and take another turn.",
+      "When all the lines are drawn, the player with the most squares wins. Tied players share the win.",
+    ],
+    tips: [
+      "Avoid drawing the third side of a square, because the next player can close it.",
+      "When you have to give squares away, open the shortest row of joined squares.",
+      "Near the end, leaving the last two squares of a long row can force the other player to open the next one.",
+    ],
+    faq: [
+      { q: "How many players can play Dots and Boxes?", a: "2 to 6 friends, on one phone or each on their own, or just you against a bot." },
+      { q: "Do you get another turn when you close a box?", a: "Yes. Every line that closes a square gives you one more turn, even if it closes two squares at once." },
+      { q: "Do I have to close a square if I can?", a: "No. You can draw any free line, and sometimes leaving squares is the better move." },
+      { q: "What board sizes are there?", a: "From 4 by 4 dots (9 squares) to 9 by 9 dots (64 squares). The suggested size grows with the number of players." },
+      { q: "Is there a time limit?", a: "Only when everyone plays on their own phone: 15 seconds for each line. After that a line is drawn for you." },
+    ],
+    related: ["bingo", "tic-tac-toe", "four-in-a-row"],
+  },
+
   "snakes-and-ladders": {
     title: "Snakes and Ladders: Play Free Online",
     description: "Play Snakes and Ladders free with 2-4 players on one phone. Roll a 3D die, climb ladders, dodge snakes and race to 100. Saanp Seedhi online.",

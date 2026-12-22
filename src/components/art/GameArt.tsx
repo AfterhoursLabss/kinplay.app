@@ -187,6 +187,33 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="40" cy="60" r="10" fill={C.peach} /><circle cx="44" cy="156" r="7" fill={C.ink} />
       </>);
     }
+    case "dots": {
+      // A 4 x 4 dot board mid-game: three claimed squares and a pencil drawing the next line.
+      const at = (i: number) => 94 + i * 44, top = (i: number) => 34 + i * 44;
+      const own: [number, number, string, string][] = [[0, 0, C.pink, "A"], [1, 0, C.pink, "A"], [1, 1, C.mint, "R"]];
+      const lines: [number, number, number, number, string][] = [
+        [0, 0, 1, 0, "#E56A86"], [1, 0, 2, 0, C.lav], [0, 0, 0, 1, C.lav], [0, 1, 1, 1, "#E56A86"], [1, 0, 1, 1, "#E56A86"], [2, 0, 2, 1, "#E56A86"],
+        [1, 1, 2, 1, C.lav], [1, 1, 1, 2, "#E56A86"], [2, 1, 2, 2, C.lav], [1, 2, 2, 2, C.lav], [0, 3, 1, 3, C.lav], [3, 0, 3, 1, "#E56A86"], [2, 2, 2, 3, "#E56A86"],
+      ];
+      return (<>
+        <g transform="rotate(-5 160 100)">
+          <rect x="70" y="10" width="180" height="180" rx="20" fill={C.white} stroke={C.ink} strokeWidth="4" />
+          {own.map(([x, y, fill, l]) => (
+            <g key={`${x}${y}`}>
+              <rect x={at(x)} y={top(y)} width="44" height="44" fill={fill} />
+              <text x={at(x) + 22} y={top(y) + 31} textAnchor="middle" fontSize="25" fontWeight="800" fill={C.ink}>{l}</text>
+            </g>
+          ))}
+          {lines.map(([a, b, c, d, stroke], i) => <path key={i} d={`M${at(a)} ${top(b)} L${at(c)} ${top(d)}`} stroke={stroke} strokeWidth="7" strokeLinecap="round" />)}
+          {Array.from({ length: 16 }, (_, i) => <circle key={i} cx={at(i % 4)} cy={top(Math.floor(i / 4))} r="6" fill={C.ink} />)}
+        </g>
+        <g transform="rotate(38 240 150)">
+          <rect x="226" y="142" width="74" height="16" rx="5" fill={C.sun} stroke={C.ink} strokeWidth="3" />
+          <path d="M226 142 l-18 8 l18 8z" fill={C.peach} stroke={C.ink} strokeWidth="3" strokeLinejoin="round" />
+        </g>
+        <circle cx="38" cy="56" r="10" fill={C.lav} /><circle cx="44" cy="150" r="7" fill={C.ink} /><circle cx="284" cy="44" r="12" fill={C.peach} />
+      </>);
+    }
     case "ludo": {
       // A small four-sided board: cell (c, r) of a 15 x 15 grid starting at (88, 28), 9.6 units a square.
       const u = 9.6, ox = 88, oy = 28;

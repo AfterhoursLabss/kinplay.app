@@ -53,7 +53,7 @@ The Firebase web config is in `src/lib/firebase.ts` with the current values as d
 
 Per-game parameters:
 
-Online games (any game, sent only by the host's phone) send `game_start` with `mode: "online"`, `players` (people) and `bots`, and `game_end` with the same three. Bingo's "Play again" inside the room also sends `replay: true`. The per-game parameters below are for play on one device.
+Online games (any game, sent only by the host's phone) send `game_start` with `mode: "online"`, `players` (people) and `bots`, and `game_end` with the same three. "Play again" inside the room (Bingo, Dots and Boxes) also sends `replay: true`. The per-game parameters below are for play on one device.
 
 | Game | `game_start` | `game_end` |
 | --- | --- | --- |
@@ -70,6 +70,7 @@ Online games (any game, sent only by the host's phone) send `game_start` with `m
 | Four in a Row | `mode` (`Two players`/`Vs computer`), `difficulty` (vs computer only) | `mode`, `difficulty`, `moves`, `result` (`p1`/`p2`/`draw`), `winner_type` (`human`/`computer`/`player`) |
 | Ludo | `mode` (`bot`/`local`), `players` (2-6), `bots`, `level` (`Easy`/`Medium`/`Hard`, bot mode only) | `mode`, `players`, `bots`, `level`, `turns`, `winner_type` (`human`/`computer`/`player`), `human_place` (bot mode only) |
 | Bingo | `mode` (`computer`), `difficulty` (`Easy`/`Medium`/`Hard`) | `mode`, `difficulty`, `result` (`won`/`lost`), `calls` (numbers called) |
+| Dots and Boxes | `mode` (`computer`/`local`), `players` (2-6), `board_size` (dots per side, 4-9), `difficulty` (`Easy`/`Medium`/`Hard`, vs computer only) | `mode`, `players`, `board_size`, `difficulty`, `top_score`, `result` (`won`/`lost`/`tie`; on one device `won`/`tie`) |
 | Snakes & Ladders | `players`, `exact_finish`, `six_again` | `players`, `winner` (1-based), `rolls` (total), `exact_finish`, `six_again` |
 | Snake | `difficulty` (`Easy`/`Medium`/`Hard`), `walls` (`Solid`/`Wrap`) | `score`, `difficulty`, `walls`, `result` (`over`/`won`), `cause` (`wall`/`self`), `length` |
 

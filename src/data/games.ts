@@ -3,7 +3,7 @@ export type Accent = "lavender" | "pink" | "mint" | "sun" | "peach";
 export type ArtKind =
   | "scribble" | "words" | "trivia" | "castle" | "bluff" | "tiles"
   | "fingers" | "trade" | "quiz" | "bomb" | "colors" | "picnic" | "imposter"
-  | "snake" | "ladders" | "connect" | "blocks" | "dice" | "tictactoe" | "cards" | "notebook" | "ludo" | "bingo";
+  | "snake" | "ladders" | "connect" | "blocks" | "dice" | "tictactoe" | "cards" | "notebook" | "ludo" | "bingo" | "dots";
 
 /** Ways a game can be played. "local" = several people on one device. */
 export type PlayMode = "online" | "local" | "computer" | "solo";
@@ -46,6 +46,7 @@ export const games: Game[] = [
   { id: "trivia-trail", title: "Trivia Trail", description: "Pass the phone, answer in turn and keep your streak alive. Out-know your cousins.", category: "Trivia", players: "1–8 Players", art: "trivia", accent: "lavender", href: "/play/trivia-trail", status: "live", modes: ["online", "local", "solo"] },
   { id: "ludo", title: "Ludo", description: "Roll a 6 to get out, capture your cousins and race all four tokens home. 2 to 6 players, with bots or friends.", category: "Multiplayer", players: "2–6 Players", art: "ludo", accent: "pink", href: "/play/ludo", status: "live", modes: ["online", "local", "computer"] },
   { id: "bingo", title: "Bingo", description: "Arrange your own grid, take turns calling numbers and cut a letter for every line. First to press BINGO wins.", category: "Multiplayer", players: "2–5 Players", art: "bingo", accent: "lavender", href: "/play/bingo", status: "live", modes: ["online", "computer"] },
+  { id: "dots-and-boxes", title: "Dots and Boxes", description: "Join the dots, close squares and claim them with your initial. Most squares wins. Play a bot or your friends.", category: "Strategy", players: "2–6 Players", art: "dots", accent: "sun", href: "/play/dots-and-boxes", status: "live", modes: ["online", "local", "computer"] },
   { id: "snakes-and-ladders", title: "Snakes & Ladders", description: "Roll, race to 100, climb the ladders and dodge the snakes.", category: "Multiplayer", players: "2–4 Players", art: "ladders", accent: "sun", href: "/play/snakes-and-ladders", status: "live", modes: ["online", "local"] },
   { id: "2048", title: "2048", description: "Slide and merge matching tiles to make 2048. Easy to learn, hard to stop.", category: "Casual", players: "1–8 Players", art: "blocks", accent: "peach", href: "/play/2048", status: "live", modes: ["online", "solo"] },
   { id: "pass-the-bomb", title: "Pass the Bomb", description: "Answer before the ring runs out, then pass it on. Don’t be holding it when it pops.", category: "Party", players: "2–12 Players", art: "bomb", accent: "peach", href: "/play/pass-the-bomb", status: "live", modes: ["online", "local"] },
