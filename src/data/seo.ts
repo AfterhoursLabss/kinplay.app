@@ -246,6 +246,34 @@ export const gameSeo: Record<string, GameSeo> = {
     ],
     related: ["bingo", "tic-tac-toe", "four-in-a-row"],
   },
+  "chain-reaction": {
+    title: "Chain Reaction Game Online: Friends or a Bot",
+    description: "Play Chain Reaction free online. Place orbs, burst cells and take over the board. Play a bot, 2 to 8 friends on one phone, or online with a code.",
+    aka: ["Orbs game", "Exploding orbs", "Atoms"],
+    keywords: ["chain reaction", "chain reaction game", "chain reaction online", "chain reaction multiplayer", "chain reaction with friends", "chain reaction 2 player", "orb game", "exploding atoms game"],
+    intro:
+      "Chain Reaction is a quick strategy game of exploding orbs. Take turns placing an orb in an empty cell or one of your own. A cell that fills up bursts, sends its orbs to the cells around it and turns them your colour, which can set off the next one. Lose all your orbs and you are out. Play against an Easy, Medium or Hard bot, pass one phone around with up to 8 players, or make a room so everyone plays on their own phone.",
+    howTo: [
+      "Choose Play with bot, or Play with friends on one device or on your own devices.",
+      "Everyone picks a colour. A random player starts.",
+      "On your turn, tap an empty cell or one of your own to place an orb.",
+      "Corners burst at 2 orbs, edges at 3 and middle cells at 4. The orbs fly to the neighbouring cells and take them over.",
+      "A player with no orbs left is out. The last player with orbs on the board wins.",
+    ],
+    tips: [
+      "Corners need only 2 orbs, so they are quick to fill and hard to attack.",
+      "Don't build next to another player's cell that is one orb from bursting. It pulses to warn you.",
+      "Keep your full cells close together, so one burst sets off the next.",
+    ],
+    faq: [
+      { q: "How many players can play Chain Reaction?", a: "2 to 8 friends, on one phone or each on their own, or just you against a bot." },
+      { q: "When does a cell explode?", a: "When it holds as many orbs as it has neighbours: 2 in a corner, 3 on an edge and 4 in the middle." },
+      { q: "Can I place an orb in another player's cell?", a: "No. You can only use empty cells and your own. You take over other cells by exploding next to them." },
+      { q: "How big is the board?", a: "9 by 6 for up to 4 players, 12 by 8 for 5 or 6, and 14 by 9 for 7 or 8." },
+      { q: "Is there a time limit?", a: "Only when everyone plays on their own phone: 15 seconds a turn. After that an orb is placed for you." },
+    ],
+    related: ["dots-and-boxes", "ludo", "four-in-a-row"],
+  },
 
   "snakes-and-ladders": {
     title: "Snakes and Ladders: Play Free Online",

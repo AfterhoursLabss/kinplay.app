@@ -187,6 +187,33 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="40" cy="60" r="10" fill={C.peach} /><circle cx="44" cy="156" r="7" fill={C.ink} />
       </>);
     }
+    case "chain": {
+      // A cell bursting: four orbs fly out of the middle of a 5 x 3 board and take over a neighbour.
+      const x = (c: number) => 70 + c * 45, y = (r: number) => 56 + r * 45;
+      const orb = (cx: number, cy: number, fill: string, key: string | number) => (
+        <g key={key}><circle cx={cx} cy={cy} r="11" fill={fill} stroke={C.ink} strokeWidth="3" /><circle cx={cx - 4} cy={cy - 4} r="2.6" fill={C.white} /></g>
+      );
+      return (<>
+        <g transform="rotate(-4 160 100)">
+          <rect x="47" y="33" width="226" height="136" rx="16" fill={C.white} stroke={C.ink} strokeWidth="4" />
+          <rect x="183" y="79" width="44" height="44" fill={C.pink} opacity="0.5" />
+          {[1, 2, 3, 4].map((c) => <path key={c} d={`M${47.5 + c * 45} 35 V167`} stroke={C.lav} strokeWidth="3" />)}
+          {[1, 2].map((r) => <path key={r} d={`M49 ${33.5 + r * 45} H271`} stroke={C.lav} strokeWidth="3" />)}
+          {orb(x(0), y(0), C.mint, "a")}
+          {orb(x(0) - 9, y(2), C.pink, "b")}{orb(x(0) + 9, y(2), C.pink, "c")}
+          {orb(x(4) - 9, y(0), C.mint, "d")}{orb(x(4) + 9, y(0), C.mint, "e")}
+          {orb(x(4), y(2), C.pink, "f")}
+          <path d="M160 72 l7 17 17 -7 -7 17 17 7 -17 7 7 17 -17 -7 -7 17 -7 -17 -17 7 7 -17 -17 -7 17 -7 -7 -17 17 7z" fill={C.sun} stroke={C.ink} strokeWidth="3" strokeLinejoin="round" />
+          {([[-1, 0], [1, 0], [0, -1], [0, 1]] as const).map(([dx, dy], i) => (
+            <g key={i}>
+              <path d={`M${160 + dx * 34 + dy * 5} ${106 + dy * 34 + dx * 5} l${-dx * 9} ${-dy * 9} M${160 + dx * 34 - dy * 5} ${106 + dy * 34 - dx * 5} l${-dx * 9} ${-dy * 9}`} stroke={C.ink} strokeWidth="2.5" strokeLinecap="round" />
+              {orb(160 + dx * 48, 106 + dy * 45, C.lav, `o${i}`)}
+            </g>
+          ))}
+        </g>
+        <circle cx="26" cy="60" r="8" fill={C.lav} /><circle cx="298" cy="150" r="10" fill={C.peach} /><circle cx="290" cy="30" r="6" fill={C.ink} />
+      </>);
+    }
     case "dots": {
       // A 4 x 4 dot board mid-game: three claimed squares and a pencil drawing the next line.
       const at = (i: number) => 94 + i * 44, top = (i: number) => 34 + i * 44;

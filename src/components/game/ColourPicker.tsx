@@ -2,13 +2,13 @@
 import { Check } from "lucide-react";
 import { COLOURS, COLOUR_NAMES, PAINT, type Colour } from "@/lib/colours";
 
-/** Six colour swatches; colours taken by someone else can't be picked. */
-export function ColourPicker({ value, taken, onChange, label }: { value: Colour | null; taken: readonly (Colour | null)[]; onChange: (c: Colour) => void; label: string }) {
+/** Colour swatches, the usual six or all eight (`colours={COLOURS_8}`); colours taken by someone else can't be picked. */
+export function ColourPicker({ value, taken, onChange, label, colours = COLOURS }: { value: Colour | null; taken: readonly (Colour | null)[]; onChange: (c: Colour) => void; label: string; colours?: readonly Colour[] }) {
   return (
     <fieldset>
       <legend className="sr-only">{label}</legend>
-      <div className="grid max-w-80 grid-cols-6 gap-2" role="radiogroup" aria-label={label}>
-        {COLOURS.map((c) => {
+      <div className={`grid gap-2 ${colours.length > 6 ? "max-w-56 grid-cols-4" : "max-w-80 grid-cols-6"}`} role="radiogroup" aria-label={label}>
+        {colours.map((c) => {
           const on = c === value;
           const off = !on && taken.includes(c);
           return (

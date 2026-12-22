@@ -296,6 +296,22 @@ body {
   .kp-marquee__copy { display: none; }
 }
 
+/* Board pieces draw their own focus ring: in SVG the 3px outline above would be 3 whole cells. */
+svg g.outline-none:focus-visible { outline: none; }
+
+/* Chain Reaction (src/games/chain-reaction/OrbBoard.tsx). SVG units: 1px here is one cell. */
+.cr-fly { animation: kp-cr-fly var(--ms) ease-in both; }
+.cr-pop { transform-box: fill-box; transform-origin: center; animation: kp-cr-pop 180ms ease-out; }
+.cr-loaded { transform-box: fill-box; transform-origin: center; animation: kp-cr-loaded 900ms ease-in-out infinite; }
+.cr-cell:focus-visible .cr-focus { opacity: 1; }
+@keyframes kp-cr-fly { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes kp-cr-pop { from { transform: scale(0.3); } 70% { transform: scale(1.15); } }
+@keyframes kp-cr-loaded { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+  .cr-fly { opacity: 0; animation: none; }
+  .cr-pop, .cr-loaded { animation: none; }
+}
+
 /* Ludo tokens (src/games/ludo/Board.tsx). SVG units: 1px here is one board square. */
 .ludo-hop { animation: kp-ludo-hop 190ms ease-out; }
 .ludo-pulse { transform-box: fill-box; transform-origin: center; animation: kp-ludo-pulse 1s ease-in-out infinite; }

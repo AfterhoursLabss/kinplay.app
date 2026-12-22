@@ -40,7 +40,7 @@ RoomHost(game) ─────────────────────�
 - **Timers** (computer moves, turn timeouts, countdowns, "next round") come from `game.timers(state)`. They are recomputed after every change, so they survive a host reload. Deadlines are stored in server time; each phone converts with `.info/serverTimeOffset` (`room.local()`).
 - **Away players:** seats whose phone dropped off or who left are passed to the game as `ctx.away`, so it can shorten their turn.
 - **Host reload:** the full state is saved in `secret`. Coming back to the room (same browser, same code) carries on.
-- **Play again in the room:** a game that sets `rematch: true` keeps getting moves and timers after `over`, so it can collect "Play again" taps and start its next round with only those players (Bingo, Dots and Boxes). Other games go back to the lobby.
+- **Play again in the room:** a game that sets `rematch: true` keeps getting moves and timers after `over`, so it can collect "Play again" taps and start its next round with only those players (Bingo, Dots and Boxes, Chain Reaction). Other games go back to the lobby.
 - **Host gone:** the game pauses for everyone. There is no host hand-over yet.
 - A code typed into the wrong game says which game it belongs to, with a link.
 

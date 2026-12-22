@@ -45,7 +45,7 @@ export const collections: Collection[] = [
       "Family gatherings are better with a game everyone can join. These free games are easy to learn, work for all ages and need only one phone, so cousins, parents and grandparents can all take a turn.",
       "Start with Snakes and Ladders or Hold or Roll for a relaxed game, try the Easy trivia quiz for mixed ages, or pick Imposter when the group is ready for some bluffing.",
     ],
-    games: ["ludo", "snakes-and-ladders", "dots-and-boxes", "trivia-trail", "hold-or-roll", "imposter", "pass-the-bomb", "tile-tumble"],
+    games: ["ludo", "snakes-and-ladders", "dots-and-boxes", "chain-reaction", "trivia-trail", "hold-or-roll", "imposter", "pass-the-bomb", "tile-tumble"],
     faq: [
       { q: "What games can cousins play together on one phone?", a: "Snakes and Ladders (2 to 4 players), Trivia Trail (1 to 8), Imposter (3 to 12) and Pass the Bomb (2 to 12) all work by passing a single phone around." },
       { q: "Are there games for young children?", a: "Snakes and Ladders, Tile Tumble and the Easy level of Trivia Trail are simple enough for young children to play with a grown-up." },
@@ -61,7 +61,7 @@ export const collections: Collection[] = [
       "Just the two of you? These free two-player games run on one phone. Face off in Tic-Tac-Toe and Four in a Row, test your reflexes in Fast Fingers, or race each other to 100 in Snakes and Ladders.",
       "Playing alone works too. Tic-Tac-Toe and Four in a Row both have a computer opponent with three difficulty levels.",
     ],
-    games: ["tic-tac-toe", "four-in-a-row", "dots-and-boxes", "page-wars", "fast-fingers", "ludo", "snakes-and-ladders", "hold-or-roll", "tile-tumble"],
+    games: ["tic-tac-toe", "four-in-a-row", "dots-and-boxes", "chain-reaction", "page-wars", "fast-fingers", "ludo", "snakes-and-ladders", "hold-or-roll", "tile-tumble"],
     faq: [
       { q: "What two player games work on one phone?", a: "Tic-Tac-Toe, Four in a Row, Fast Fingers, Snakes and Ladders, Hold or Roll and Tile Tumble all support two players on a single phone." },
       { q: "Can I play these games against the computer instead?", a: "Yes. Tic-Tac-Toe and Four in a Row have a computer opponent with Easy, Medium and Hard levels." },
@@ -77,7 +77,7 @@ export const collections: Collection[] = [
       "Classic board games without the board. Race four tokens home in Ludo, race to 100 in Snakes and Ladders, connect four discs in Four in a Row, or line up three in Tic-Tac-Toe.",
       "They work on a phone or computer with no download, and you can play a friend on the same device or take on the computer.",
     ],
-    games: ["ludo", "bingo", "dots-and-boxes", "snakes-and-ladders", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "poker", "page-wars"],
+    games: ["ludo", "bingo", "dots-and-boxes", "chain-reaction", "snakes-and-ladders", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "poker", "page-wars"],
     faq: [
       { q: "Which board games can I play online for free?", a: "Ludo, Snakes and Ladders, Four in a Row and Tic-Tac-Toe, plus the dice game Hold or Roll. All are free with no sign-up." },
       { q: "Can I play these board games against the computer?", a: "Ludo, Four in a Row and Tic-Tac-Toe have computer opponents. Snakes and Ladders is played with friends." },
@@ -93,7 +93,7 @@ export const collections: Collection[] = [
       "Not in the same room? These free games work online. One person creates a room, everyone else joins with a four-letter code or an invite link, and you all play on your own phones from wherever you are.",
       "Answer trivia at the same time, find the imposter with typed clues and a secret vote, play poker with private cards, or race each other at Snake and 2048. Some games let you fill empty seats with computer players.",
     ],
-    games: ["poker", "ludo", "bingo", "dots-and-boxes", "imposter", "trivia-trail", "page-wars", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "pass-the-bomb", "snakes-and-ladders", "tile-tumble", "fast-fingers", "snake", "2048"],
+    games: ["poker", "ludo", "bingo", "dots-and-boxes", "chain-reaction", "imposter", "trivia-trail", "page-wars", "four-in-a-row", "tic-tac-toe", "hold-or-roll", "pass-the-bomb", "snakes-and-ladders", "tile-tumble", "fast-fingers", "snake", "2048"],
     faq: [
       { q: "How do I play these games online with friends?", a: "Open a game, tap Play online with friends and create a room. Share the four-letter code or the invite link; friends tap Join on their own phones. No account or download is needed." },
       { q: "Can people in different cities play together?", a: "Yes. Everyone plays on their own phone over the internet, so it works across rooms, cities or countries." },
@@ -110,7 +110,7 @@ export const collections: Collection[] = [
       "Give your brain a workout. Merge numbers in 2048, train your memory with Tile Tumble, test your knowledge in Trivia Trail, or plan ahead in Four in a Row and Tic-Tac-Toe.",
       "All of these brain games are free, run in your browser and remember your best score on your device.",
     ],
-    games: ["2048", "tile-tumble", "trivia-trail", "four-in-a-row", "dots-and-boxes", "tic-tac-toe"],
+    games: ["2048", "tile-tumble", "trivia-trail", "four-in-a-row", "dots-and-boxes", "chain-reaction", "tic-tac-toe"],
     faq: [
       { q: "What are good free brain games?", a: "2048 (number puzzle), Tile Tumble (memory), Trivia Trail (general knowledge) and Four in a Row (strategy) each exercise a different skill." },
       { q: "Do these games save my score?", a: "2048 and Snake save your best score on the device you use. Tile Tumble shows your moves and star rating after each game." },
@@ -126,7 +126,7 @@ export const collections: Collection[] = [
       "Playing solo? These free games are made for one. Chase a high score in Snake and 2048, earn stars in the Tile Tumble memory game, or quiz yourself in Trivia Trail.",
       "There is nothing to install and no account to make. Your best scores are saved on your device.",
     ],
-    games: ["snake", "2048", "poker", "tile-tumble", "trivia-trail", "tic-tac-toe", "four-in-a-row", "bingo", "dots-and-boxes"],
+    games: ["snake", "2048", "poker", "tile-tumble", "trivia-trail", "tic-tac-toe", "four-in-a-row", "bingo", "dots-and-boxes", "chain-reaction"],
     faq: [
       { q: "What games can I play alone?", a: "Snake, 2048, Tile Tumble, Trivia Trail, and Poker, Tic-Tac-Toe and Four in a Row against the computer." },
       { q: "Do I need to create an account to play?", a: "No. Kinplay games are free with no sign-up." },
@@ -142,6 +142,6 @@ export const homeFaq: Faq[] = [
   { q: "Is Kinplay free?", a: "Yes. Every game is free to play, with no sign-up and no in-app purchases." },
   { q: "Do we each need a phone?", a: "No, but you can. Most games work on one shared phone that you pass around. Almost every game can also be played online: one person makes a room and the others join with a four-letter code on their own phones, from anywhere." },
   { q: "How do I play online with friends?", a: "Open a game and tap Play online with friends, then Create a room. Share the code or invite link. Friends tap Join and enter their name. No account is needed, and some games let you fill empty seats with computer players." },
-  { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048, Hold or Roll, Bingo, Dots and Boxes and Poker, with more on the way." },
+  { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048, Hold or Roll, Bingo, Dots and Boxes, Chain Reaction and Poker, with more on the way." },
   { q: "What are the best games to play with cousins or family?", a: "Snakes and Ladders, Hold or Roll and the Easy trivia quiz suit all ages. Imposter and Pass the Bomb are great once the group is warmed up." },
 ];

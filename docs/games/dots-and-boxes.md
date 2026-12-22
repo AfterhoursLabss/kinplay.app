@@ -168,7 +168,7 @@ On a phone, the tap area around each line must be wider than the line itself, es
 
 | File | Responsibility |
 | --- | --- |
-| `engine.ts` | Rules: board geometry, drawing, closing squares, ranking, removing a player, initials, bots (`botLine`). Pure, no React. |
+| `engine.ts` | Rules: board geometry, drawing, closing squares, ranking, removing a player, bots (`botLine`). Pure, no React. |
 | `engine.test.ts` | Rule and bot tests, plus simulated games for every size and player count. |
 | `online.ts` | The `OnlineGame`: colours, turn timer, away players, Play again. |
 | `online.test.ts` | Online rules, plus random games with players dropping off. |
@@ -177,7 +177,7 @@ On a phone, the tap area around each line must be wider than the line itself, es
 | `DotsAndBoxes.tsx` | Start and setup screens, the bot and one-device games, analytics. |
 | `PlayOnline.tsx` | Online screens. |
 
-Colours and the picker are shared with Ludo (`lib/colours.ts`, `components/game/ColourPicker.tsx`). The cover art is the `dots` scene in `components/art/GameArt.tsx`.
+Colours and the picker are shared with Ludo and Chain Reaction (`lib/colours.ts`, `components/game/ColourPicker.tsx`), and the initials with Chain Reaction (`lib/initials.ts`). The cover art is the `dots` scene in `components/art/GameArt.tsx`.
 
 ## 13. Edge cases and decisions
 

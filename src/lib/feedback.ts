@@ -101,6 +101,8 @@ export const sfx = {
   pew() { mark(); tone(1400, 0, 0.18, "square", 0.05, 380); vibrate(20); },
   /** A die rattling in a cupped hand, then landing. */
   dice() { mark(); for (let i = 0; i < 5; i++) noise(i * 0.07, 0.05, 0.07, 1800 + i * 260, 1.4); tone(300, 0.4, 0.07, "triangle", 0.06); vibrate([8, 30, 8]); },
+  /** A soft pop, higher with each step of a chain (0 = first). */
+  pop(step = 0) { mark(); const f = 300 * 2 ** (Math.min(step, 24) / 12); tone(f, 0, 0.1, "triangle", 0.07, f * 1.8); vibrate(10); },
   /** The school bell: a bright ring that fades. */
   bell() { mark(); for (let i = 0; i < 6; i++) { tone(1568, i * 0.11, 0.1, "triangle", 0.06); tone(2093, i * 0.11 + 0.05, 0.08, "sine", 0.04); } vibrate([40, 40, 40, 40, 80]); },
 };
