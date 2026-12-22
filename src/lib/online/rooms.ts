@@ -103,8 +103,8 @@ export async function createRoom(c: Conn, game: string, name: string, opts: Meta
 
 export type JoinError = "missing" | "other-game" | "started" | "full";
 
-/** Adds this player to a room's lobby, or rejoins a room they are already in. */
-export async function joinRoom(c: Conn, code: string, game: string, name: string, maxSeats: number): Promise<JoinError | null> {
+/** Adds this player to a room's lobby, or rejoins a room they are already in. `maxSeats` can depend on the lobby settings. */
+export async function joinRoom(c: Conn, code: string, game: string, name: string, maxSeats: number | ((opts: Meta["opts"]) => number)): Promise<JoinError | null> {
   const { sdk, db, uid } = c;
   const [metaSnap, playersSnap] = await Promise.all([sdk.get(sdk.ref(db, path(code, "meta"))), sdk.get(sdk.ref(db, path(code, "players")))]);
   const meta = metaSnap.val() as Meta | null;
@@ -113,7 +113,8 @@ export async function joinRoom(c: Conn, code: string, game: string, name: string
   const players = (playersSnap.val() ?? {}) as Record<string, Player>;
   const already = !!players[uid];
   if (!already && meta.status !== "lobby") return "started";
-  if (!already && Object.keys(players).length + (meta.bots ?? 0) >= Math.min(maxSeats, MAX_PEOPLE)) return "full";
+  const cap = typeof maxSeats === "function" ? maxSeats(meta.opts ?? {}) : maxSeats;
+  if (!already && Object.keys(players).length + (meta.bots ?? 0) >= Math.min(cap, MAX_PEOPLE)) return "full";
   const me = sdk.ref(db, path(code, "players", uid));
   await sdk.update(me, { name, joinedAt: players[uid]?.joinedAt ?? Date.now() + c.offset(), online: true });
   await sdk.onDisconnect(sdk.child(me, "online")).set(false);

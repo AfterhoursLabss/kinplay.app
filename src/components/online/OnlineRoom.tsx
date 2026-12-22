@@ -54,7 +54,7 @@ const JOIN_ERRORS: Record<JoinError, string> = {
  * (rendered by `children`). The phone that creates the room hosts the game.
  */
 export default function OnlineRoom<S, M, O extends object, V, P>({
-  game, title, blurb, initialCode, onExit, botNames = [], settings, children,
+  game, title, blurb, initialCode, onExit, botNames = [], settings, seatTarget, children,
 }: {
   game: OnlineGame<S, M, O, V, P>;
   title: string;
@@ -64,6 +64,8 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   botNames?: string[];
   /** Lobby settings. `set` is null for players who aren't the host. */
   settings?: (opts: O, set: ((patch: Partial<O>) => void) | null) => ReactNode;
+  /** A fixed room size chosen in the lobby settings. The room then fills to it and starts by itself. */
+  seatTarget?: (opts: O) => number;
   children: (room: Room<V, P, M, S>) => ReactNode;
 }) {
   const [conn, setConn] = useState<Conn | null>(null);
@@ -120,7 +122,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
       if (kind === "create") {
         setCode(await createRoom(cn, game.id, n, game.defaults as Meta["opts"]));
       } else {
-        const err = await joinRoom(cn, c, game.id, n, game.maxSeats);
+        const err = await joinRoom(cn, c, game.id, n, seatTarget ? (o) => seatTarget({ ...game.defaults, ...o } as O) : game.maxSeats);
         if (err === "other-game") {
           const otherId = await roomGame(cn, c);
           const other = games.find((g) => g.id === otherId);
@@ -151,6 +153,11 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   const maxBots = Math.max(0, Math.min(game.maxBots, game.maxSeats - people.length));
   const bots = Math.min(meta?.bots ?? 0, maxBots);
   const seatCount = people.length + bots;
+  const target = seatTarget ? Math.max(game.minSeats, Math.min(game.maxSeats, seatTarget(opts))) : null;
+  const allOnline = people.every(([, p]) => p.online !== false);
+
+  // A room with a fixed size starts as soon as it is full and everyone is connected.
+  const autoStart = !!target && isHost && meta?.status === "lobby" && seatCount === target && allOnline;
 
   async function startGame() {
     if (!conn || !code || !meta) return;
@@ -164,6 +171,14 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
     await h.start(people.map(([u, p]) => ({ uid: u, name: p.name })), bots, botNames, opts);
     h.setAway(awayUids);
   }
+
+  const starting = useRef(false);
+  useEffect(() => {
+    if (!autoStart) { starting.current = false; return; }
+    if (starting.current) return;
+    const id = window.setTimeout(() => { starting.current = true; void startGame(); }, 600);
+    return () => window.clearTimeout(id);
+  }); // runs after every render, so startGame sees the latest lobby
 
   async function backToLobby() {
     if (!conn || !code) return;
@@ -243,7 +258,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   /* ---------- Lobby ---------- */
   const hostGone = !players[meta.host];
   const removed = people.length > 0 && !players[uid];
-  const tooMany = seatCount > game.maxSeats;
+  const tooMany = seatCount > (target ?? game.maxSeats);
   const setOpts = isHost ? (patch: Partial<O>) => { void updateMeta(conn, code, Object.fromEntries(Object.entries(patch).map(([k, v]) => [`opts/${k}`, v]))); } : null;
 
   return (
@@ -253,7 +268,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
         <div>
           <div className="flex items-baseline justify-between">
             <p className="font-display text-lg font-bold">Players</p>
-            <p className="text-sm font-bold text-muted">{game.minSeats === game.maxSeats ? `${seatCount} of ${game.maxSeats}` : `${seatCount} of up to ${Math.min(game.maxSeats, MAX_PEOPLE + game.maxBots)}`}</p>
+            <p className="text-sm font-bold text-muted">{target ? `${seatCount} of ${target} joined` : game.minSeats === game.maxSeats ? `${seatCount} of ${game.maxSeats}` : `${seatCount} of up to ${Math.min(game.maxSeats, MAX_PEOPLE + game.maxBots)}`}</p>
           </div>
           <ul className="mt-2 grid gap-2">
             {people.map(([u, p], i) => (
@@ -301,6 +316,10 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
         <p role="status" className="rounded-2xl bg-pink-soft px-4 py-3 text-center font-semibold">You were removed from this room.</p>
       ) : hostGone ? (
         <p role="status" className="rounded-2xl bg-pink-soft px-4 py-3 text-center font-semibold">The host left this room. Make a new one to keep playing.</p>
+      ) : target ? (
+        <p className="text-center font-semibold text-muted" role="status">
+          {tooMany ? `Room is for ${target}. ${isHost ? "Remove someone, or pick a bigger room." : "Waiting for the host."}` : seatCount < target ? `Waiting for ${target - seatCount} more to join…` : "Everyone's here. Starting…"}
+        </p>
       ) : isHost ? (
         <button type="button" className={button("primary", "xl", "w-full")} disabled={seatCount < game.minSeats || tooMany} onClick={startGame}>
           {tooMany ? `Up to ${game.maxSeats} players` : seatCount < game.minSeats ? `Waiting for players (${game.minSeats} needed)` : `Start with ${seatCount}`}

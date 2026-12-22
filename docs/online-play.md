@@ -23,7 +23,7 @@ Every online game uses the same pieces:
 | Game contract | `src/lib/online/types.ts` | `OnlineGame`: `start`, `move`, `view` (public), `secret` (per player), `timers`, `over`, seat and computer-player limits, lobby settings |
 | Rooms | `src/lib/online/rooms.ts` | Firebase sign-in, create/join by code, reads and writes |
 | Host | `src/lib/online/host.ts` | `RoomHost` runs a game on the room creator's phone: applies moves, fires timers, publishes views |
-| Screens | `src/components/online/OnlineRoom.tsx` | Name and code, lobby (players, computer players, settings, start), room bar, back to lobby |
+| Screens | `src/components/online/OnlineRoom.tsx` | Name and code, lobby (players, computer players, settings, start), room bar, back to lobby. With `seatTarget(opts)` the room has a fixed size chosen in the lobby settings: joins stop at that size and the host's phone starts the game by itself once it is full and everyone is online (Ludo) |
 | Setup button | `src/components/online/OnlineButton.tsx` | "Play online with friends" under each game's Start button |
 | Invite links | `src/components/online/useInviteCode.ts`, `invite.ts` | Reads and clears `?room=CODE` |
 | Races | `src/lib/online/race.ts`, `src/components/online/RaceRoom.tsx` | `raceGame()`: everyone plays their own board from the same seed against the clock, with a 3-2-1 countdown, live leaderboard and standings. A game supports it by taking an optional `race` prop (`seed`, `onProgress(score, done)`) |
