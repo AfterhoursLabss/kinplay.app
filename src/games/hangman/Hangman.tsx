@@ -4,6 +4,7 @@ import { ChevronLeft, Lightbulb, RotateCcw, Trophy } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import ResultCard from "@/components/game/ResultCard";
 import Segmented from "@/components/game/Segmented";
+import Stat from "@/components/game/Stat";
 import { track } from "@/lib/analytics";
 import { useBestScore } from "@/lib/bestScore";
 import { sfx } from "@/lib/feedback";
@@ -12,7 +13,7 @@ import { LEVELS, type Level } from "@/lib/levels";
 import { button, panel } from "@/lib/ui";
 import { RANDOM, drawWord, guess, hint, lettersOf, newRound, scoreOf, winPoints, wrongLeft, wrongLetters, type Choice, type Round, type UsedWords } from "./engine";
 import Figure from "./Figure";
-import { Keyboard, Stat, WordTiles } from "./parts";
+import { Keyboard, WordTiles } from "./parts";
 import { CATEGORIES } from "./words";
 
 const LEVEL_HELP: Record<Level, string> = {

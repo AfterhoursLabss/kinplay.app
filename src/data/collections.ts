@@ -110,9 +110,9 @@ export const collections: Collection[] = [
       "Give your brain a workout. Merge numbers in 2048, train your memory with Tile Tumble, test your knowledge in Trivia Trail, or plan ahead in Four in a Row and Tic-Tac-Toe.",
       "All of these brain games are free, run in your browser and remember your best score on your device.",
     ],
-    games: ["2048", "hangman", "tile-tumble", "trivia-trail", "four-in-a-row", "dots-and-boxes", "chain-reaction", "tic-tac-toe"],
+    games: ["2048", "sudoku", "block-puzzle", "maze-paint", "hangman", "tile-tumble", "trivia-trail", "four-in-a-row", "dots-and-boxes", "chain-reaction", "tic-tac-toe"],
     faq: [
-      { q: "What are good free brain games?", a: "2048 (number puzzle), Tile Tumble (memory), Trivia Trail (general knowledge) and Four in a Row (strategy) each exercise a different skill." },
+      { q: "What are good free brain games?", a: "2048 and Sudoku (number puzzles), Block Puzzle and Maze Paint (planning), Tile Tumble (memory), Trivia Trail (general knowledge) and Four in a Row (strategy) each exercise a different skill." },
       { q: "Do these games save my score?", a: "2048 and Snake save your best score on the device you use. Tile Tumble shows your moves and star rating after each game." },
     ],
   },
@@ -126,9 +126,9 @@ export const collections: Collection[] = [
       "Playing solo? These free games are made for one. Chase a high score in Snake and 2048, earn stars in the Tile Tumble memory game, or quiz yourself in Trivia Trail.",
       "There is nothing to install and no account to make. Your best scores are saved on your device.",
     ],
-    games: ["snake", "2048", "hangman", "poker", "tile-tumble", "trivia-trail", "tic-tac-toe", "four-in-a-row", "bingo", "dots-and-boxes", "chain-reaction", "uno"],
+    games: ["snake", "2048", "sudoku", "block-puzzle", "maze-paint", "slice-the-fruit", "hangman", "poker", "tile-tumble", "trivia-trail", "tic-tac-toe", "four-in-a-row", "bingo", "dots-and-boxes", "chain-reaction", "uno"],
     faq: [
-      { q: "What games can I play alone?", a: "Snake, 2048, Hangman, Tile Tumble, Trivia Trail, and Poker, Tic-Tac-Toe and Four in a Row against the computer." },
+      { q: "What games can I play alone?", a: "Snake, 2048, Sudoku, Block Puzzle, Maze Paint, Slice the Fruit, Hangman, Tile Tumble, Trivia Trail, and Poker, Tic-Tac-Toe and Four in a Row against the computer." },
       { q: "Do I need to create an account to play?", a: "No. Kinplay games are free with no sign-up." },
     ],
   },
@@ -142,6 +142,6 @@ export const homeFaq: Faq[] = [
   { q: "Is Kinplay free?", a: "Yes. Every game is free to play, with no sign-up and no in-app purchases." },
   { q: "Do we each need a phone?", a: "No, but you can. Most games work on one shared phone that you pass around. Almost every game can also be played online: one person makes a room and the others join with a four-letter code on their own phones, from anywhere." },
   { q: "How do I play online with friends?", a: "Open a game and tap Play online with friends, then Create a room. Share the code or invite link. Friends tap Join and enter their name. No account is needed, and some games let you fill empty seats with computer players." },
-  { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048, Hold or Roll, Bingo, Dots and Boxes, Chain Reaction, UNO, Hangman and Poker, with more on the way." },
+  { q: "Which games can I play?", a: "Imposter, Trivia Trail, Pass the Bomb, Fast Fingers, Tile Tumble, Snake, Snakes and Ladders, Four in a Row, Tic-Tac-Toe, 2048, Hold or Roll, Bingo, Dots and Boxes, Chain Reaction, UNO, Hangman, Sudoku, Block Puzzle, Maze Paint, Slice the Fruit and Poker, with more on the way." },
   { q: "What are the best games to play with cousins or family?", a: "Snakes and Ladders, Hold or Roll and the Easy trivia quiz suit all ages. Imposter and Pass the Bomb are great once the group is warmed up." },
 ];

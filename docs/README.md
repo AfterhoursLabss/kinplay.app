@@ -29,6 +29,10 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | Chain Reaction | `/play/chain-reaction` | 1 vs a bot, 2–8 on one phone, or 2–8 online | [games/chain-reaction.md](games/chain-reaction.md) |
 | UNO | `/play/uno` | 1 vs three bots, or 2–10 online | [games/uno.md](games/uno.md) |
 | Hangman | `/play/hangman` | 1 | [games/hangman.md](games/hangman.md) |
+| Sudoku | `/play/sudoku` | 1 | [games/sudoku.md](games/sudoku.md) |
+| Block Puzzle | `/play/block-puzzle` | 1 | [games/block-puzzle.md](games/block-puzzle.md) |
+| Maze Paint | `/play/maze-paint` | 1 | [games/maze-paint.md](games/maze-paint.md) |
+| Slice the Fruit | `/play/slice-the-fruit` | 1 | [games/slice-the-fruit.md](games/slice-the-fruit.md) |
 | Snakes & Ladders | `/play/snakes-and-ladders` | 2–4 | [games/snakes-and-ladders.md](games/snakes-and-ladders.md) |
 | Four in a Row | `/play/four-in-a-row` | 1–2 | [games/four-in-a-row.md](games/four-in-a-row.md) |
 | Tic-Tac-Toe | `/play/tic-tac-toe` | 1–2 | [games/tic-tac-toe.md](games/tic-tac-toe.md) |

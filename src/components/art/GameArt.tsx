@@ -241,6 +241,54 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="38" cy="56" r="10" fill={C.lav} /><circle cx="44" cy="150" r="7" fill={C.ink} /><circle cx="284" cy="44" r="12" fill={C.peach} />
       </>);
     }
+    case "sudoku": {
+      const n = ["5", "", "3", "", "7", "", "1", "", "9"];
+      return (<>
+        <ellipse cx="160" cy="184" rx="110" ry="10" fill={C.white} opacity=".7" />
+        <g transform="rotate(-5 150 98)">
+          <rect x="74" y="22" width="152" height="152" rx="16" fill={C.white} stroke={C.ink} strokeWidth="5" />
+          <rect x="77" y="74" width="146" height="48" fill={C.lav} opacity=".28" /><rect x="126" y="74" width="48" height="48" fill={C.sun} />
+          <path d="M125 24 V172 M175 24 V172 M76 73 H224 M76 123 H224" stroke={C.ink} strokeWidth="4" />
+          {n.map((d, i) => <text key={i} x={100 + (i % 3) * 50} y={61 + Math.floor(i / 3) * 50} textAnchor="middle" fontSize="34" fontWeight="800" fill={i === 4 ? C.ink : i % 4 ? C.lav : C.ink}>{d}</text>)}
+        </g>
+        <g transform="rotate(38 246 120)"><rect x="236" y="66" width="20" height="84" rx="5" fill={C.pink} stroke={C.ink} strokeWidth="4" /><path d="M236 150 L246 172 L256 150z" fill={C.peach} stroke={C.ink} strokeWidth="4" strokeLinejoin="round" /></g>
+        <circle cx="40" cy="52" r="10" fill={C.pink} /><circle cx="284" cy="44" r="7" fill={C.ink} />
+      </>);
+    }
+    case "blockpuzzle": {
+      const at = (x: number, y: number, fill: string, k: string) => <rect key={k} x={x} y={y} width="27" height="27" rx="7" fill={fill} stroke={C.ink} strokeWidth="3.5" />;
+      const rows = ["10000", "11022", "33333", "14402"], fill = ["", C.lav, C.pink, C.mint, C.peach];
+      return (<>
+        <rect x="54" y="26" width="164" height="148" rx="16" fill={C.white} stroke={C.ink} strokeWidth="4" />
+        {rows.flatMap((r, y) => [...r].map((c, x) => (c === "0" ? <rect key={y + "-" + x} x={64 + x * 29.5} y={42 + y * 31} width="25" height="25" rx="7" fill={C.lav} opacity=".14" /> : at(63 + x * 29.5, 41 + y * 31, fill[+c], y + "-" + x))))}
+        <g transform="rotate(10 252 74)">{[[0, 0], [0, 1], [0, 2], [1, 2]].map(([x, y]) => at(228 + x * 29, 28 + y * 29, C.sun, "p" + x + y))}</g>
+        <circle cx="30" cy="150" r="10" fill={C.pink} /><circle cx="34" cy="48" r="6" fill={C.ink} />
+      </>);
+    }
+    case "maze": {
+      const m = ["#######", "#pppp.#", "#p##p##", "#p#oppp", "#ppp#.#", "#######"];
+      return (<>
+        <rect x="52" y="18" width="216" height="158" rx="18" fill={C.lav} stroke={C.ink} strokeWidth="4" />
+        {m.flatMap((r, y) => [...r].map((c, x) => (c === "#" ? null : <rect key={y + "-" + x} x={56 + x * 29.7} y={22 + y * 25.3} width={x === 6 ? 28 : 30.2} height="25.8" fill={c === "." ? C.white : C.pink} />)))}
+        <circle cx="160" cy="110.5" r="12" fill={C.sun} stroke={C.ink} strokeWidth="4" /><circle cx="156" cy="106" r="3.5" fill={C.white} />
+        <path d="M184 110.5 h38 m-10 -9 l10 9 l-10 9" fill="none" stroke={C.ink} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="28" cy="60" r="9" fill={C.sun} /><circle cx="292" cy="150" r="8" fill={C.mint} />
+      </>);
+    }
+    case "fruit":
+      return (<>
+        <g stroke={C.ink} strokeWidth="4" strokeLinejoin="round">
+          <g transform="rotate(-24 118 108)">
+            <path d="M66 96 A52 52 0 0 1 170 96z" fill={C.mint} /><path d="M78 96 A40 40 0 0 1 158 96z" fill={C.pink} stroke="none" />
+            <path d="M66 116 A52 52 0 0 0 170 116z" fill={C.mint} /><path d="M78 116 A40 40 0 0 0 158 116z" fill={C.pink} stroke="none" />
+            {[98, 118, 138].map((x) => <g key={x} stroke="none" fill={C.ink}><ellipse cx={x} cy="82" rx="3" ry="5" /><ellipse cx={x} cy="130" rx="3" ry="5" /></g>)}
+          </g>
+          <circle cx="222" cy="62" r="29" fill={C.peach} /><path d="M222 33 q14 -18 28 -4 q-10 13 -28 4z" fill={C.mint} />
+          <circle cx="240" cy="142" r="21" fill={C.sun} />
+        </g>
+        <path d="M36 164 Q120 112 292 18" fill="none" stroke={C.lav} strokeWidth="11" strokeLinecap="round" opacity=".55" /><path d="M36 164 Q120 112 292 18" fill="none" stroke={C.white} strokeWidth="4" strokeLinecap="round" />
+        {[[54, 70, 6], [186, 170, 7], [176, 34, 5], [60, 128, 4]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={C.pink} />)}
+      </>);
     case "hangman":
       // The smiling figure beside a half-guessed word. No rope.
       return (<>

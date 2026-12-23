@@ -110,7 +110,7 @@ The landing page should feel like a well-loved scrapbook: paper, tape and things
 | `panel` | Rounded card container for a game screen |
 | `input` | Text input |
 
-Other shared components: `GameShell` (game page chrome), `PlayerSetup` (name list editor), `ThemeToggle`, `Logo`.
+Other shared components: `GameShell` (game page chrome), `Stat` (a small labelled number, inside a `<dl>`), `PlayerSetup` (name list editor), `ThemeToggle`, `Logo`.
 
 ## Mobile first
 
@@ -159,7 +159,7 @@ Every button has a solid "edge" beneath its face and sinks into it when pressed,
 
 Games should feel like Duolingo: chunky, bright, instant, and rewarding.
 
-- **Layout:** the shell pins a compact header (back, title, sound, theme) to the top; on desktop it spans the page (up to `max-w-6xl`) so the controls sit at the edges. The game is centred in the remaining space, in a `max-w-lg` column on phones that grows to `max-w-2xl` from `md`. Board and table games pass `wide` for a `max-w-3xl` column; a board game with a side panel on laptops (Ludo, Bingo, Dots and Boxes, UNO, Hangman) passes `wide="xl"`, which widens to `max-w-5xl` from `lg`. Split-screen games pass `stretch` to fill it.
+- **Layout:** the shell pins a compact header (back, title, sound, theme) to the top; on desktop it spans the page (up to `max-w-6xl`) so the controls sit at the edges. The game is centred in the remaining space, in a `max-w-lg` column on phones that grows to `max-w-2xl` from `md`. Board and table games pass `wide` for a `max-w-3xl` column; a board game with a side panel on laptops (Ludo, Bingo, Dots and Boxes, UNO, Hangman, Sudoku, Block Puzzle, Maze Paint) passes `wide="xl"`, which widens to `max-w-5xl` from `lg`. Games that fill the screen (Fast Fingers, Slice the Fruit) pass `stretch`.
 - **One idea per screen.** Big type, one primary action full-width at the bottom of the content.
 - **Progress:** show a `ProgressBar` for anything with steps (questions, pairs, players).
 - **Feedback:** answers get an immediate colour change plus a bottom `FeedbackSheet` (mint = correct, pink = wrong) with a Continue button. Wrong answers shake, correct ones pop.

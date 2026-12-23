@@ -73,6 +73,10 @@ Online games (any game, sent only by the host's phone) send `game_start` with `m
 | Dots and Boxes | `mode` (`computer`/`local`), `players` (2-6), `board_size` (dots per side, 4-9), `difficulty` (`Easy`/`Medium`/`Hard`, vs computer only) | `mode`, `players`, `board_size`, `difficulty`, `top_score`, `result` (`won`/`lost`/`tie`; on one device `won`/`tie`) |
 | Chain Reaction | `mode` (`computer`/`local`), `players` (2-8), `difficulty` (`Easy`/`Medium`/`Hard`, vs computer only) | `mode`, `players`, `difficulty`, `result` (`won`/`lost`; on one device always `won`) |
 | Hangman | `difficulty` (`Easy`/`Medium`/`Hard`), `category` (a category or `Random`) | `difficulty`, `category` (the word's own), `result` (`won`/`lost`), `score`, `wrong` (wrong letters), `hint` (true/false), `streak`. Never the word. Leaving an unfinished word sends no `game_end` |
+| Sudoku | `difficulty` (`Easy`/`Medium`/`Hard`). Not sent by Continue | `difficulty`, `result` (`solved`/`over`), `mistakes`, `hints` |
+| Block Puzzle | *(none)*. Not sent by Continue | `score`, `moves` (pieces placed) |
+| Maze Paint | `level` (1-100) | `level`, `result` (`won`/`lost`, lost = out of moves), `moves`, `best_moves`, `stars` (0-3) |
+| Slice the Fruit | `mode` (`Classic`/`Timed`/`Relaxed`) | `mode`, `score`, `reason` (`misses`/`bomb`/`time`), `fruits`, `best_combo` |
 | UNO | `mode` (`computer`), `players` (4), `difficulty` (`Easy`/`Medium`/`Hard`) | `mode`, `players`, `difficulty`, `human_place` (1-4), `turns` |
 | Snakes & Ladders | `players`, `exact_finish`, `six_again` | `players`, `winner` (1-based), `rolls` (total), `exact_finish`, `six_again` |
 | Snake | `difficulty` (`Easy`/`Medium`/`Hard`), `walls` (`Solid`/`Wrap`) | `score`, `difficulty`, `walls`, `result` (`over`/`won`), `cause` (`wall`/`self`), `length` |

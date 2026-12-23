@@ -62,6 +62,7 @@ src/
     random.ts                 randInt, pick, shuffle
     prng.ts                   Seeded random for pure game reducers (nextRandom, randomSeed)
     bestScore.ts              useBestScore: a personal best in localStorage
+    saved.ts                  useSaved: an unfinished game or progress, kept as checked JSON in localStorage
     colours.ts                Player colours and their fills: six (Ludo, Dots and Boxes) or all eight (Chain Reaction)
     useCountdown.ts           Milliseconds left until a deadline, for online timers
     initials.ts               Short unique labels from player names, for squares and orbs

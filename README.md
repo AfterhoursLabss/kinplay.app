@@ -2,7 +2,7 @@
 
 > Games are better together.
 
-The installable version of [Kinplay](https://github.com/oxvishall/kinplay): 19 games for Android, iPhone, iPad, Windows, Mac and Linux, from one codebase.
+The installable version of [Kinplay](https://github.com/oxvishall/kinplay): 23 games for Android, iPhone, iPad, Windows, Mac and Linux, from one codebase.
 
 - **Offline:** every game works with no internet, against bots, solo or passing one device around.
 - **Online:** friends play from their own devices with a 4-character room code. Website and app players can share a room.
