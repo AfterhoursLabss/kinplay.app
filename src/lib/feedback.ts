@@ -3,6 +3,8 @@
  * Web Audio API (no asset files) and can be muted; the choice is remembered.
  * Call from event handlers only: browsers require a user gesture before audio starts.
  */
+import { vibrate } from "./native";
+
 const KEY = "sound-muted";
 const listeners = new Set<() => void>();
 
@@ -75,10 +77,6 @@ let lastGameSfx = 0;
 const mark = () => { lastGameSfx = performance.now(); };
 /** True right after a game sound played, so the site-wide click sound can stay quiet and not double up. */
 export const gameSoundJustPlayed = () => performance.now() - lastGameSfx < 120;
-
-const vibrate = (pattern: number | number[]) => {
-  try { navigator.vibrate?.(pattern); } catch {}
-};
 
 export const sfx = {
   /** Soft click for everyday buttons and links outside game logic. Sound only, no vibration. */

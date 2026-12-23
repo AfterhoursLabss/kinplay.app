@@ -1,5 +1,7 @@
 # App context
 
+> Written for the website. The app shares its audience and principles; [app.md](app.md) lists what differs.
+
 ## What Kinplay is
 
 Kinplay is a **game launcher and discovery page**: a friendly place where people browse a shelf of games and jump into one to play with their cousins and friends. The tagline is *"Games are better together."*

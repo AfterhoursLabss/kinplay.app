@@ -1,17 +1,14 @@
 "use client";
 import Link from "next/link";
 import { games } from "@/data/games";
-import { collections } from "@/data/collections";
 import { gameSeo } from "@/data/seo";
 import { useShowGameInfo } from "@/lib/gamePhase";
 import FaqList from "./FaqList";
 
 /**
- * Text under a game: what it is, how to play, FAQ and links to related games. It stays in the
- * rendered HTML at all times (so search engines always read it for "<game name>" queries; keep it
- * accurate, see data/seo.ts), but is only shown to visitors while the game's setup screen is up —
- * it has no place once someone is mid-game, and `GameShell`'s scroll reset relies on it being
- * out of the way as soon as the game starts.
+ * Text under a game: what it is, how to play, FAQ and links to related games. Only shown while the
+ * game's setup screen is up: it has no place once someone is mid-game, and `GameShell`'s scroll
+ * reset relies on it being out of the way as soon as the game starts.
  */
 export default function GameInfo({ id }: { id: string }) {
   const show = useShowGameInfo();
@@ -19,7 +16,6 @@ export default function GameInfo({ id }: { id: string }) {
   const seo = gameSeo[id];
   if (!game || !seo) return null;
   const related = seo.related.map((r) => games.find((g) => g.id === r)).filter((g) => g?.status === "live");
-  const topics = collections.filter((c) => c.games.includes(id)).slice(0, 3);
 
   return (
     <section aria-labelledby="info-h" className={`border-t border-line ${show ? "" : "hidden"}`} aria-hidden={!show}>
@@ -68,7 +64,6 @@ export default function GameInfo({ id }: { id: string }) {
             </ul>
             <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[15px] font-semibold">
               <Link href="/#games" className="text-lav-text hover:underline">All Kinplay games</Link>
-              {topics.map((c) => <Link key={c.slug} href={`/games/${c.slug}`} className="text-lav-text hover:underline">{c.heading}</Link>)}
             </p>
           </nav>
         )}

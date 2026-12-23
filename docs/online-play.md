@@ -10,7 +10,7 @@ Done once per Firebase project, in the [Firebase console](https://console.fireba
 2. **Build → Realtime Database → Create database.** Pick a location and start in **locked mode**.
 3. **Deploy the rules** from this repo: `npx -y firebase-tools@13 deploy --only database --project kinplayy-119b7` (after `npx -y firebase-tools@13 login`). Or paste `database.rules.json` into the console's **Rules** tab and publish.
 4. The live database is in Singapore (`asia-southeast1`), and `src/lib/online/rooms.ts` uses its URL by default. For a database in another location, copy its URL from the console into `NEXT_PUBLIC_FIREBASE_DATABASE_URL` (see `.env.example`) for every environment. The default is `https://kinplayy-119b7-default-rtdb.asia-southeast1.firebasedatabase.app`. With the wrong location, creating a room fails and the console says "Database lives in a different region".
-5. Optional: in Google Cloud → APIs & Services → Credentials, restrict the browser API key to your domains.
+5. Do not restrict the browser API key to website domains in Google Cloud: the apps have no web domain, so online play would stop working in them.
 
 Until the database exists, online play shows "Couldn't reach the game server", and Vs computer keeps working.
 
@@ -42,6 +42,8 @@ RoomHost(game) ─────────────────────�
 - **Host reload:** the full state is saved in `secret`. Coming back to the room (same browser, same code) carries on.
 - **Play again in the room:** a game that sets `rematch: true` keeps getting moves and timers after `over`, so it can collect "Play again" taps and start its next round with only those players (Bingo, Dots and Boxes, Chain Reaction, UNO). Other games go back to the lobby.
 - **Host gone:** the game pauses for everyone. There is no host hand-over yet.
+- **Joining from the home screen:** `components/landing/JoinRoom.tsx` takes a code, looks up which game it belongs to and opens it with the code filled in. Handy in the apps, where an invite link opens the website instead.
+- **No internet:** `useOnline` turns the online buttons off and explains why. Server calls that get no answer give up after 15 seconds (`withTimeout`).
 - A code typed into the wrong game says which game it belongs to, with a link.
 
 ## Adding online play to a game

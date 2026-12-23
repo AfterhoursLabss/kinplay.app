@@ -60,7 +60,10 @@ export function connect(): Promise<Conn> {
   conn ??= (async () => {
     const [{ getApps, initializeApp }, auth, sdk] = await Promise.all([import("firebase/app"), import("firebase/auth"), import("firebase/database")]);
     const app = getApps()[0] ?? initializeApp(firebaseConfig);
-    const a = auth.getAuth(app);
+    // Not getAuth(): it also loads Google's sign-in popup helper, which never finishes inside the iOS app.
+    let a: ReturnType<typeof auth.getAuth>;
+    try { a = auth.initializeAuth(app, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence] }); }
+    catch { a = auth.getAuth(app); } // already set up by an earlier attempt
     const db = sdk.getDatabase(app, EMULATOR ? `http://127.0.0.1:9000?ns=${firebaseConfig.projectId}-default-rtdb` : DATABASE_URL);
     if (EMULATOR && !(a as unknown as { emulatorConfig?: unknown }).emulatorConfig) {
       auth.connectAuthEmulator(a, "http://127.0.0.1:9099", { disableWarnings: true });
@@ -72,6 +75,13 @@ export function connect(): Promise<Conn> {
     return { db, uid: user.uid, offset: () => off, sdk };
   })().catch((e) => { conn = undefined; throw e; });
   return conn;
+}
+
+/** Gives up on a server call after `ms`. Without it, a phone with Wi-Fi but no internet would wait forever. */
+export function withTimeout<T>(work: Promise<T>, ms = 15000): Promise<T> {
+  let id: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, reject) => { id = setTimeout(() => reject(new Error("Timed out")), ms); });
+  return Promise.race([work, late]).finally(() => clearTimeout(id));
 }
 
 const path = (code: string, ...rest: string[]) => ["rooms", code, ...rest].join("/");

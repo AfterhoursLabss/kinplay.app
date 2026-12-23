@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Bot, ChevronLeft, Users } from "lucide-react";
+import { Bot, ChevronLeft } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import Segmented from "@/components/game/Segmented";
 import { clearInvite } from "@/components/online/invite";
+import OnlineButton from "@/components/online/OnlineButton";
 import { useInviteCode } from "@/components/online/useInviteCode";
 import { track } from "@/lib/analytics";
 import { sfx } from "@/lib/feedback";
@@ -98,9 +99,7 @@ export default function Uno() {
           <button type="button" className={button("primary", "xl", "w-full")} onClick={() => { sfx.select(); setScreen("bot"); }}>
             <Bot size={22} aria-hidden="true" /> Play with bot
           </button>
-          <button type="button" className={button("ghost", "lg", "w-full")} onClick={() => { sfx.select(); setOnline(true); }}>
-            <Users size={20} aria-hidden="true" /> Play with friends
-          </button>
+          <OnlineButton label="Play with friends" onClick={() => setOnline(true)} />
         </div>
       </Enter>
     );

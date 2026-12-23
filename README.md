@@ -1,25 +1,31 @@
-# Kinplay
+# Kinplay App
 
 > Games are better together.
 
-Kinplay is a game launcher: a pastel, mobile-first landing page and a growing shelf of single-device party games to play with your cousins and friends. No accounts, no backend. Pick a game and play.
+The installable version of [Kinplay](https://github.com/oxvishall/kinplay): 18 games for Android, iPhone, iPad, Windows, Mac and Linux, from one codebase.
 
-## Games
+- **Offline:** every game works with no internet, against bots, solo or passing one device around.
+- **Online:** friends play from their own devices with a 4-character room code. Website and app players can share a room.
 
-Imposter · Trivia Trail · Pass the Bomb · Fast Fingers · Tile Tumble. See [docs/README.md](docs/README.md) for details on each.
+| Platform | Wrapper | Comes out as |
+| --- | --- | --- |
+| Android phones and tablets | [Capacitor](https://capacitorjs.com) (`android/`) | `.apk`, `.aab` (Play Store) |
+| iPhone and iPad | Capacitor (`ios/`) | App Store build, made with Xcode on a Mac |
+| Windows, Mac, Linux | [Electron](https://www.electronjs.org) (`electron/`) | `.exe`, `.dmg`, `.AppImage`, `.deb`, `.appx` (Microsoft Store) |
 
 ## Quick start
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
-npm run lint
-npx tsc --noEmit
+npm run dev              # the games in a browser, http://localhost:3000
+npm run desktop          # build and open the desktop app
+npm run desktop:build    # installer for this computer, in release/
+npm run android          # build and open in Android Studio
+npm run ios              # build and open in Xcode (Mac only)
 ```
 
-Stack: Next.js (App Router), React, TypeScript, Tailwind CSS v4, Framer Motion.
+GitHub builds every platform on each push to `main` (Actions tab). Pushing a tag such as `v1.0.0` puts the installers on the Releases page.
 
 ## Docs
 
-Everything lives in [`docs/`](docs/README.md): app context, architecture, design system, how to add a game, and one doc per game. Project rules for contributors and AI assistants are in [`CLAUDE.md`](CLAUDE.md).
+Start with [docs/app.md](docs/app.md) (how the app works) and [docs/releasing.md](docs/releasing.md) (publishing to the stores). The rest is indexed in [docs/README.md](docs/README.md). Rules for contributors and AI assistants are in [CLAUDE.md](CLAUDE.md).

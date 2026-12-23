@@ -1,19 +1,22 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Bot, Check, ChevronLeft, Copy, Crown, LogOut, Minus, Plus, Share2, WifiOff, X } from "lucide-react";
 import Enter from "@/components/game/Enter";
 import PlayerAvatar from "@/components/game/PlayerAvatar";
 import { track } from "@/lib/analytics";
 import { sfx } from "@/lib/feedback";
 import { useGamePhase } from "@/lib/gamePhase";
+import { canShareSheet, publicUrl, share } from "@/lib/native";
 import { RoomHost } from "@/lib/online/host";
 import {
   CODE_LENGTH, MAX_PEOPLE, cleanCode, cleanName, clearGame, clearReady, collectReady, connect, createRoom, isReady, joinRoom, leaveRoom,
-  readyUids, removePlayer, roomGame, sendMove, sendReady, updateMeta, watchRoom, type Conn, type JoinError, type Meta, type Player, type Published,
+  readyUids, removePlayer, roomGame, sendMove, sendReady, updateMeta, watchRoom, withTimeout, type Conn, type JoinError, type Meta, type Player, type Published,
 } from "@/lib/online/rooms";
 import type { Ctx, OnlineGame, Seat } from "@/lib/online/types";
 import { games } from "@/data/games";
 import { button, input, panel } from "@/lib/ui";
+import { useOnline } from "@/lib/useOnline";
 
 /** Everything a game's online screen gets. */
 export interface Room<V, P, M, S = unknown> {
@@ -80,6 +83,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   const [players, setPlayers] = useState<Record<string, Player>>({});
   const [pub, setPub] = useState<Published<V> | null>(null);
   const [secret, setSecret] = useState<P | null>(null);
+  const online = useOnline();
   useGamePhase(false);
 
   const uid = conn?.uid ?? "";
@@ -127,15 +131,15 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
     if (kind === "join" && c.length !== CODE_LENGTH) { setError(`Room codes have ${CODE_LENGTH} characters.`); return; }
     setBusy(true); setError("");
     try {
-      const cn = await connect();
+      const cn = await withTimeout(connect());
       if (kind === "create") {
-        setCode(await createRoom(cn, game.id, n, game.defaults as Meta["opts"]));
+        setCode(await withTimeout(createRoom(cn, game.id, n, game.defaults as Meta["opts"])));
       } else {
-        const err = await joinRoom(cn, c, game.id, n, seatTarget ? (o) => seatTarget({ ...game.defaults, ...o } as O) : game.maxSeats);
+        const err = await withTimeout(joinRoom(cn, c, game.id, n, seatTarget ? (o) => seatTarget({ ...game.defaults, ...o } as O) : game.maxSeats));
         if (err === "other-game") {
-          const otherId = await roomGame(cn, c);
+          const otherId = await withTimeout(roomGame(cn, c));
           const other = games.find((g) => g.id === otherId);
-          setError(other ? <>That code is for <a className="underline" href={`${other.href}?room=${c}`}>{other.title}</a>. Tap to go there.</> : JOIN_ERRORS[err]);
+          setError(other ? <>That code is for <Link className="underline" href={`${other.href}?room=${c}`}>{other.title}</Link>. Tap to go there.</> : JOIN_ERRORS[err]);
           setBusy(false);
           return;
         }
@@ -227,11 +231,12 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
                 onChange={(e) => setJoinCode(cleanCode(e.target.value))}
                 onKeyDown={(e) => { if (e.key === "Enter") void enter("join"); }}
               />
-              <button type="button" className={button(initialCode ? "primary" : "ghost", "md")} disabled={busy} onClick={() => enter("join")}>Join</button>
+              <button type="button" className={button(initialCode ? "primary" : "ghost", "md")} disabled={busy || !online} onClick={() => enter("join")}>Join</button>
             </div>
           </div>
           <div className="flex items-center gap-3 text-sm font-bold text-muted" aria-hidden="true"><span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" /></div>
-          <button type="button" className={button(initialCode ? "ghost" : "primary", "lg", "w-full")} disabled={busy} onClick={() => enter("create")}>Create a room</button>
+          <button type="button" className={button(initialCode ? "ghost" : "primary", "lg", "w-full")} disabled={busy || !online} onClick={() => enter("create")}>Create a room</button>
+          {!online && <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-sun-soft px-4 py-3 text-center font-semibold"><WifiOff size={18} className="shrink-0" aria-hidden="true" /> You&apos;re offline. Connect to the internet to play with friends.</p>}
           {error && <p role="alert" className="rounded-2xl bg-pink-soft px-4 py-3 text-center font-semibold">{error}</p>}
         </div>
         <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); onExit(); }}>
@@ -262,7 +267,12 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
           <span>Room {code}</span>
           <button type="button" className={button("ghost", "sm")} onClick={leave}><LogOut size={16} aria-hidden="true" /> Leave</button>
         </div>
-        {hostAway && !pub.over && (
+        {!online && (
+          <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-sun-soft px-4 py-2 text-center text-sm font-bold">
+            <WifiOff size={16} aria-hidden="true" /> You&apos;re offline. The game continues when you&apos;re back.
+          </p>
+        )}
+        {online && hostAway && !pub.over && (
           <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-sun-soft px-4 py-2 text-center text-sm font-bold">
             <WifiOff size={16} aria-hidden="true" /> The host&apos;s phone dropped off or left. The game continues when it&apos;s back.
           </p>
@@ -372,23 +382,20 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
 
 function RoomCode({ code, title }: { code: string; title: string }) {
   const [copied, setCopied] = useState(false);
-  const link = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}?room=${code}`;
-  const canShare = typeof navigator !== "undefined" && "share" in navigator;
-  async function share() {
+  const sheet = canShareSheet();
+  async function invite() {
     sfx.tap();
-    if (canShare) {
-      try { await navigator.share({ title: `Kinplay: ${title}`, text: `Join my game on Kinplay. Room code ${code}`, url: link }); } catch {}
-      return;
-    }
-    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
+    const url = publicUrl(`${window.location.pathname}?room=${code}`);
+    const how = await share({ title: `Kinplay: ${title}`, text: `Join my game on Kinplay. Open the app and type room code ${code}.`, url });
+    if (how === "copy") { setCopied(true); setTimeout(() => setCopied(false), 1500); }
   }
   return (
     <div className="grid gap-2 rounded-[2rem] border-2 border-lav-strong bg-lav-soft p-4 text-center">
       <p className="text-sm font-bold text-muted">Room code</p>
       <p className="font-display text-5xl font-extrabold tracking-[0.25em] text-lav-text" aria-label={`Room code ${code.split("").join(" ")}`}>{code}</p>
-      <button type="button" className={button("primary", "md", "mx-auto")} onClick={share}>
-        {copied ? <Check size={18} aria-hidden="true" /> : canShare ? <Share2 size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-        {copied ? "Link copied" : canShare ? "Share invite" : "Copy invite link"}
+      <button type="button" className={button("primary", "md", "mx-auto")} onClick={invite}>
+        {copied ? <Check size={18} aria-hidden="true" /> : sheet ? <Share2 size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+        {copied ? "Link copied" : sheet ? "Share invite" : "Copy invite link"}
       </button>
     </div>
   );

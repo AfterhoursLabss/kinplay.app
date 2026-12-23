@@ -1,5 +1,7 @@
 # Adding a game
 
+> If the game should also be on the website, build it there first and merge it in ([app.md](app.md#bringing-in-new-games-from-the-website)). It must be playable offline.
+
 Follow this checklist for every new game. The game is not done until the docs are.
 
 ## 1. Plan
@@ -66,11 +68,11 @@ Give it a "Play online with friends" mode with the shared online layer: an `onli
 
 Pass `gameId` to `GameShell` (it sends `game_open` and `game_exit`). Call `track("game_start", { game_id, replay, ...options })` when a round starts and `track("game_end", { game_id, ...outcome })` when it reaches its results, using `start(replay = false)` so "Play again" is flagged as a replay. Never send player names. Add the game's parameters to the tables in [analytics.md](analytics.md).
 
-## 6. Cover image and SEO
+## 6. How to play text
 
-Wrap the page in `<GamePhaseProvider>` (from `@/lib/gamePhase`) around `GameShell` and `GameInfo`, and call `useGamePhase(isSetup)` once near the top of the game component with an expression for "the setup screen is showing" (e.g. `screen === "setup"` or `!tiles`) — this hides the About/FAQ text while playing and resets scroll when the game starts. See `docs/seo-and-metadata.md`.
+Wrap the page in `<GamePhaseProvider>` (from `@/lib/gamePhase`) around `GameShell` and `GameInfo`, and call `useGamePhase(isSetup)` once near the top of the game component with an expression for "the setup screen is showing" (e.g. `screen === "setup"` or `!tiles`). This hides the text while playing and resets scroll when the game starts.
 
-Add an entry for the game in `src/data/seo.ts` (page title, meta description, other names people search for, keywords, an intro paragraph, how-to steps, 3 to 5 FAQ answers and related game ids). Write it from what the game really does. `gameMetadata` reads it, and the page renders it below the game with `<GameInfo id="<id>" />` (place it after `</GameShell>`). Also add the game to the `games` list of any matching topic in `src/data/collections.ts`. The sitemap, `llms.txt` and footer pick the game up automatically. Then generate its social cover with `npm run og` (dev server running) and commit `public/og/<id>.png`. See [seo-and-metadata.md](seo-and-metadata.md).
+Add an entry for the game in `src/data/seo.ts` (title, description, an intro paragraph, how-to steps, 3 to 5 FAQ answers and related game ids). Write it from what the game really does. `<GameInfo id="<id>" />`, placed after `</GameShell>`, shows it below the game.
 
 ## 7. Document it
 

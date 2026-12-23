@@ -4,6 +4,7 @@ import { SearchX } from "lucide-react";
 import { categories, games as allGames, playModes, type Game } from "@/data/games";
 import CategoryFilter, { type Filter } from "@/components/landing/CategoryFilter";
 import ModeFilter, { type ModeChoice } from "@/components/landing/ModeFilter";
+import JoinRoom from "@/components/landing/JoinRoom";
 import GameCard from "@/components/landing/GameCard";
 import { track } from "@/lib/analytics";
 import { Reveal } from "@/components/motion/Reveal";
@@ -26,11 +27,12 @@ export default function GameGrid({ games = allGames }: { games?: Game[] }) {
   }, [live]);
 
   return (
-    <section id="games" aria-labelledby="games-h" className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+    <section id="games" aria-labelledby="games-h" className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:px-6">
       <Reveal className="text-center">
         <RevealHeading id="games-h" className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Pick your <Scribble key="s">game</Scribble></RevealHeading>
-        <p className="mt-3 text-lg text-muted">Play together on one phone, or online from anywhere.</p>
+        <p className="mt-3 text-lg text-muted">Play a bot or pass one device around, no internet needed. Go online to play friends anywhere.</p>
       </Reveal>
+      <div className="mt-6"><JoinRoom /></div>
       <div className="mt-8 grid gap-3">
         <p className="text-center text-sm font-bold uppercase tracking-wider text-muted">How do you want to play?</p>
         <ModeFilter active={mode} counts={counts} onChange={(m) => { setMode(m); track("filter_games", { mode: m, category }); }} />

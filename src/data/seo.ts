@@ -1,7 +1,7 @@
 /**
  * Search-facing copy for each playable game. It is rendered as real HTML below the game
  * (GameInfo) and feeds the page title, description, keywords and structured data.
- * Keep it accurate: it must describe what the game really does. See docs/seo-and-metadata.md.
+ * Keep it accurate: it must describe what the game really does.
  */
 export interface Faq { q: string; a: string }
 
@@ -28,7 +28,7 @@ export const gameSeo: Record<string, GameSeo> = {
     aka: ["Undercover word game", "Odd one out word game"],
     keywords: ["imposter game", "imposter word game", "undercover word game", "word bluffing game", "party game with words", "who is the imposter game", "pass the phone game", "game to play with friends"],
     intro:
-      "Imposter is a free word-bluffing party game for 3 to 12 players that you play on a single phone. Everyone privately sees a secret word and a hint, but the imposter is given a similar word instead. Take turns giving one clue about your word, then talk it over and vote. Can the crew spot the odd one out, or will the imposter blend in? Choose Easy, Medium or Hard word pairs, pick a category such as food, animals, places or festivals, or type your own custom words. There is nothing to download and no sign-up.",
+      "Imposter is a free word-bluffing party game for 3 to 12 players that you play on a single phone. Everyone privately sees a secret word and a hint, but the imposter is given a similar word instead. Take turns giving one clue about your word, then talk it over and vote. Can the crew spot the odd one out, or will the imposter blend in? Choose Easy, Medium or Hard word pairs, pick a category such as food, animals, places or festivals, or type your own custom words. There is no sign-up.",
     howTo: [
       "Add 3 to 12 players, choose a category and a difficulty, then tap Deal the words.",
       "Pass the phone around. Each player taps their name, flips the card to read their word and hint, then hides it again.",
@@ -65,7 +65,7 @@ export const gameSeo: Record<string, GameSeo> = {
     faq: [
       { q: "How many trivia questions are there?", a: "260 general knowledge questions: 84 Easy, 91 Medium and 85 Hard." },
       { q: "Can I play trivia alone?", a: "Yes. It works for one to eight players, and a solo game shows your score at the end." },
-      { q: "Do the questions repeat?", a: "Not during a browser session. Questions you have already seen are skipped until the whole level has been used, and then the oldest come back first." },
+      { q: "Do the questions repeat?", a: "Not while the app stays open. Questions you have already seen are skipped until the whole level has been used, and then the oldest come back first." },
       { q: "Is it suitable for children?", a: "The Easy level uses common knowledge that most children can answer, such as the largest planet or the capital of India." },
     ],
     related: ["imposter", "tile-tumble", "hold-or-roll"],
@@ -142,7 +142,7 @@ export const gameSeo: Record<string, GameSeo> = {
     aka: ["Classic snake", "Retro snake game"],
     keywords: ["snake game", "play snake online", "snake game free", "classic snake game", "retro snake game", "snake game for mobile", "snake game unblocked no download"],
     intro:
-      "Snake is the classic arcade game, free to play in your browser or on your phone with no download. Steer the snake to the apples. Each apple makes it longer and faster, so the board fills up quickly. Swipe on the board, use the on-screen arrows, or use the arrow keys or WASD on a keyboard. Pick Easy, Medium or Hard speed, and choose Solid walls, where hitting a wall ends the game, or Wrap mode, where the snake comes out the other side. Your best score is saved on your device.",
+      "Snake is the classic arcade game, free to play with or without internet. Steer the snake to the apples. Each apple makes it longer and faster, so the board fills up quickly. Swipe on the board, use the on-screen arrows, or use the arrow keys or WASD on a keyboard. Pick Easy, Medium or Hard speed, and choose Solid walls, where hitting a wall ends the game, or Wrap mode, where the snake comes out the other side. Your best score is saved on your device.",
     howTo: [
       "Choose a speed and a wall mode, then tap Play.",
       "Tap the board or press any arrow key to start.",

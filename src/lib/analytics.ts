@@ -2,13 +2,11 @@ import type { Analytics } from "firebase/analytics";
 import { firebaseConfig } from "./firebase";
 
 /**
- * Every event the site sends. Keep this list, `docs/analytics.md` and the GA4 custom
+ * Every event the app can send. Keep this list, `docs/analytics.md` and the GA4 custom
  * dimensions in sync. Names follow GA4 rules: snake_case, at most 40 characters.
  */
 export type AnalyticsEvent =
   | "page_view"
-  | "cta_click"
-  | "nav_click"
   | "filter_games"
   | "game_card_click"
   | "share"
@@ -26,11 +24,10 @@ const forced = process.env.NEXT_PUBLIC_ANALYTICS_FORCE === "1";
 const disabled = process.env.NEXT_PUBLIC_ANALYTICS_DISABLED === "1";
 const isProd = process.env.NODE_ENV === "production";
 
-const isLocalHost = () => ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 const doNotTrack = () => navigator.doNotTrack === "1" || (window as unknown as { doNotTrack?: string }).doNotTrack === "1";
 
-/** Real events are sent only from a deployed (non-localhost) production build, unless forced. */
-const shouldSend = () => !disabled && !doNotTrack() && (forced || (isProd && !isLocalHost()));
+/** The apps send nothing unless a build opts in with NEXT_PUBLIC_ANALYTICS_FORCE=1 (the app stores then need a matching privacy answer). */
+const shouldSend = () => forced && !disabled && !doNotTrack();
 
 let ready: Promise<Analytics | null> | undefined;
 

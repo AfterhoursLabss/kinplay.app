@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Native projects and installers.
+    "android/**",
+    "ios/**",
+    "release/**",
+    // Plain Node script run by Electron.
+    "electron/**",
     // Compiled engine tests (npm test).
     ".test-build/**",
   ]),

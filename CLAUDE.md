@@ -1,8 +1,8 @@
 @AGENTS.md
 
-# Kinplay: project rules
+# Kinplay App: project rules
 
-Kinplay is a game launcher: a landing page plus single-device party games for playing with cousins and friends. Read [docs/README.md](docs/README.md) first; it indexes everything below.
+Kinplay App is the installable version of the Kinplay website: the same games as Android, iOS, Windows, Mac and Linux apps. Read [docs/app.md](docs/app.md) first, then [docs/README.md](docs/README.md), which indexes everything below.
 
 ## Always follow these
 
@@ -10,10 +10,10 @@ Kinplay is a game launcher: a landing page plus single-device party games for pl
 2. **Mobile first.** Design and test at ~390px wide first, then scale up with `sm:`/`md:`/`lg:`. Tap targets ≥ 44px, no horizontal overflow.
 3. **Keep the file structure clean.** Each game lives in its own directory `src/games/<game-id>/` with its component, data and `index.ts`. Landing sections go in `components/landing/`, chrome in `components/layout/`, shared game UI in `components/game/`, helpers in `lib/`. See [docs/architecture.md](docs/architecture.md).
 4. **Update the docs with every change.** If code changes behaviour, structure, design tokens or content, update the affected file in `docs/` in the same change.
-5. **New game → new doc, metadata and cover.** Create `docs/games/<game-id>.md` (template in [docs/adding-a-game.md](docs/adding-a-game.md)), add it to the table in `docs/README.md`, add its search copy to `src/data/seo.ts` (and to matching topics in `src/data/collections.ts`), give the page `gameMetadata` + `JsonLd` + `GameInfo`, and run `npm run og` for its cover image. Follow the full checklist in `docs/adding-a-game.md`; SEO details are in [docs/seo-and-metadata.md](docs/seo-and-metadata.md).
+5. **New game → new doc.** Create `docs/games/<game-id>.md` (template in [docs/adding-a-game.md](docs/adding-a-game.md)), add it to the table in `docs/README.md`, add its how-to-play copy to `src/data/seo.ts`, and follow the full checklist in `docs/adding-a-game.md`.
 6. **Icons come from `lucide-react` only.** No emojis, no unicode arrows/symbols (→ ← ✓ ♥ ★) and no hand-drawn icons in the UI; they look generic. Prefer no icon to a decorative arrow. Exceptions: the logo, game cover art and avatars. See the Icons section of [docs/design-system.md](docs/design-system.md).
 7. **Buttons are 3D and games feel like Duolingo.** Build every button with `button()` from `src/lib/ui.ts` (never hand-rolled classes) and use `Select`/`Segmented` for choices (no bare `<select>`). Each game keeps the pinned header, centres its content, and gives instant feedback (progress, feedback sheet, sound/haptics via `sfx`). See "Buttons" and "Game feel" in [docs/design-system.md](docs/design-system.md).
-8. **Commit and push after each change.** Make one commit per logical change on the current branch, then `git push`. Run the checks below first.
+8. **Commit after each change.** One commit per logical change, checks below first. Push only when asked.
 
 ## Before every commit
 
@@ -25,7 +25,9 @@ Play any changed game through in the browser at phone width in both themes.
 
 ## Conventions
 
-- Public URLs (link previews, canonical, sitemap) come from `SITE_URL` in `src/lib/site.ts`; never hardcode a domain or read `process.env` through an alias there. See [docs/seo-and-metadata.md](docs/seo-and-metadata.md).
+- **Offline first.** Everything except "Play online with friends" must work with no internet: no runtime fetches, CDN scripts or remote fonts.
+- Navigate with `Link` or `router.push`, never a plain `<a>` to a page. Links for other people come from `publicUrl()` in `src/lib/native.ts`; platform checks live only there.
+- Pinned elements clear the notch with `--safe-top` / `--safe-bottom`.
 - No backend server of our own. Game data is hardcoded in the frontend (`src/data/games.ts`, `src/games/<id>/…`). The one exception is online play (games with a "Play online with friends" mode), which uses Firebase Realtime Database and anonymous sign-in with the rules in `database.rules.json`; see [docs/online-play.md](docs/online-play.md).
 - Call randomness (`lib/random.ts`) only inside event handlers, never during render.
 - Every clickable element already plays a click sound via `ClickSounds` (no per-button code needed). Games use `sfx.*` in their handlers; a widget that plays its own sound on `pointerdown` needs `data-sfx="off"`. See "Sound" in [docs/design-system.md](docs/design-system.md).

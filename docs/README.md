@@ -1,14 +1,15 @@
-# Kinplay docs
+# Kinplay App docs
 
 Start here. Keep these files in sync with the code: every change updates the docs it touches.
 
 | Doc | What it covers |
 | --- | --- |
+| [app.md](app.md) | How the installable app works, its rules, and how it differs from the website |
+| [releasing.md](releasing.md) | Publishing to Google Play, the App Store, the Microsoft Store and GitHub |
 | [app-context.md](app-context.md) | What Kinplay is, who it's for, product principles, current scope |
 | [architecture.md](architecture.md) | Stack, directory layout, routing, data flow, state and motion conventions |
 | [design-system.md](design-system.md) | Colour tokens, light/dark theme, mobile-first rules, shared UI classes |
 | [adding-a-game.md](adding-a-game.md) | Step-by-step checklist for shipping a new game |
-| [seo-and-metadata.md](seo-and-metadata.md) | Metadata, structured data, sitemap, manifest and the cover-image generator |
 | [analytics.md](analytics.md) | Firebase Analytics setup, every event and parameter, and how to measure each game |
 | [online-play.md](online-play.md) | Online rooms (Poker with friends): Firebase setup, data layout, security rules, local emulator testing |
 

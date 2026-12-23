@@ -1,5 +1,7 @@
 # Architecture
 
+> How the exported files become Android, iOS and desktop apps is in [app.md](app.md).
+
 ## Stack
 
 | Concern | Choice |
@@ -27,9 +29,9 @@ src/
     page.tsx                  Landing page composition
     play/<game-id>/page.tsx   One thin route per game
   components/
-    landing/                  Landing-page sections (Hero, GameGrid, GameCard, ModeFilter, Backdrop, ...)
-      nostalgia/              Kite (hero), BachpanCorner with Slate, OldTv and Lattu
-    layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, ClickSounds, GameShell
+    landing/                  Home-screen sections (GameGrid, GameCard, ModeFilter, JoinRoom, Backdrop, ...)
+      nostalgia/              BachpanCorner with Slate, OldTv and Lattu
+    layout/                   Navbar, Footer, Logo, ThemeToggle, SoundToggle, ClickSounds, GameShell, NativeShell
     art/                      Decorative SVG: GameArt (game covers), Avatar
     motion/                   Reveal, Float, MotionRoot (Framer Motion helpers); Scroll.tsx: PinIn, Scribble, Parallax,
                               ScrollPath, ScrollProgress (scroll-triggered motion for the landing page)
@@ -54,6 +56,8 @@ src/
     firebase.ts               Firebase web config (env-overridable)
     site.ts                   Site name, tagline, description, URL (SEO constants)
     seo.ts                    gameMetadata, gameJsonLd, homeJsonLd, collectionMetadata, collectionJsonLd
+    native.ts                 Sharing and vibration per platform, publicUrl for links other people open
+    useOnline.ts              Whether the device has a network
     ui.ts                     button(variant, size), panel, input class strings
     random.ts                 randInt, pick, shuffle
     prng.ts                   Seeded random for pure game reducers (nextRandom, randomSeed)
@@ -70,31 +74,15 @@ src/
 
 **Rule of thumb:** anything used by exactly one game lives in that game's directory. Once a second game needs it, move it to `components/game/` or `lib/`.
 
-## Brand assets and metadata
+## Brand assets
 
-Assets live in `public/`. `public/logo.svg` is the source of truth for the logo mark; the PNGs are rendered from it.
-
-| File | Use |
-| --- | --- |
-| `logo.svg` | Logo mark. Used by `components/layout/Logo.tsx` and as the SVG favicon |
-| `logo.png` | 512×512 transparent PNG of the mark |
-| `icon-192.png` | 192×192 PNG icon (PWA / Android) |
-| `apple-touch-icon.png` | 180×180 on the cream background (iOS home screen) |
-| `favicon.ico` | 48×48 legacy favicon |
-| `og.png` | 1200×630 home cover (Open Graph and Twitter), made by `npm run og` |
-| `og/<game-id>.png` | 1200×630 cover for each playable game, made by `npm run og` |
-
-`src/app/layout.tsx` wires these into `metadata` (title template `%s | Kinplay`, description, keywords, robots, icons, Open Graph, Twitter card) and `viewport.themeColor` (cream). Game pages get their metadata and JSON-LD from `lib/seo.ts`. The manifest, `robots.txt` and `sitemap.xml` are generated from `src/app/`. Everything SEO-related, including the `npm run og` cover generator, is documented in [seo-and-metadata.md](seo-and-metadata.md).
-
-Set `NEXT_PUBLIC_SITE_URL` to the production origin (see `.env.example`). Without it the build tries the host's own variables (Vercel, Netlify, Render, ...) and otherwise falls back to localhost, which breaks link previews. Details and the `npm run check:social` checker are in [seo-and-metadata.md](seo-and-metadata.md).
-
-To change the logo, edit `logo.svg`, re-render the PNGs at the sizes above, and run `npm run og` to refresh the covers.
+`public/logo.svg` is the source of truth for the logo mark. App icons and splash screens are generated from `resources/`; see [app.md](app.md).
 
 ## Routing
 
 | Route | File | Notes |
 | --- | --- | --- |
-| `/` | `src/app/page.tsx` | Static landing page |
+| `/` | `src/app/page.tsx` | Home screen: the games and the Bachpan corner |
 | `/play/<id>` | `src/app/play/<id>/page.tsx` | Server component: sets `metadata`, renders `GameShell` around the client game |
 
 All routes are statically prerendered. Game pages are deliberately tiny (title in the shell, description in `metadata`):
@@ -113,8 +101,7 @@ export default function Page() {
 
 - `src/data/games.ts` is the single source for the catalogue (`Game[]`). Each entry has `status: "live" | "soon"` and `modes` (`online`, `local` = several people on one device, `computer`, `solo`), which drive the home page "How do you want to play?" filter (`components/landing/ModeFilter.tsx`, combined with the category chips in `GameGrid`) and the "Online" badge on cards. Add `"online"` when a game gets an online mode. `live` cards link to `href` (`/play/<id>`), `soon` cards render as non-clickable teasers.
 - `src/lib/catalogue.ts` exposes `liveGames` (status `live`), `parsePlayers` and `livePlayerRange`. Anything that should only feature playable games builds on it.
-- **Sharing:** each live game card has a `ShareButton` (native share sheet, else copy link) pointing at `/play/<id>`, whose metadata and cover are that game's own.
-- **Hero shelf:** the floating cards in `Hero.tsx` are the live games, not a fixed list. They start with the first three and swap one card every ~3.6s so every live game gets shown (the loop is skipped under reduced motion; the first render is deterministic, so there is no hydration mismatch). Making a game live adds it to the rotation automatically.
+- **Sharing:** see `publicUrl` in [app.md](app.md#rules).
 - `GameGrid` accepts an optional `games` prop, so swapping the hardcoded array for an API later is a one-line change at the call site.
 - Game content (words, questions, prompts) is TypeScript data next to the game. Nothing is fetched.
 - There is no persistence. Refreshing a game resets it. Only the theme choice is stored (`localStorage["theme"]`).

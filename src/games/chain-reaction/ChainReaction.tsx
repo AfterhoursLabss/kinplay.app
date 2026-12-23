@@ -1,10 +1,11 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Bot, ChevronLeft, Globe, Smartphone, Users } from "lucide-react";
+import { Bot, ChevronLeft, Smartphone, Users } from "lucide-react";
 import { ColourPicker } from "@/components/game/ColourPicker";
 import Enter from "@/components/game/Enter";
 import Segmented from "@/components/game/Segmented";
 import { clearInvite } from "@/components/online/invite";
+import OnlineButton from "@/components/online/OnlineButton";
 import { useInviteCode } from "@/components/online/useInviteCode";
 import { track } from "@/lib/analytics";
 import { COLOURS_8, COLOUR_NAMES, nextFree, type Colour } from "@/lib/colours";
@@ -161,9 +162,7 @@ export default function ChainReaction() {
           <button type="button" className={button("primary", "xl", "w-full")} onClick={() => { sfx.select(); setScreen("local"); }}>
             <Smartphone size={22} aria-hidden="true" /> One device
           </button>
-          <button type="button" className={button("ghost", "lg", "w-full")} onClick={() => { sfx.select(); setOnline(true); }}>
-            <Globe size={20} aria-hidden="true" /> Own device
-          </button>
+          <OnlineButton label="Own device" onClick={() => setOnline(true)} />
           {back("start")}
         </div>
       </Enter>

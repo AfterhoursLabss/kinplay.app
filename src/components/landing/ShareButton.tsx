@@ -2,34 +2,28 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Share2 } from "lucide-react";
 import { track } from "@/lib/analytics";
+import { publicUrl, share } from "@/lib/native";
 
 /**
- * Shares a link to a game page. Uses the native share sheet where available (phones)
- * and falls back to copying the link. The page it points to carries that game's own
- * title, description and cover image for link previews.
+ * Shares a link to a game's page on the public website: the share sheet on phones, otherwise the
+ * link is copied. Hidden in builds that don't know the website's address (NEXT_PUBLIC_SITE_URL).
+ * `className` must position the button (e.g. `absolute right-6 top-6`); the "Link copied" label is placed relative to it.
  */
-/** `className` must position the button (e.g. `absolute right-6 top-6`); the "Link copied" label is placed relative to it. */
 export default function ShareButton({ gameId, title, path, className = "" }: { gameId: string; title: string; path: string; className?: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const url = publicUrl(path);
+  if (!url) return null;
 
-  async function share() {
-    const url = new URL(path, window.location.origin).toString();
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: `${title} on Kinplay`, text: `Play ${title} with me on Kinplay`, url });
-        track("share", { method: "native", content_type: "game", item_id: gameId });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      track("share", { method: "copy", content_type: "game", item_id: gameId });
-      setCopied(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* share sheet dismissed or clipboard unavailable: nothing to do */
-    }
+  async function onShare() {
+    const method = await share({ title: `${title} on Kinplay`, text: `Play ${title} with me on Kinplay`, url });
+    if (method === "none") return;
+    track("share", { method, content_type: "game", item_id: gameId });
+    if (method !== "copy") return;
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 2000);
   }
 
   return (
@@ -40,7 +34,7 @@ export default function ShareButton({ gameId, title, path, className = "" }: { g
         </span>
       )}
       <button
-        type="button" onClick={share} aria-label={`Share ${title}`}
+        type="button" onClick={onShare} aria-label={`Share ${title}`}
         className="btn-3d grid size-10 place-items-center rounded-2xl border-2 border-line bg-card text-ink [--depth:3px] [--edge:var(--line)]"
       >
         {copied ? <Check size={18} strokeWidth={2.5} aria-hidden="true" /> : <Share2 size={18} aria-hidden="true" />}

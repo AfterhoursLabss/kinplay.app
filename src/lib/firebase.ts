@@ -1,7 +1,7 @@
 /**
  * Firebase web config. These values identify the project and are safe to ship in client
- * code (they are not secrets); access is controlled by Firebase security rules and by
- * restricting the API key to your domains in the Google Cloud console.
+ * code (they are not secrets); access is controlled by the Firebase
+ * security rules. Don't restrict the API key to web domains: the apps don't have one.
  * Each can be overridden with NEXT_PUBLIC_FIREBASE_* (see .env.example).
  */
 export const firebaseConfig = {

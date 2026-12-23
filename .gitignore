@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Compiled engine tests (npm test)
 /.test-build
+
+# Desktop installers
+/release/

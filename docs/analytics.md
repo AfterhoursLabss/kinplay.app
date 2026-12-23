@@ -1,5 +1,7 @@
 # Analytics (Firebase / Google Analytics 4)
 
+> **Off in the apps.** Kinplay App builds send nothing, which keeps the app stores' privacy forms simple. The `track()` calls are kept so games stay identical to the website's. To turn it on, build with `NEXT_PUBLIC_ANALYTICS_FORCE=1` and declare analytics in each store's privacy form.
+
 Kinplay uses Firebase Analytics, which reports into Google Analytics 4 (measurement ID `G-8DE7JF82HT`, Firebase project `kinplayy-119b7`). The main use is to measure **how often each game is opened, started, finished and replayed**.
 
 ## How it works
@@ -13,14 +15,14 @@ Kinplay uses Firebase Analytics, which reports into Google Analytics 4 (measurem
 | Everything else | `track(...)` calls next to the interaction |
 
 - **Lazy.** The Firebase SDK is loaded with a dynamic `import()` the first time it is needed (warmed up when the browser is idle), so it never blocks first paint.
-- **Sent only in production on a real domain.** In development, and on `localhost` even for a production build, `track()` just prints `[analytics] <event> {params}` to the browser console. Set `NEXT_PUBLIC_ANALYTICS_FORCE=1` to send from anywhere (it also turns on GA `debug_mode` so events show up in DebugView). Set `NEXT_PUBLIC_ANALYTICS_DISABLED=1` to turn everything off.
+- **Sent only when forced.** In development `track()` just prints `[analytics] <event> {params}` to the browser console. Set `NEXT_PUBLIC_ANALYTICS_FORCE=1` to send (it also turns on GA `debug_mode` so events show up in DebugView). Set `NEXT_PUBLIC_ANALYTICS_DISABLED=1` to turn everything off.
 - **Do Not Track** is respected (`navigator.doNotTrack === "1"` sends nothing). If Analytics isn't supported (cookies off, some blockers) nothing happens and nothing breaks.
 - `page_view` is sent manually (automatic page views are switched off) so client-side navigation is counted once per route.
 - **No personal data.** Player names are never sent. Only counts and option choices are.
 
 ## Configuration
 
-The Firebase web config is in `src/lib/firebase.ts` with the current values as defaults, so it works with no setup. These values identify the project and are safe to be public. To use another project, set the `NEXT_PUBLIC_FIREBASE_*` variables in `.env.example` (they are baked in at build time, so rebuild after changing them). Do restrict the API key to your domains in the Google Cloud console (APIs & Services → Credentials).
+The Firebase web config is in `src/lib/firebase.ts` with the current values as defaults, so it works with no setup. These values identify the project and are safe to be public. To use another project, set the `NEXT_PUBLIC_FIREBASE_*` variables in `.env.example` (they are baked in at build time, so rebuild after changing them). Do not restrict the API key to website domains: the apps have none.
 
 ## Events
 
@@ -31,8 +33,6 @@ The Firebase web config is in `src/lib/firebase.ts` with the current values as d
 | Event | When | Parameters |
 | --- | --- | --- |
 | `page_view` | Load and every route change | `page_path`, `page_title`, `page_location` |
-| `cta_click` | Navbar/hero/closing call-to-action | `cta_id` (`play_now`, `explore_games`, `how_it_works`), `location` (`navbar`, `navbar_menu`, `hero`, `final_cta`) |
-| `nav_click` | Navbar link | `item` (`games`, `how_it_works`, `about`), `location` (`navbar`, `navbar_menu`) |
 | `toy_play` | First use of a toy in the Bachpan corner (draw on the slate, spin the lattu, turn the TV knob) | `toy` (`slate`/`lattu`/`tv`) |
 | `filter_games` | Play-mode or category chip on the game grid | `mode` (`all`/`online`/`local`/`computer`/`solo`), `category` |
 | `game_card_click` | Opening a game from the grid | `game_id`, `game_title`, `category`, `position` (1-based), `list` (`grid`) |

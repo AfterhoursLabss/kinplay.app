@@ -13,7 +13,7 @@ export default function FeedbackSheet({ tone, title, detail, actionLabel, onActi
       role="status" initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 380, damping: 34 }}
       className={`fixed inset-x-0 bottom-0 z-50 border-t-2 ${ok ? "border-mint bg-mint-soft" : "border-pink bg-pink-soft"}`}
     >
-      <div className="mx-auto max-w-lg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+      <div className="mx-auto max-w-lg px-4 pb-[max(1rem,var(--safe-bottom))] pt-4">
         <div className="flex items-center gap-3">
           <span className={`grid size-11 shrink-0 place-items-center rounded-full text-night ${ok ? "bg-mint" : "bg-pink"}`}>
             {ok ? <Check size={24} strokeWidth={3} aria-hidden="true" /> : <X size={24} strokeWidth={3} aria-hidden="true" />}

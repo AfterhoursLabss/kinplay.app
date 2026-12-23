@@ -25,7 +25,7 @@ export default function GameShell({ gameId, title, icon: Icon, children, stretch
       <GameAnalytics gameId={gameId} title={title} />
       <ScrollTopOnPhase />
       <div className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur-sm">
+        <header className="sticky top-0 z-40 border-b border-line bg-cream/90 pt-[var(--safe-top)] backdrop-blur-sm">
           <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5 sm:px-6">
             <Link
               href="/#games" aria-label="Back to all games"
@@ -43,7 +43,7 @@ export default function GameShell({ gameId, title, icon: Icon, children, stretch
             </div>
           </div>
         </header>
-        <main className={`mx-auto flex w-full flex-1 flex-col ${wide === "xl" ? "max-w-3xl lg:max-w-5xl" : wide ? "max-w-3xl" : "max-w-lg md:max-w-2xl"} px-4 sm:px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]`}>
+        <main className={`mx-auto flex w-full flex-1 flex-col ${wide === "xl" ? "max-w-3xl lg:max-w-5xl" : wide ? "max-w-3xl" : "max-w-lg md:max-w-2xl"} px-4 sm:px-6 py-5 pb-[max(1.25rem,var(--safe-bottom))]`}>
           <div className={stretch ? "flex flex-1 flex-col" : "my-auto w-full"}>{children}</div>
         </main>
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Globe, Play } from "lucide-react";
 import type { Accent, Game } from "@/data/games";
 import GameArt from "@/components/art/GameArt";
@@ -40,8 +41,8 @@ export default function GameCard({ game, index }: { game: Game; index: number })
   return (
     <PinIn as="li" className="relative" tilt={TILTS[index % TILTS.length]} delay={(index % 4) * 0.06}>
       <span className={`tape -top-3 left-1/2 -ml-11 ${TAPE[index % TAPE.length]}`} style={{ "--tape": t.tape } as React.CSSProperties} aria-hidden="true" />
-      <a
-        href={game.href}
+      <Link
+        href={game.href} prefetch={false}
         onClick={() => track("game_card_click", { game_id: game.id, game_title: game.title, category: game.category, position: index + 1, list: "grid" })}
         className={`paper group flex h-full flex-col rounded-[1.75rem] border border-line p-3 transition duration-300 motion-safe:hover:-translate-y-1.5 motion-safe:hover:rotate-[0.6deg] hover:shadow-[0_22px_34px_-18px_rgba(41,38,56,0.45)] ${t.hover}`}
       >
@@ -63,7 +64,7 @@ export default function GameCard({ game, index }: { game: Game; index: number })
             <span aria-hidden="true" className={`grid size-10 place-items-center rounded-full bg-ink text-cream transition duration-300 motion-safe:group-hover:translate-x-1 group-hover:text-night ${t.arrow}`}><Play size={16} fill="currentColor" aria-hidden="true" /></span>
           </span>
         </div>
-      </a>
+      </Link>
       <ShareButton gameId={game.id} title={game.title} path={game.href} className="absolute right-6 top-6 z-10" />
     </PinIn>
   );
