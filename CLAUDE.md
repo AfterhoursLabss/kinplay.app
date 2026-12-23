@@ -18,7 +18,7 @@ Kinplay App is the installable version of the Kinplay website: the same games as
 ## Before every commit
 
 ```bash
-npx tsc --noEmit && npm run lint   # both must pass; add `npm run build` for larger changes
+npm run typecheck && npm run lint   # both must pass; add `npm run build` for larger changes
 ```
 
 Play any changed game through in the browser at phone width in both themes.

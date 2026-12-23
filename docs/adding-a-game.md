@@ -81,7 +81,7 @@ Create `docs/games/word-nest.md` using the template below, and add a row to the 
 ## 8. Verify
 
 ```bash
-npx tsc --noEmit && npm run lint && npm run build
+npm run typecheck && npm run lint && npm run build
 ```
 
 Then play it through at phone width (390px) in **both** themes. Check: the header stays at the top, the game is centred, buttons feel pressable, nothing overflows horizontally, and the dropdown chevron is inset.

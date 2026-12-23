@@ -134,7 +134,7 @@ The theme lives on `<html data-theme="light|dark">`. An inline script in `layout
 Run before every commit:
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 npm run lint
 npm run build   # for larger changes
 ```

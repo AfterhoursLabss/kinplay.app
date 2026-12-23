@@ -10,6 +10,7 @@
     "dev": "next dev",
     "build": "next build && node scripts/postbuild.mjs",
     "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
     "emulators": "npx -y firebase-tools@13 emulators:start --only auth,database --project kinplayy-119b7",
     "test": "tsc -p tsconfig.test.json && node --test \".test-build/**/*.test.js\"",
     "desktop": "npm run build && electron .",
