@@ -1,0 +1,39 @@
+# Desktop installers. `npm run desktop:build` makes the ones for the computer it runs on, in release/.
+appId: com.kinplay.app
+productName: Kinplay
+copyright: Copyright © Kinplay
+directories:
+  output: release
+  buildResources: resources
+# Everything the app needs is already bundled into out/, so no node_modules.
+files:
+  - out/**
+  - electron/**
+  - package.json
+  - "!node_modules/**"
+npmRebuild: false
+electronLanguages: [en, en-US]
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+win:
+  target: [{ target: nsis, arch: [x64] }]
+nsis:
+  oneClick: true
+  perMachine: false
+# Microsoft Store package: `npm run desktop:store`. The three values come from Partner Center
+# (Product management > Product identity) once the app name is reserved; see docs/releasing.md.
+appx:
+  applicationId: Kinplay
+  identityName: Kinplay.Kinplay
+  publisher: CN=00000000-0000-0000-0000-000000000000
+  publisherDisplayName: Kinplay
+  backgroundColor: "#FFF9F3"
+
+mac:
+  category: public.app-category.games
+  target: [{ target: dmg, arch: [universal] }]
+
+linux:
+  category: Game
+  maintainer: Kinplay
+  target: [AppImage, deb]

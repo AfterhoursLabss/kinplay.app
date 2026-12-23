@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kinplay</string>
+    <string name="title_activity_main">Kinplay</string>
+    <string name="package_name">com.kinplay.app</string>
+    <string name="custom_url_scheme">com.kinplay.app</string>
+</resources>
