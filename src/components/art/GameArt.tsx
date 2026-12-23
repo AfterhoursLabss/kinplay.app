@@ -241,6 +241,24 @@ function Scene({ art }: { art: ArtKind }) {
         <circle cx="38" cy="56" r="10" fill={C.lav} /><circle cx="44" cy="150" r="7" fill={C.ink} /><circle cx="284" cy="44" r="12" fill={C.peach} />
       </>);
     }
+    case "hangman":
+      // The smiling figure beside a half-guessed word. No rope.
+      return (<>
+        <ellipse cx="160" cy="182" rx="130" ry="12" fill={C.white} opacity=".7" />
+        <g fill="none" stroke={C.ink} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M82 88 V134 M82 100 L54 118 M82 100 L112 84 M82 134 L62 178 h-9 M82 134 L102 178 h9" />
+          <circle cx="82" cy="58" r="29" fill={C.sun} /><path d="M69 66 q13 12 26 0" strokeWidth="4" />
+        </g>
+        <circle cx="72" cy="52" r="4" fill={C.ink} /><circle cx="92" cy="52" r="4" fill={C.ink} />
+        {["P", "", "A", "Y"].map((l, i) => (
+          <g key={i}>
+            <rect x={136 + i * 41} y="104" width="35" height="42" rx="10" fill={l ? [C.pink, C.white, C.mint, C.lav][i] : C.white} stroke={C.ink} strokeWidth="4" strokeDasharray={l ? undefined : "7 6"} />
+            <text x={153.5 + i * 41} y="134" textAnchor="middle" fontSize="26" fontWeight="800" fill={C.ink}>{l}</text>
+          </g>
+        ))}
+        <g transform="rotate(10 222 58)"><rect x="203" y="39" width="38" height="38" rx="11" fill={C.lav} stroke={C.ink} strokeWidth="4" /><text x="222" y="67" textAnchor="middle" fontSize="25" fontWeight="800" fill={C.white}>L</text></g>
+        <circle cx="284" cy="42" r="9" fill={C.pink} /><circle cx="28" cy="44" r="7" fill={C.ink} />
+      </>);
     case "uno": {
       // A fan of four cards, one of them wild, and a +4 stack badge.
       const cards: [number, number, number, string, string][] = [[-24, 92, 112, "#FFCBD5", "7"], [-8, 138, 98, "#FFE3A3", "+2"], [8, 184, 98, "#A8D8C8", "4"]];

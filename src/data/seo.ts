@@ -275,6 +275,34 @@ export const gameSeo: Record<string, GameSeo> = {
     related: ["dots-and-boxes", "ludo", "four-in-a-row"],
   },
 
+  hangman: {
+    title: "Hangman Online: Free Word Guessing Game",
+    description: "Play Hangman free online. Guess the hidden word letter by letter in 16 categories and three levels. Child friendly, no timer and no sign-up.",
+    aka: ["Guess the word", "Word guessing game"],
+    keywords: ["hangman", "hangman online", "hangman game free", "word guessing game", "guess the word game", "hangman for kids", "spelling game", "single player word game"],
+    intro:
+      "The computer hides a word and you guess it one letter at a time. A right letter shows everywhere it appears; a wrong one draws the next part of a smiling stick figure. Reveal the word before the drawing is finished. Pick Easy, Medium or Hard and one of 16 categories, from Animals and Space to Movies and Musical instruments, or let Random choose. This version is made for children too: there is no rope, the figure just stands there and smiles, and there is no timer.",
+    howTo: [
+      "Choose Easy, Medium or Hard, pick a category or Random, and tap Start.",
+      "Tap a letter, or type it on a laptop. A right letter appears in every place it occurs.",
+      "Every wrong letter draws the next part of the figure. Easy allows 5 wrong letters, Medium and Hard allow 10.",
+      "Stuck? Use your one hint per word to reveal a letter. It costs 20 points.",
+      "Reveal every letter before the right leg is drawn to win and keep your streak going.",
+    ],
+    tips: [
+      "Start with the vowels. Nearly every word has an A, E, I or O.",
+      "Then try common consonants such as R, S, T, N and L.",
+      "Let the category narrow it down, and save the hint for when you have few wrong letters left.",
+    ],
+    faq: [
+      { q: "Is this Hangman suitable for children?", a: "Yes. There is no rope or noose, the figure smiles all the way through, and every word is chosen to be child friendly." },
+      { q: "How is the score worked out?", a: "A win gives 100 points, minus 10 for each wrong letter and 20 if you used the hint, but never less than 10. A loss gives 0." },
+      { q: "Will I get the same word again?", a: "Not until you have used all the other words in that category and level." },
+      { q: "Are my scores saved?", a: "Your best word, total score and best streak are saved on the device you play on." },
+      { q: "Can I play Hangman with friends?", a: "It is a game for one player against the computer, but you can always guess together on one screen." },
+    ],
+    related: ["trivia-trail", "2048", "tile-tumble"],
+  },
   uno: {
     title: "UNO Online with Stacking: Friends or Bots",
     description: "Play UNO free online with stacking. Pass on the +2s and +4s, call UNO and empty your hand first. Play three bots or 2 to 10 friends with a code.",
