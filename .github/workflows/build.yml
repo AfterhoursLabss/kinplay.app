@@ -1,4 +1,5 @@
-# Builds every app. Pushing a tag like v1.0.0 also puts the installers on the GitHub Releases page.
+# Builds the Android, Windows and Linux apps on every push. The Mac and iPhone builds use far more of a private
+# repository's free minutes, so they only run for a tag or from the "Run workflow" button. Pushing a tag like v1.0.0 also puts the installers on the GitHub Releases page.
 name: Build apps
 
 on:
@@ -70,6 +71,7 @@ jobs:
 
   # Proves the iOS app compiles. Installing it on iPhones needs Apple signing; see docs/releasing.md.
   ios:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: web
     runs-on: macos-26
     steps:
@@ -90,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: ${{ fromJSON((github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) && '["windows-latest","ubuntu-latest","macos-latest"]' || '["windows-latest","ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

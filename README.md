@@ -24,7 +24,7 @@ npm run android          # build and open in Android Studio
 npm run ios              # build and open in Xcode (Mac only)
 ```
 
-GitHub builds every platform on each push to `main` (Actions tab). Pushing a tag such as `v1.0.0` puts the installers on the Releases page.
+GitHub builds the Android, Windows and Linux apps on each push to `main` (Actions tab); Mac and iPhone build for tags or from the "Run workflow" button. Pushing a tag such as `v1.0.0` puts the installers on the Releases page.
 
 ## Docs
 
