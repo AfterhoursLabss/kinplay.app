@@ -2,12 +2,12 @@ import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 /** Native select with the chevron inset from the edge (the browser default hugs the border). */
-export default function Select({ label, hideLabel = false, value, onChange, children }: {
-  label: string; /** Keep the label for screen readers only. */ hideLabel?: boolean; value: string | number; onChange: (v: string) => void; children: ReactNode;
+export default function Select({ label, value, onChange, children }: {
+  label: string; value: string | number; onChange: (v: string) => void; children: ReactNode;
 }) {
   return (
     <label className="grid gap-2">
-      <span className={hideLabel ? "sr-only" : "font-display text-lg font-bold"}>{label}</span>
+      <span className="font-display text-lg font-bold">{label}</span>
       <span className="relative block">
         <select
           value={value} onChange={(e) => onChange(e.target.value)}

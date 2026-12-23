@@ -3,11 +3,11 @@ import { useMemo, useState } from "react";
 import { SearchX, WifiOff } from "lucide-react";
 import { categories, games as allGames, playModes, type Game } from "@/data/games";
 import CategoryFilter, { type Filter } from "@/components/landing/CategoryFilter";
+import CategoryMenu from "@/components/landing/CategoryMenu";
 import ModeFilter, { type ModeChoice } from "@/components/landing/ModeFilter";
 import JoinRoom from "@/components/landing/JoinRoom";
 import GameCard from "@/components/landing/GameCard";
 import { track } from "@/lib/analytics";
-import Select from "@/components/game/Select";
 import { Scribble } from "@/components/motion/Scroll";
 import { button } from "@/lib/ui";
 import { useOnline } from "@/lib/useOnline";
@@ -40,9 +40,7 @@ export default function GameGrid({ games = allGames }: { games?: Game[] }) {
         <h1 id="games-h" className="whitespace-nowrap font-display text-2xl font-extrabold tracking-tight max-[380px]:text-xl sm:text-5xl">Pick your <Scribble>game</Scribble></h1>
         <p className="mt-3 hidden text-lg text-muted sm:block">Play a bot or pass one device around, no internet needed. Go online to play friends anywhere.</p>
         <div className="w-40 min-w-0 sm:hidden">
-          <Select label="Type of game" hideLabel value={category} onChange={(v) => pickCategory(v as Filter)}>
-            {categories.map((c) => <option key={c} value={c}>{c === "All" ? "All types" : c}</option>)}
-          </Select>
+          <CategoryMenu categories={categories} active={category} onChange={pickCategory} />
         </div>
       </div>
       {!online && (
