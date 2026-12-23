@@ -42,7 +42,7 @@ RoomHost(game) ─────────────────────�
 - **Host reload:** the full state is saved in `secret`. Coming back to the room (same browser, same code) carries on.
 - **Play again in the room:** a game that sets `rematch: true` keeps getting moves and timers after `over`, so it can collect "Play again" taps and start its next round with only those players (Bingo, Dots and Boxes, Chain Reaction, UNO). Other games go back to the lobby.
 - **Host gone:** the game pauses for everyone. There is no host hand-over yet.
-- **Joining from the home screen:** `components/landing/JoinRoom.tsx` takes a code, looks up which game it belongs to and opens it with the code filled in. Handy in the apps, where an invite link opens the website instead.
+- **Joining from the home screen:** picking the **Online** filter shows `components/landing/JoinRoom.tsx`, which takes a code, looks up which game it belongs to and opens it with the code filled in. Handy in the apps, where an invite link opens the website instead.
 - **No internet:** `useOnline` turns the online buttons off and explains why. Server calls that get no answer give up after 15 seconds (`withTimeout`).
 - A code typed into the wrong game says which game it belongs to, with a link.
 

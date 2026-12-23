@@ -29,7 +29,7 @@ src/ ── npm run build ──► out/ ─┬─► android/   Capacitor: Andr
 
 ## What differs from the website
 
-The home screen opens straight on the games, with a box for a room code. The landing-page sections, topic pages, sitemap, robots, manifest and social images are gone. "Coming soon" games are hidden, because app stores reject placeholder content. Analytics is off ([analytics.md](analytics.md)).
+The home screen opens straight on the games. On phones they are small cards two to a row, the play-mode filter is five equal buttons and the category filter is a menu, so nothing scrolls sideways; from 640px wide it uses the website's larger cards and chips. Cards don't animate in. The room code box appears only when the **Online** filter is picked. The landing-page sections, topic pages, sitemap, robots, manifest and social images are gone. "Coming soon" games are hidden, because app stores reject placeholder content. Analytics is off ([analytics.md](analytics.md)).
 
 ## Bringing in new games from the website
 

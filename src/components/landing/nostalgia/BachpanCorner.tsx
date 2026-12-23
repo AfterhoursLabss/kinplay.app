@@ -23,12 +23,12 @@ function Toy({ title, note, tape, children }: { title: string; note: string; tap
  */
 export default function BachpanCorner() {
   return (
-    <section id="bachpan" aria-labelledby="bachpan-h" className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-      <RevealHeading id="bachpan-h" className="text-center font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+    <section id="bachpan" aria-labelledby="bachpan-h" className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-20">
+      <RevealHeading id="bachpan-h" className="text-center font-display text-2xl font-extrabold tracking-tight sm:text-5xl">
         Bachpan <Scribble key="s" color="var(--color-sun)">corner</Scribble>
       </RevealHeading>
       <Reveal delay={0.1}>
-        <p className="mx-auto mt-4 max-w-xl text-center text-lg text-muted">
+        <p className="mx-auto mt-3 max-w-xl text-center text-base sm:mt-4 sm:text-lg text-muted">
           Remember summer holidays at Nani&apos;s? Scribble on the slate, spin the lattu, and flip through the old TV. Kinplay is for that same feeling.
         </p>
       </Reveal>

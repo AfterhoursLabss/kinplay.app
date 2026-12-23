@@ -1,16 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { WifiOff } from "lucide-react";
 import { games } from "@/data/games";
 import { sfx } from "@/lib/feedback";
 import { CODE_LENGTH, cleanCode, connect, roomGame, withTimeout } from "@/lib/online/rooms";
 import { button, input } from "@/lib/ui";
-import { useOnline } from "@/lib/useOnline";
 
-/** Home-screen shortcut into a friend's room: type the code and it opens the right game. Without internet it says what still works. */
+/** Shortcut into a friend's room, shown when the Online filter is picked: type the code and it opens the right game. */
 export default function JoinRoom() {
-  const online = useOnline();
   const router = useRouter();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,14 +28,6 @@ export default function JoinRoom() {
     setBusy(false);
   }
 
-  if (!online) {
-    return (
-      <p role="status" className="mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-sun-soft px-4 py-3 font-semibold">
-        <WifiOff size={20} className="shrink-0" aria-hidden="true" />
-        You&apos;re offline. Every game still works on this device. Connect to play with friends on theirs.
-      </p>
-    );
-  }
   return (
     <form className="mx-auto grid max-w-md gap-2" onSubmit={(e) => { e.preventDefault(); void join(); }}>
       <label htmlFor="join-code" className="text-center text-sm font-bold uppercase tracking-wider text-muted">Got a room code?</label>

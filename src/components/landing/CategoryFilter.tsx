@@ -2,11 +2,12 @@ import type { Category } from "@/data/games";
 
 export type Filter = "All" | Category;
 
+/** Category chips for tablets and desktops. Phones use a menu instead (see GameGrid). */
 export default function CategoryFilter({ categories, active, onChange }: {
   categories: Filter[]; active: Filter; onChange: (c: Filter) => void;
 }) {
   return (
-    <div role="group" aria-label="Filter games by category" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [scrollbar-width:none]">
+    <div role="group" aria-label="Filter games by category" className="flex flex-wrap justify-center gap-2">
       {categories.map((c) => {
         const on = c === active;
         return (
