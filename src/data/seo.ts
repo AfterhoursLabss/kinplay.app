@@ -314,7 +314,7 @@ export const gameSeo: Record<string, GameSeo> = {
       "Choose Easy, Medium or Hard and tap Start.",
       "Tap a cell, then tap a number. On a laptop, use the arrow keys and 1 to 9.",
       "Turn on Notes to pencil in the numbers a cell might be.",
-      "A wrong number turns red and counts as a mistake. The third mistake ends the game.",
+      "On Easy, a wrong number shows in red and clears itself, as often as you need. On Medium and Hard it counts as a mistake: the 5th ends a Medium game and the 3rd a Hard one.",
       "Fill every cell to solve the puzzle. Leave at any time and tap Continue later.",
     ],
     tips: [

@@ -4,7 +4,8 @@ import { PUZZLES } from "./puzzles";
 import { PEERS, solve } from "./solver";
 
 /** Sudoku rules. Pure functions, no React. See docs/games/sudoku.md. */
-export const MAX_MISTAKES = 3;
+/** The mistake that ends the game. Easy has none: it turns a wrong number away instead of keeping it. */
+export const MAX_MISTAKES: Record<Level, number | null> = { Easy: null, Medium: 5, Hard: 3 };
 export const MAX_HINTS = 3;
 const UNDO_LIMIT = 200;
 
@@ -70,13 +71,16 @@ function fill(s: Sudoku, i: number, d: number): Sudoku {
 
 const editable = (s: Sudoku, i: number) => s.phase === "play" && i >= 0 && i < 81 && !s.givens[i];
 
-/** Places a number. A wrong one counts as a mistake and the third ends the game. Returns the same state if nothing changes. */
+/** Whether a number is wrong for a cell at a level that turns wrong numbers away. */
+export const turnsAway = (s: Sudoku, i: number, d: number) => MAX_MISTAKES[s.level] === null && editable(s, i) && d !== s.solution[i];
+
+/** Places a number. A wrong one is a mistake, or on Easy is not kept at all. Returns the same state if nothing changes. */
 export function place(s: Sudoku, i: number, d: number): Sudoku {
-  if (!editable(s, i) || s.values[i] === d || d < 1 || d > 9) return s;
+  if (!editable(s, i) || s.values[i] === d || d < 1 || d > 9 || turnsAway(s, i, d)) return s;
   const next = fill(s, i, d);
   if (d === s.solution[i]) return next;
-  const mistakes = s.mistakes + 1;
-  return { ...next, mistakes, phase: mistakes >= MAX_MISTAKES ? "over" : "play" };
+  const mistakes = s.mistakes + 1, max = MAX_MISTAKES[s.level];
+  return { ...next, mistakes, phase: max !== null && mistakes >= max ? "over" : "play" };
 }
 
 /** Adds or removes a pencil number in an empty cell. */
@@ -106,9 +110,13 @@ export function hint(s: Sudoku, selected: number | null): Sudoku {
   return i === null || i < 0 ? s : { ...fill(s, i, s.solution[i]), hints: s.hints + 1 };
 }
 
+/** An Easy puzzle saved when wrong numbers were still kept: they are cleared, with the history that could bring them back. */
+const withoutWrong = (s: Sudoku): Sudoku =>
+  MAX_MISTAKES[s.level] !== null || !s.mistakes ? s : { ...s, values: s.values.map((v, i) => (isWrong(s, i) ? 0 : v)), mistakes: 0, history: [] };
+
 /** Accepts a saved puzzle only if it is complete and unfinished. */
 export function checkSaved(data: unknown): Sudoku | null {
   const s = data as Sudoku;
   const board = (a: unknown) => Array.isArray(a) && a.length === 81 && a.every((v) => Number.isInteger(v));
-  return s && s.phase === "play" && s.level in PUZZLES && board(s.givens) && board(s.solution) && board(s.values) && board(s.notes) && Array.isArray(s.history) ? s : null;
+  return s && s.phase === "play" && s.level in PUZZLES && board(s.givens) && board(s.solution) && board(s.values) && board(s.notes) && Array.isArray(s.history) ? withoutWrong(s) : null;
 }

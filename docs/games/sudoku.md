@@ -48,8 +48,13 @@ The selected cell's row, column and box are highlighted, as are matching numbers
 
 ## 5. Mistakes
 
-- A number that does not match the solution is marked in red and counts as a mistake.
-- The 3rd mistake ends the game. The player can retry the same puzzle or take a new one.
+| Level | A wrong number | Game over |
+|---|---|---|
+| Easy | Shows in red for a second, then clears itself. It is not kept or counted | Never |
+| Medium | Stays, marked in red, and counts as a mistake | 5th mistake |
+| Hard | Stays, marked in red, and counts as a mistake | 3rd mistake |
+
+- After a game over the player can retry the same puzzle or take a new one.
 - Notes never count as mistakes.
 
 ## 6. Saving
@@ -62,7 +67,7 @@ The selected cell's row, column and box are highlighted, as are matching numbers
 | Screen | What it shows |
 |---|---|
 | Start | Easy, Medium, Hard, Continue, puzzles solved |
-| Game | Grid, number pad, Notes, Undo, Erase, Hint, mistakes, level, Back |
+| Game | Grid, number pad, Notes, Undo, Erase, Hint, mistakes (cells to go on Easy), level, Back |
 | Result | Solved or game over, New puzzle, Retry (after game over), Back |
 
 ### Layout by device
@@ -76,14 +81,16 @@ The selected cell's row, column and box are highlighted, as are matching numbers
 ## 8. Interaction and feel
 
 - **Cells:** the selected cell is lavender, its row, column and box soft lavender, matching numbers yellow. A wrong number is red and underlined. Fixed numbers are darker and bolder than the player's.
+- **Text size:** numbers are 7.6% of the grid's width and notes 3.3% (`cqw` units), so they fill the cells on every screen.
+- **Wrong on Easy:** the number flashes red in its cell for 1s, the pill at the top says "7 is wrong", then the cell goes back to what it held, notes included.
 - **Number pad:** each key shows how many of that number are left and switches off at zero.
-- **Sounds:** `sfx.correct` for a right number, `sfx.wrong` for a mistake, `sfx.win` when solved.
+- **Sounds:** `sfx.correct` for a right number, `sfx.wrong` for a wrong number, `sfx.win` when solved.
 - **Keyboard:** arrows move, 1 to 9 enter, Backspace erases, N notes, U or Ctrl+Z undo, H hint.
 - **Layout:** as in section 7, with `wide="xl"`.
 
 ## 9. Flow / state machine
 
-`start` → `play` → `solved` or `over` → result (1.1s later) → New puzzle, Retry or Back.
+`start` → `play` → `solved` or `over` (never on Easy) → result (1.1s later) → New puzzle, Retry or Back.
 
 ## 10. Content
 
@@ -107,6 +114,7 @@ The selected cell's row, column and box are highlighted, as are matching numbers
 
 - **A right number tidies up:** it removes the same pencil number from its row, column and box. One Undo brings all of it back.
 - **Hints** take the selected cell if it is empty; otherwise the empty cell with the fewest possible numbers. If only wrong numbers are left, a hint corrects one.
-- **The same wrong number again** in the same cell is not a second mistake; putting it back after Undo or Erase is.
+- **Older saved Easy puzzles** may hold wrong numbers from before Easy cleared them; `checkSaved` removes those when loading.
+- **The same wrong number again** (Medium and Hard) in the same cell is not a second mistake; putting it back after Undo or Erase is.
 - **Saving** uses `useSaved("sudoku")` after every action, including undo history. A finished puzzle is removed. There is one saved puzzle; a new one replaces it.
 - **Solved counts:** `kinplay-best:sudoku-solved:<level>`.

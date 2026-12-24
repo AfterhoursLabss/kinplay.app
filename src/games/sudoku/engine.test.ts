@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LEVELS } from "../../lib/levels";
-import { checkSaved, cellsLeft, erase, hint, hintCell, isWrong, newPuzzle, numberLeft, place, retry, shufflePuzzle, toggleNote, undo, type Sudoku } from "./engine";
+import { checkSaved, cellsLeft, erase, hint, hintCell, isWrong, newPuzzle, numberLeft, place, retry, shufflePuzzle, toggleNote, turnsAway, undo, type Sudoku } from "./engine";
 import { PUZZLES } from "./puzzles";
 import { PEERS, TIER, grade, solve } from "./solver";
 
@@ -54,8 +54,32 @@ test("starting numbers are fixed; the right numbers solve it", () => {
   assert.equal(numberLeft(s, 5), 0);
 });
 
-test("the third mistake ends the game; undo and erase give none back", () => {
+test("Easy never keeps a wrong number and has no mistakes", () => {
   let s = newPuzzle("Easy", 3);
+  const i = firstEmpty(s), bad = wrongFor(s, i);
+  s = toggleNote(s, i, 1);
+  assert.ok(turnsAway(s, i, bad));
+  for (let k = 0; k < 9; k++) assert.equal(place(s, i, bad), s, "nothing changes, notes included");
+  assert.ok(!turnsAway(s, i, s.solution[i]) && !turnsAway(s, s.givens.findIndex(Boolean), bad));
+  s = place(s, i, s.solution[i]);
+  assert.equal(place(s, i, bad), s, "a right number is not replaced by a wrong one");
+  for (let k = 0; k < 81; k++) s = place(s, k, s.solution[k]);
+  assert.deepEqual([s.phase, s.mistakes], ["solved", 0]);
+});
+
+test("Medium ends at the 5th mistake", () => {
+  let s = newPuzzle("Medium", 3);
+  const empty = s.values.flatMap((v, i) => (v ? [] : [i]));
+  for (let k = 0; k < 5; k++) {
+    assert.equal(s.phase, "play");
+    assert.ok(!turnsAway(s, empty[k], wrongFor(s, empty[k])));
+    s = place(s, empty[k], wrongFor(s, empty[k]));
+  }
+  assert.deepEqual([s.mistakes, s.phase], [5, "over"]);
+});
+
+test("Hard ends at the third mistake; undo and erase give none back", () => {
+  let s = newPuzzle("Hard", 3);
   const i = firstEmpty(s), bad = wrongFor(s, i);
   s = place(s, i, bad);
   assert.ok(isWrong(s, i));
@@ -105,4 +129,7 @@ test("a saved puzzle loads; a damaged or finished one does not", () => {
   if (s.phase === "play") assert.deepEqual(checkSaved(JSON.parse(JSON.stringify(s))), s);
   for (const bad of [null, 3, {}, { ...s, values: [1] }, { ...s, phase: "over" }, { ...s, level: "Extreme" }]) assert.equal(checkSaved(bad), null);
   assert.ok(cellsLeft(s) > 0);
+  // Saved before Easy stopped keeping wrong numbers.
+  const e = newPuzzle("Easy", 6), i = firstEmpty(e), old = { ...e, mistakes: 1, values: e.values.map((v, k) => (k === i ? wrongFor(e, i) : v)), history: [[{ i, value: 0, notes: 0 }]] };
+  assert.deepEqual(checkSaved(old), e);
 });
