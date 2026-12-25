@@ -23,7 +23,8 @@ Every online game uses the same pieces:
 | Game contract | `src/lib/online/types.ts` | `OnlineGame`: `start`, `move`, `view` (public), `secret` (per player), `timers`, `over`, seat and computer-player limits, lobby settings |
 | Rooms | `src/lib/online/rooms.ts` | Firebase sign-in, create/join by code, reads and writes |
 | Host | `src/lib/online/host.ts` | `RoomHost` runs a game on the room creator's phone: applies moves, fires timers, publishes views |
-| Screens | `src/components/online/OnlineRoom.tsx` | Name and code, lobby (players, computer players, settings, start), room bar, back to lobby. With `seatTarget(opts)` the room has a fixed size chosen in the lobby settings: joins stop at that size and the host's phone starts the game by itself once it is full and everyone is online (Ludo, Dots and Boxes). Add `readyUp` and it waits instead: everyone but the host taps Ready, then the host taps Start (Bingo, UNO). Ready taps are sent as intents and the host's phone notes them in `meta/opts` as `ready:<uid>`, so the database rules need no change |
+| Screens | `src/components/online/OnlineRoom.tsx` | Name and code, lobby (players, computer players, settings, start), room bar, back to lobby. With `seatTarget(opts)` the room has a fixed size chosen in the lobby settings: joins stop at that size and the host's phone starts the game by itself once it is full and everyone is online (Ludo, Dots and Boxes). Add `readyUp` and it waits instead: everyone but the host taps Ready, then the host taps Start (Bingo, UNO). Ready taps are sent as intents and the host's phone notes them in `meta/opts` as `ready:<uid>`, so the database rules need no change. With `capacity(opts)` the settings only limit how many may join and the host starts whenever there are enough people. `isStart` is for games with no other start screen, and `startOpts` adds settings that never leave the host's phone until the start (all three: Scribble) |
+| Bad words | `src/lib/badWords.ts` | `hasBadWord()`, used by Scribble for names, guesses and custom words |
 | Setup button | `src/components/online/OnlineButton.tsx` | "Play online with friends" under each game's Start button |
 | Invite links | `src/components/online/useInviteCode.ts`, `invite.ts` | Reads and clears `?room=CODE` |
 | Races | `src/lib/online/race.ts`, `src/components/online/RaceRoom.tsx` | `raceGame()`: everyone plays their own board from the same seed against the clock, with a 3-2-1 countdown, live leaderboard and standings. A game supports it by taking an optional `race` prop (`seed`, `onProgress(score, done)`) |
@@ -40,11 +41,26 @@ RoomHost(game) ─────────────────────�
 - **Timers** (computer moves, turn timeouts, countdowns, "next round") come from `game.timers(state)`. They are recomputed after every change, so they survive a host reload. Deadlines are stored in server time; each phone converts with `.info/serverTimeOffset` (`room.local()`).
 - **Away players:** seats whose phone dropped off or who left are passed to the game as `ctx.away`, so it can shorten their turn.
 - **Host reload:** the full state is saved in `secret`. Coming back to the room (same browser, same code) carries on.
-- **Play again in the room:** a game that sets `rematch: true` keeps getting moves and timers after `over`, so it can collect "Play again" taps and start its next round with only those players (Bingo, Dots and Boxes, Chain Reaction, UNO). Other games go back to the lobby.
-- **Host gone:** the game pauses for everyone. There is no host hand-over yet.
+- **Play again in the room:** a game that sets `rematch: true` keeps getting moves and timers after `over`, so it can collect "Play again" taps and start its next round with only those players (Bingo, Dots and Boxes, Chain Reaction, UNO, Scribble). Other games go back to the lobby.
+- **Host gone:** the game pauses for everyone until the host is back, unless the game is `resilient` (below).
 - **Joining from the home screen:** picking the **Online** filter shows `components/landing/JoinRoom.tsx`, which takes a code, looks up which game it belongs to and opens it with the code filled in. Handy in the apps, where an invite link opens the website instead.
 - **No internet:** `useOnline` turns the online buttons off and explains why. Server calls that get no answer give up after 15 seconds (`withTimeout`).
 - A code typed into the wrong game says which game it belongs to, with a link.
+
+### Resilient rooms
+
+A game that sets `resilient: true` (only Scribble so far) gets:
+
+- **Host hand-over.** When the host leaves, or has been offline for 5 seconds, the next connected player in joining order writes their own uid to `meta/host` (`claimHost`), reads the saved state from `secret` and carries on. If that phone doesn't react, the next in line tries 3 seconds later. The old host's `RoomHost` stops as soon as it sees the change, and the database refuses its late writes. This works in the lobby too.
+- **Coming back.** `keepOnline` marks a phone online again when its connection returns. Someone on another phone, or who left, rejoins with the same name and code while that seat is empty, and the host's phone gives them the seat (`RoomHost.reseat`). Names are therefore unique in the room.
+- **Removing players for good.** The host's Remove stores `banned:<uid>` = name in `meta/opts`. The rules refuse that uid, and the join screen also refuses that name.
+- **No lost moves.** `moveQueue` sends one move at a time and waits until the host has taken it. Without it, two quick moves can overwrite each other.
+
+Hand-over and rejoining a running game need database access that is only granted to rooms whose `game` is `scribble`; add another game's id to those two rules in `database.rules.json` to use it there.
+
+### Live channel
+
+A game with a `stage(state)` has a stream that is too frequent for moves (Scribble's drawing). `stage` names a `key` and the one seat that may write now. The host's phone sets `live` to match, and that player adds small text ops under `live/ops`, which every phone reads directly with `room.live.watch`. A new key empties it.
 
 ## Adding online play to a game
 
@@ -60,12 +76,13 @@ Under `/rooms/<CODE>` (4 characters, no I/O/0/1). Game state is stored as JSON s
 
 | Path | Who reads | Who writes | What |
 | --- | --- | --- | --- |
-| `meta` | signed-in | host (creator) | `host`, `game` (fixed once set), `status` (`lobby`/`playing`), `bots`, `opts` (lobby settings), `createdAt` |
+| `meta` | signed-in | host (creator, or whoever took over) | `host`, `game` (fixed once set), `status` (`lobby`/`playing`), `bots`, `opts` (lobby settings, `ready:<uid>`, `banned:<uid>`), `createdAt` |
 | `players/<uid>` | signed-in | that player (joining only while in the lobby); host can remove | `name` (1–16 chars), `joinedAt`, `online` (set false by `onDisconnect`) |
 | `public` | signed-in | host | `{ seats, view, over, version }` |
 | `private/<uid>` | that player only | host | That player's `secret` view |
 | `secret` | host only | host | Full host state |
-| `intents/<uid>` | host | that seated player | Their next move |
+| `intents/<uid>` | host, that player | that seated player | Their next move |
+| `live` | signed-in | host (`key`, `by`); the player named in `by` can only add `ops` (up to 600 characters each) | The live channel |
 
 The rules are in `database.rules.json` (with `firebase.json` for the CLI and emulator). Nobody can list rooms or read `/rooms`. A room is only reachable by its code. **After changing the rules, publish them again** (console Rules tab, or `npx -y firebase-tools@13 deploy --only database`).
 

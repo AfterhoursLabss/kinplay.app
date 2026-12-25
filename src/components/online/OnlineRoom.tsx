@@ -10,8 +10,8 @@ import { useGamePhase } from "@/lib/gamePhase";
 import { canShareSheet, publicUrl, share } from "@/lib/native";
 import { RoomHost } from "@/lib/online/host";
 import {
-  CODE_LENGTH, MAX_PEOPLE, cleanCode, cleanName, clearGame, clearReady, collectReady, connect, createRoom, isReady, joinRoom, leaveRoom,
-  readyUids, removePlayer, roomGame, sendMove, sendReady, updateMeta, watchRoom, withTimeout, type Conn, type JoinError, type Meta, type Player, type Published,
+  CODE_LENGTH, MAX_PEOPLE, banPlayer, claimHost, cleanCode, cleanName, clearGame, clearReady, collectReady, connect, createRoom, isReady, isRemoved, joinRoom, keepOnline, leaveRoom,
+  moveQueue, pushLive, readyUids, removePlayer, roomGame, sameName, sendMove, sendReady, updateMeta, watchLive, watchRoom, withTimeout, type Conn, type JoinError, type Live, type Meta, type Player, type Published,
 } from "@/lib/online/rooms";
 import type { Ctx, OnlineGame, Seat } from "@/lib/online/types";
 import { games } from "@/data/games";
@@ -38,7 +38,16 @@ export interface Room<V, P, M, S = unknown> {
   local: (serverMs: number) => number;
   backToLobby: (() => void) | null;
   leave: () => void;
+  /** Host only, in `resilient` games: puts a player out of the room for good. */
+  remove: ((seat: number) => void) | null;
+  /** The shared drawing channel, for games with a `stage`. Stays the same object for the whole game. */
+  live: { watch: (cb: (l: Live) => void) => () => void; push: (seq: number, op: string) => void } | null;
 }
+
+/** A host whose phone drops off has this long to come back before someone else takes over. */
+const HOST_GRACE_MS = 5000;
+/** Each further player in line waits this much longer. */
+const HEIR_MS = 3000;
 
 /** The game this phone is hosting, by room code. Lives outside React so handlers can reach it. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -50,6 +59,8 @@ const JOIN_ERRORS: Record<JoinError, string> = {
   "other-game": "That code is for a different game.",
   started: "That game has already started.",
   full: "That room is full.",
+  removed: "The host removed you from this room.",
+  "name-taken": "Someone in that room already has this name. Pick another one.",
 };
 
 /**
@@ -57,7 +68,7 @@ const JOIN_ERRORS: Record<JoinError, string> = {
  * (rendered by `children`). The phone that creates the room hosts the game.
  */
 export default function OnlineRoom<S, M, O extends object, V, P>({
-  game, title, blurb, initialCode, onExit, botNames = [], settings, seatTarget, readyUp = false, children,
+  game, title, blurb, initialCode, onExit, botNames = [], settings, seatTarget, capacity, readyUp = false, isStart = false, checkName, startOpts, children,
 }: {
   game: OnlineGame<S, M, O, V, P>;
   title: string;
@@ -69,6 +80,14 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   settings?: (opts: O, set: ((patch: Partial<O>) => void) | null) => ReactNode;
   /** A fixed room size chosen in the lobby settings. The room then fills to it and starts by itself. */
   seatTarget?: (opts: O) => number;
+  /** The most people who may join, chosen in the lobby settings. The host starts whenever there are enough. */
+  capacity?: (opts: O) => number;
+  /** For games that are only played online: this is their first screen, so there is no Back button and the page shows its About text. */
+  isStart?: boolean;
+  /** Why a name can't be used, or null. */
+  checkName?: (name: string) => string | null;
+  /** Host only: settings that stay on this phone until the start (e.g. secret words). */
+  startOpts?: () => Partial<O>;
   /** Everyone but the host taps Ready in the lobby, and only then can the host start (instead of starting by itself). */
   readyUp?: boolean;
   children: (room: Room<V, P, M, S>) => ReactNode;
@@ -84,30 +103,81 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   const [pub, setPub] = useState<Published<V> | null>(null);
   const [secret, setSecret] = useState<P | null>(null);
   const online = useOnline();
-  useGamePhase(false);
+  useGamePhase(isStart && !code);
 
   const uid = conn?.uid ?? "";
   const isHost = !!meta && meta.host === uid;
   const playing = meta?.status === "playing" && !!pub;
   const opts = { ...game.defaults, ...(meta?.opts ?? {}) } as O;
+  const resilient = !!game.resilient;
+  const roomSize = (o: O) => Math.max(game.minSeats, Math.min(game.maxSeats, (seatTarget ?? capacity)?.(o) ?? game.maxSeats));
 
   useEffect(() => {
     if (!conn || !code) return;
     return watchRoom<V, P>(conn, code, { meta: setMeta, players: setPlayers, pub: setPub, secret: setSecret });
   }, [conn, code]);
 
+  // Games that outlive their host: reliable moves, coming back online, and the drawing channel.
+  const queue = useRef<ReturnType<typeof moveQueue> | null>(null);
+  useEffect(() => {
+    if (!conn || !code || !resilient) return;
+    const q = moveQueue(conn, code);
+    queue.current = q;
+    const offline = keepOnline(conn, code);
+    return () => { q.stop(); offline(); queue.current = null; };
+  }, [conn, code, resilient]);
+  const hasStage = !!game.stage;
+  const live = useMemo<Room<V, P, M, S>["live"]>(() => (conn && code && hasStage ? {
+    watch: (cb) => watchLive(conn, code, cb),
+    push: (seq, op) => { pushLive(conn, code, seq, op).catch(() => {}); }, // refused once the turn is over
+  } : null), [conn, code, hasStage]);
+
+  // The host is gone: the next connected player in joining order takes over, and the one after that if they don't.
+  const hostUid = meta?.host ?? "";
+  const hostLeft = !!hostUid && Object.keys(players).length > 0 && !players[hostUid];
+  const hostOff = hostLeft || players[hostUid]?.online === false;
+  const heirs = Object.entries(players).filter(([u, p]) => u !== hostUid && p.online !== false).sort((a, b) => a[1].joinedAt - b[1].joinedAt).map(([u]) => u);
+  const myPlace = heirs.indexOf(uid);
+  useEffect(() => {
+    if (!conn || !code || !resilient || !hostOff || myPlace < 0) return;
+    const id = window.setTimeout(() => { claimHost(conn, code, hostUid).catch(() => {}); }, (hostLeft ? 0 : HOST_GRACE_MS) + myPlace * HEIR_MS);
+    return () => window.clearTimeout(id);
+  }, [conn, code, resilient, hostUid, hostOff, hostLeft, myPlace]);
+  // This phone was the host, dropped off, and someone else has taken over.
+  useEffect(() => { if (hostUid && !isHost) stopHost(code); }, [hostUid, isHost, code]);
+
   // The host's phone runs the game. After a reload it picks the saved game up again.
+  const awayRef = useRef<string[]>([]);
   useEffect(() => {
     if (!conn || !code || !isHost || meta?.status !== "playing" || hosts.has(code)) return;
     const h = new RoomHost(conn, code, game);
     hosts.set(code, h);
+    h.setAway(awayRef.current);
     void h.resume();
   }, [conn, code, isHost, meta?.status, game]);
   useEffect(() => () => stopHost(code), [code]);
 
   // People whose phone dropped off, or who left mid-game.
   const awayUids = useMemo(() => (pub?.seats.map((s) => s.uid) ?? Object.keys(players)).filter((u): u is string => !!u && (!players[u] || players[u].online === false)), [players, pub?.seats]);
-  useEffect(() => { if (code) hosts.get(code)?.setAway(awayUids); }, [awayUids, pub?.version, code]);
+  useEffect(() => { awayRef.current = awayUids; if (code) hosts.get(code)?.setAway(awayUids); }, [awayUids, pub?.version, code]);
+
+  // Someone came back from another phone with the same name: give them their seat, or in the lobby drop their old entry.
+  useEffect(() => {
+    if (!conn || !code || !isHost || !resilient) return;
+    for (const [u, p] of Object.entries(players)) {
+      if (p.online === false) continue;
+      if (meta?.status === "lobby") {
+        const old = Object.entries(players).find(([o, x]) => o !== u && x.online === false && sameName(x.name, p.name));
+        if (old) void removePlayer(conn, code, old[0]);
+      } else if (pub && !pub.seats.some((x) => x.uid === u)) {
+        const seat = pub.seats.findIndex((x) => x.uid && sameName(x.name, p.name) && players[x.uid]?.online !== true);
+        if (seat < 0) continue;
+        const old = pub.seats[seat].uid!;
+        hosts.get(code)?.reseat(seat, u);
+        if (players[old]) void removePlayer(conn, code, old);
+      }
+    }
+  }, [conn, code, isHost, resilient, meta?.status, players, pub]);
 
   // Tell analytics once when a hosted game finishes.
   const ended = useRef(false);
@@ -127,6 +197,8 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   async function enter(kind: "create" | "join") {
     const n = cleanName(name);
     if (!n) { setError("Type your name first."); return; }
+    const badName = checkName?.(n);
+    if (badName) { setError(badName); return; }
     const c = cleanCode(joinCode);
     if (kind === "join" && c.length !== CODE_LENGTH) { setError(`Room codes have ${CODE_LENGTH} characters.`); return; }
     setBusy(true); setError("");
@@ -135,7 +207,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
       if (kind === "create") {
         setCode(await withTimeout(createRoom(cn, game.id, n, game.defaults as Meta["opts"])));
       } else {
-        const err = await withTimeout(joinRoom(cn, c, game.id, n, seatTarget ? (o) => seatTarget({ ...game.defaults, ...o } as O) : game.maxSeats));
+        const err = await withTimeout(joinRoom(cn, c, game.id, n, (o) => roomSize({ ...game.defaults, ...o } as O), resilient));
         if (err === "other-game") {
           const otherId = await withTimeout(roomGame(cn, c));
           const other = games.find((g) => g.id === otherId);
@@ -166,7 +238,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
   const maxBots = Math.max(0, Math.min(game.maxBots, game.maxSeats - people.length));
   const bots = Math.min(meta?.bots ?? 0, maxBots);
   const seatCount = people.length + bots;
-  const target = seatTarget ? Math.max(game.minSeats, Math.min(game.maxSeats, seatTarget(opts))) : null;
+  const target = seatTarget ? roomSize(opts) : null;
   const allOnline = people.every(([, p]) => p.online !== false);
 
   // A room with a fixed size starts as soon as it is full and everyone is connected.
@@ -189,7 +261,8 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
     const h = new RoomHost(conn, code, game);
     hosts.set(code, h);
     ended.current = false;
-    await h.start(people.map(([u, p]) => ({ uid: u, name: p.name })), bots, botNames, opts);
+    h.setAway(awayUids);
+    await h.start(people.map(([u, p]) => ({ uid: u, name: p.name })), bots, botNames, { ...opts, ...startOpts?.() });
     h.setAway(awayUids);
     if (readyUp) await clearReady(conn, code, readyUids(meta));
   }
@@ -239,27 +312,40 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
           {!online && <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-sun-soft px-4 py-3 text-center font-semibold"><WifiOff size={18} className="shrink-0" aria-hidden="true" /> You&apos;re offline. Connect to the internet to play with friends.</p>}
           {error && <p role="alert" className="rounded-2xl bg-pink-soft px-4 py-3 text-center font-semibold">{error}</p>}
         </div>
-        <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); onExit(); }}>
-          <ChevronLeft size={18} aria-hidden="true" /> Back
-        </button>
+        {!isStart && (
+          <button type="button" className={button("ghost", "md", "w-full")} onClick={() => { sfx.tap(); onExit(); }}>
+            <ChevronLeft size={18} aria-hidden="true" /> Back
+          </button>
+        )}
       </Enter>
     );
   }
 
   if (!meta) return <p className="text-center font-semibold text-muted" role="status">Connecting…</p>;
 
+  if (resilient && isRemoved(meta, uid)) {
+    return (
+      <Enter key="removed" className="grid gap-4">
+        <p role="status" className="rounded-2xl bg-pink-soft px-4 py-3 text-center font-semibold">The host removed you from this room.</p>
+        <button type="button" className={button("primary", "lg", "w-full")} onClick={leave}>Back</button>
+      </Enter>
+    );
+  }
+
   /* ---------- Playing ---------- */
   if (playing) {
     const me = pub.seats.findIndex((s) => s.uid === uid);
     const away = pub.seats.map((s, i) => (s.uid && awayUids.includes(s.uid) ? i : -1)).filter((i) => i >= 0);
-    const hostAway = !isHost && (!players[meta.host] || players[meta.host].online === false);
+    const hostAway = !isHost && hostOff;
     const room: Room<V, P, M, S> = {
       view: pub.view, secret, seats: pub.seats, me, away, over: pub.over, version: pub.version, isHost,
-      send: (m) => { void sendMove(conn, code, m); },
+      send: (m) => { if (queue.current) queue.current.send(m); else void sendMove(conn, code, m); },
       hostRun: isHost ? (fn) => hosts.get(code)?.run(fn) : null,
       local: (ms) => ms - conn.offset(),
       backToLobby: isHost ? backToLobby : null,
       leave,
+      remove: isHost && resilient ? (seat) => { const x = pub.seats[seat]; if (x?.uid) void banPlayer(conn, code, x.uid, x.name); } : null,
+      live,
     };
     return (
       <Enter key="online-play" className="grid gap-3">
@@ -274,19 +360,19 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
         )}
         {online && hostAway && !pub.over && (
           <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-sun-soft px-4 py-2 text-center text-sm font-bold">
-            <WifiOff size={16} aria-hidden="true" /> The host&apos;s phone dropped off or left. The game continues when it&apos;s back.
+            <WifiOff size={16} aria-hidden="true" /> {resilient ? "The host dropped off. Another player is taking over." : "The host's phone dropped off or left. The game continues when it's back."}
           </p>
         )}
-        {me < 0 && <p className="text-center text-sm text-muted">This game started without you. You&apos;re watching.</p>}
+        {me < 0 && <p className="text-center text-sm text-muted">{resilient ? "Getting your seat back…" : "This game started without you. You're watching."}</p>}
         {children(room)}
       </Enter>
     );
   }
 
   /* ---------- Lobby ---------- */
-  const hostGone = !players[meta.host];
+  const hostGone = !resilient && !players[meta.host];
   const removed = people.length > 0 && !players[uid];
-  const tooMany = seatCount > (target ?? game.maxSeats);
+  const tooMany = seatCount > roomSize(opts);
   const setOpts = isHost ? (patch: Partial<O>) => { void updateMeta(conn, code, Object.fromEntries(Object.entries(patch).map(([k, v]) => [`opts/${k}`, v]))); } : null;
 
   return (
@@ -296,7 +382,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
         <div>
           <div className="flex items-baseline justify-between">
             <p className="font-display text-lg font-bold">Players</p>
-            <p className="text-sm font-bold text-muted">{target ? `${seatCount} of ${target} joined` : game.minSeats === game.maxSeats ? `${seatCount} of ${game.maxSeats}` : `${seatCount} of up to ${Math.min(game.maxSeats, MAX_PEOPLE + game.maxBots)}`}</p>
+            <p className="text-sm font-bold text-muted">{target ? `${seatCount} of ${target} joined` : game.minSeats === game.maxSeats ? `${seatCount} of ${game.maxSeats}` : `${seatCount} of up to ${Math.min(roomSize(opts), MAX_PEOPLE + game.maxBots)}`}</p>
           </div>
           <ul className="mt-2 grid gap-2">
             {people.map(([u, p], i) => (
@@ -309,7 +395,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
                   : <span className="text-sm text-muted">Not ready</span>)}
                 {p.online === false && <WifiOff size={16} className="text-muted" aria-label="Offline" />}
                 {isHost && u !== uid && (
-                  <button type="button" aria-label={`Remove ${p.name}`} className={button("ghost", "sm", "!px-0 w-10")} onClick={() => { sfx.tap(); void removePlayer(conn, code, u); }}>
+                  <button type="button" aria-label={`Remove ${p.name}`} className={button("ghost", "sm", "!px-0 w-10")} onClick={() => { sfx.tap(); void (resilient ? banPlayer(conn, code, u, p.name) : removePlayer(conn, code, u)); }}>
                     <X size={16} aria-hidden="true" />
                   </button>
                 )}
@@ -370,7 +456,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
         </p>
       ) : isHost ? (
         <button type="button" className={button("primary", "xl", "w-full")} disabled={seatCount < game.minSeats || tooMany} onClick={startGame}>
-          {tooMany ? `Up to ${game.maxSeats} players` : seatCount < game.minSeats ? `Waiting for players (${game.minSeats} needed)` : `Start with ${seatCount}`}
+          {tooMany ? `Up to ${roomSize(opts)} players` : seatCount < game.minSeats ? `Waiting for players (${game.minSeats} needed)` : `Start with ${seatCount}`}
         </button>
       ) : (
         <p className="text-center font-semibold text-muted" role="status">Waiting for {players[meta.host]?.name ?? "the host"} to start…</p>

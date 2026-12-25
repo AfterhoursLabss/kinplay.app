@@ -44,4 +44,15 @@ export interface OnlineGame<S, M, O extends object = Record<string, never>, V = 
   shuffleSeats?: boolean;
   /** Keep taking moves and running timers after the game is over, for a "Play again" inside the room (Bingo). */
   rematch?: boolean;
+  /**
+   * The room survives its people: if the host drops off or leaves, the next player in joining order hosts;
+   * someone who lost their seat gets it back with the same name and code; removed players can't return; and
+   * moves wait in line, so none is lost when they are sent quickly. Needs `scribble`-style access in database.rules.json.
+   */
+  resilient?: boolean;
+  /**
+   * For games with a live drawing or similar stream that is too frequent for `move`: the one seat that may write
+   * to the room's `live` channel now (or null). A new `key` empties the channel.
+   */
+  stage?(s: S): { key: string; seat: number | null };
 }

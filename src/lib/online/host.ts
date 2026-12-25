@@ -3,7 +3,7 @@
  * timeouts, countdowns), and publishes the public view plus each person's private view.
  * The full state is saved to the host-only `secret` node so a reload picks the game up again.
  */
-import { clearIntent, readSecret, updateMeta, watchIntents, writePrivate, writePublic, writeSecret, type Conn } from "./rooms";
+import { clearIntent, readLiveKey, readSecret, setLive, updateMeta, watchIntents, writePrivate, writePublic, writeSecret, type Conn } from "./rooms";
 import type { Ctx, OnlineGame, Seat } from "./types";
 
 interface Saved<S> { s: S; seats: Seat[]; version: number }
@@ -13,6 +13,9 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
   private timers: ReturnType<typeof setTimeout>[] = [];
   private unsub: (() => void) | null = null;
   private away = new Set<number>();
+  private awayUids: string[] = [];
+  private sentStage: { key: string; by: string | null } | null = null;
+  private stopped = false;
   private sentPrivate = new Map<string, string>();
   private lastNonce = new Map<string, number>();
 
@@ -24,10 +27,16 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
   async resume(): Promise<boolean> {
     const saved = await readSecret<Saved<S>>(this.c, this.code);
     if (!saved) return false;
+    if (this.game.stage) {
+      const key = await readLiveKey(this.c, this.code);
+      if (key) this.sentStage = { key, by: null }; // keep what is already drawn
+    }
+    if (this.stopped) return false;
     this.st = saved;
+    this.away = this.awaySeats(saved.seats);
     this.listen();
-    await this.publish();
-    this.schedule();
+    await this.push();
+    if (!this.stopped) this.schedule();
     return true;
   }
 
@@ -40,6 +49,7 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
       ...names.slice(0, bots).map((name) => ({ uid: null, name })),
     ];
     if (this.game.shuffleSeats !== false) seats = shuffle(seats, this.rng);
+    this.away = this.awaySeats(seats);
     this.st = { s: this.game.start(seats, opts, this.ctx()), seats, version: 1 };
     this.sentPrivate.clear();
     await this.publish();
@@ -50,12 +60,23 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
 
   /** People whose phones dropped off (or who left) by uid. */
   setAway(uids: string[]) {
+    this.awayUids = uids;
     if (!this.st) return;
-    const set = new Set(uids);
-    const next = new Set(this.st.seats.map((x, i) => (x.uid && set.has(x.uid) ? i : -1)).filter((i) => i >= 0));
+    const next = this.awaySeats(this.st.seats);
     const changed = next.size !== this.away.size || [...next].some((i) => !this.away.has(i));
     this.away = next;
     if (changed) this.schedule();
+  }
+
+  private awaySeats = (seats: Seat[]) => new Set(seats.flatMap((x, i) => (x.uid && this.awayUids.includes(x.uid) ? [i] : [])));
+
+  /** Gives a seat to the same person on another phone. */
+  reseat(seat: number, uid: string) {
+    if (!this.st?.seats[seat] || this.st.seats.some((x) => x.uid === uid)) return;
+    this.st = { ...this.st, seats: this.st.seats.map((x, i) => (i === seat ? { ...x, uid } : x)), version: this.st.version + 1 };
+    this.away = this.awaySeats(this.st.seats);
+    void this.push();
+    this.schedule();
   }
 
   /** Lets the host's own buttons change the state (e.g. "Deal now"). */
@@ -65,6 +86,7 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
   }
 
   stop() {
+    this.stopped = true;
     this.clear();
     this.unsub?.();
     this.unsub = null;
@@ -92,7 +114,7 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
   private commit(next: S | null) {
     if (!next || !this.st || next === this.st.s) return;
     this.st = { ...this.st, s: next, version: this.st.version + 1 };
-    void this.publish();
+    void this.push();
     this.schedule();
   }
 
@@ -113,6 +135,9 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
     }
   }
 
+  /** Publishing fails when this phone lost its connection and another one took over as host. That is fine: theirs counts. */
+  private push = () => this.publish().catch((e) => { console.warn("online publish", e); });
+
   private async publish() {
     const st = this.st!;
     const writes: Promise<unknown>[] = [writeSecret(this.c, this.code, st)];
@@ -125,6 +150,14 @@ export class RoomHost<S, M, O extends object, V = unknown, P = unknown> {
         this.sentPrivate.set(seat.uid, v);
         writes.push(writePrivate(this.c, this.code, seat.uid, JSON.parse(v)));
       });
+    }
+    if (this.game.stage) {
+      const { key, seat } = this.game.stage(st.s);
+      const by = seat === null ? null : st.seats[seat].uid;
+      if (this.sentStage?.key !== key || this.sentStage.by !== by) {
+        writes.push(setLive(this.c, this.code, key, by, this.sentStage?.key !== key));
+        this.sentStage = { key, by };
+      }
     }
     await Promise.all(writes);
     await writePublic(this.c, this.code, { seats: st.seats, view: this.game.view(st.s), over: this.game.over(st.s), version: st.version });

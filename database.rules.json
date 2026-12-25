@@ -7,7 +7,7 @@
         ".validate": "$code.matches(/^[A-Z0-9]{4}$/)",
         "meta": {
           ".read": "auth != null",
-          ".write": "auth != null && (data.exists() ? data.child('host').val() === auth.uid : newData.child('host').val() === auth.uid)",
+          ".write": "auth != null && (data.exists() ? (data.child('host').val() === auth.uid || (data.child('game').val() === 'scribble' && newData.child('host').val() === auth.uid && root.child('rooms').child($code).child('players').child(auth.uid).exists() && root.child('rooms').child($code).child('players').child(data.child('host').val()).child('online').val() !== true)) : newData.child('host').val() === auth.uid)",
           ".validate": "newData.hasChildren(['host', 'game', 'status', 'bots', 'createdAt'])",
           "host": { ".validate": "newData.isString()" },
           "game": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{1,32}$/) && (!data.exists() || data.val() === newData.val())" },
@@ -22,7 +22,7 @@
         "players": {
           ".read": "auth != null",
           "$uid": {
-            ".write": "auth != null && (root.child('rooms').child($code).child('meta/host').val() === auth.uid ? !newData.exists() || auth.uid === $uid : auth.uid === $uid && (data.exists() || root.child('rooms').child($code).child('meta/status').val() === 'lobby'))",
+            ".write": "auth != null && (root.child('rooms').child($code).child('meta/host').val() === auth.uid ? !newData.exists() || auth.uid === $uid : auth.uid === $uid && !root.child('rooms').child($code).child('meta/opts').child('banned:' + $uid).exists() && (data.exists() || root.child('rooms').child($code).child('meta/status').val() === 'lobby' || root.child('rooms').child($code).child('meta/game').val() === 'scribble'))",
             ".validate": "newData.hasChildren(['name', 'joinedAt'])",
             "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
             "joinedAt": { ".validate": "newData.isNumber()" },
@@ -48,7 +48,18 @@
           ".read": "auth != null && root.child('rooms').child($code).child('meta/host').val() === auth.uid",
           ".write": "auth != null && root.child('rooms').child($code).child('meta/host').val() === auth.uid",
           "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
             ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('players').child($uid).exists()"
+          }
+        },
+        "live": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms').child($code).child('meta/host').val() === auth.uid",
+          "ops": {
+            "$op": {
+              ".write": "auth != null && !data.exists() && root.child('rooms').child($code).child('live/by').val() === auth.uid",
+              ".validate": "newData.isString() && newData.val().length <= 600"
+            }
           }
         }
       }

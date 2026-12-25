@@ -8,6 +8,7 @@
  *   private/<uid>   { v: JSON }                                    only that player reads, host writes
  *   secret          { v: JSON of the host's full state }           host only (lets the host reload)
  *   intents/<uid>   { n, m }                                       player writes their next move, host reads
+ *   live            { key, by, ops: { <seq>: string } }            everyone reads, host picks who (`by`) may add ops (Scribble's drawing)
  * State is stored as JSON strings because the database drops empty arrays and nulls.
  * Firebase SDK modules load on demand, so games that are never played online don't pay for them.
  */
@@ -111,17 +112,26 @@ export async function createRoom(c: Conn, game: string, name: string, opts: Meta
   throw new Error("Could not find a free room code.");
 }
 
-export type JoinError = "missing" | "other-game" | "started" | "full";
+export type JoinError = "missing" | "other-game" | "started" | "full" | "removed" | "name-taken";
 
 /** Adds this player to a room's lobby, or rejoins a room they are already in. `maxSeats` can depend on the lobby settings. */
-export async function joinRoom(c: Conn, code: string, game: string, name: string, maxSeats: number | ((opts: Meta["opts"]) => number)): Promise<JoinError | null> {
+export async function joinRoom(c: Conn, code: string, game: string, name: string, maxSeats: number | ((opts: Meta["opts"]) => number), resilient = false): Promise<JoinError | null> {
   const { sdk, db, uid } = c;
   const [metaSnap, playersSnap] = await Promise.all([sdk.get(sdk.ref(db, path(code, "meta"))), sdk.get(sdk.ref(db, path(code, "players")))]);
   const meta = metaSnap.val() as Meta | null;
   if (!meta) return "missing";
   if (meta.game !== game) return "other-game";
   const players = (playersSnap.val() ?? {}) as Record<string, Player>;
-  const already = !!players[uid];
+  let already = !!players[uid];
+  if (resilient) {
+    if (isRemoved(meta, uid, name)) return "removed";
+    if (Object.entries(players).some(([u, p]) => u !== uid && p.online !== false && sameName(p.name, name))) return "name-taken";
+    if (!already && meta.status !== "lobby") {
+      // Back into a running game: this phone's own seat, or (from another phone) the seat with this name. The host's phone hands it over.
+      const seats = unpack<Published>(await sdk.get(sdk.ref(db, path(code, "public"))))?.seats ?? [];
+      already = seats.some((x) => x.uid === uid || (!!x.uid && sameName(x.name, name) && players[x.uid]?.online !== true));
+    }
+  }
   if (!already && meta.status !== "lobby") return "started";
   const cap = typeof maxSeats === "function" ? maxSeats(meta.opts ?? {}) : maxSeats;
   if (!already && Object.keys(players).length + (meta.bots ?? 0) >= Math.min(cap, MAX_PEOPLE)) return "full";
@@ -129,6 +139,39 @@ export async function joinRoom(c: Conn, code: string, game: string, name: string
   await sdk.update(me, { name, joinedAt: players[uid]?.joinedAt ?? Date.now() + c.offset(), online: true });
   await sdk.onDisconnect(sdk.child(me, "online")).set(false);
   return null;
+}
+
+export const sameName = (a: string, b: string) => cleanName(a).toLowerCase() === cleanName(b).toLowerCase();
+
+/* Removed players (`resilient` games). Kept in the room's opts as `banned:<uid>` = their name; the database rules check the uid. */
+const banKey = (uid: string) => `banned:${uid}`;
+export const isRemoved = (meta: Meta | null, uid: string, name?: string) =>
+  Object.entries(meta?.opts ?? {}).some(([k, v]) => k === banKey(uid) || (name !== undefined && k.startsWith("banned:") && sameName(String(v), name)));
+/** Host only: removes a player for good. */
+export async function banPlayer(c: Conn, code: string, uid: string, name: string) {
+  await updateMeta(c, code, { [`opts/${banKey(uid)}`]: name });
+  await removePlayer(c, code, uid);
+}
+
+/** Shows this player as online again whenever the connection comes back (a drop marks them offline on the server). */
+export function keepOnline(c: Conn, code: string) {
+  const { sdk, db, uid } = c;
+  const me = sdk.ref(db, path(code, "players", uid));
+  return sdk.onValue(sdk.ref(db, ".info/connected"), (s) => {
+    if (s.val() !== true) return;
+    void (async () => {
+      if (!(await sdk.get(me)).exists()) return;
+      await sdk.onDisconnect(sdk.child(me, "online")).set(false);
+      await sdk.set(sdk.child(me, "online"), true);
+    })().catch(() => {});
+  });
+}
+
+/** Takes over a room whose host is gone. The database only allows it while the old host is offline or has left. */
+export async function claimHost(c: Conn, code: string, from: string): Promise<boolean> {
+  const { sdk, db, uid } = c;
+  const res = await sdk.runTransaction(sdk.ref(db, path(code, "meta", "host")), (cur) => (cur === null || cur === from ? uid : undefined), { applyLocally: false });
+  return res.committed;
 }
 
 /** The game a room code belongs to, so a code typed into the wrong game can point to the right one. */
@@ -163,6 +206,35 @@ export function watchRoom<V, P>(c: Conn, code: string, on: {
 let nonce = 0;
 export const sendMove = (c: Conn, code: string, m: unknown) => c.sdk.set(c.sdk.ref(c.db, path(code, "intents", c.uid)), { n: ++nonce + Math.random(), m });
 
+/** Sends moves one at a time, each after the host has taken the one before, so quick moves can't overwrite each other. */
+export function moveQueue(c: Conn, code: string) {
+  const waiting: unknown[] = [];
+  let free = false;
+  const pump = () => {
+    if (!free || !waiting.length) return;
+    free = false;
+    void sendMove(c, code, waiting.shift()).catch(() => {});
+  };
+  const off = c.sdk.onValue(c.sdk.ref(c.db, path(code, "intents", c.uid)), (s) => { free = !s.exists(); pump(); });
+  return { send: (m: unknown) => { waiting.push(m); pump(); }, stop: off };
+}
+
+/* The live channel: one player at a time adds small text ops, everyone reads them (Scribble's drawing). */
+export interface Live { key: string; ops: string[] }
+interface LiveNode { key?: string; by?: string; ops?: Record<string, string> }
+export const watchLive = (c: Conn, code: string, on: (l: Live) => void) =>
+  c.sdk.onValue(c.sdk.ref(c.db, path(code, "live")), (s) => {
+    const v = (s.val() ?? {}) as LiveNode;
+    on({ key: v.key ?? "", ops: Object.keys(v.ops ?? {}).sort().map((k) => v.ops![k]) });
+  });
+export const pushLive = (c: Conn, code: string, seq: number, op: string) => c.sdk.set(c.sdk.ref(c.db, path(code, "live", "ops", `s${String(seq).padStart(6, "0")}`)), op);
+/** Host only: says who may write (nobody if null). `fresh` also empties the channel for a new key. */
+export const setLive = (c: Conn, code: string, key: string, by: string | null, fresh: boolean) => {
+  const node = c.sdk.ref(c.db, path(code, "live"));
+  return fresh ? c.sdk.set(node, { key, by }) : c.sdk.update(node, { by });
+};
+export const readLiveKey = async (c: Conn, code: string) => (await c.sdk.get(c.sdk.ref(c.db, path(code, "live", "key")))).val() as string | null;
+
 /* Host-only writes and reads. */
 export const writePublic = (c: Conn, code: string, s: Published) => c.sdk.set(c.sdk.ref(c.db, path(code, "public")), pack(s));
 export const writePrivate = (c: Conn, code: string, uid: string, v: unknown) => c.sdk.set(c.sdk.ref(c.db, path(code, "private", uid)), pack(v));
@@ -192,4 +264,4 @@ export const clearReady = (c: Conn, code: string, uids: string[]) =>
 export const readyUids = (meta: Meta | null) => Object.keys(meta?.opts ?? {}).filter((k) => k.startsWith("ready:")).map((k) => k.slice(6));
 /** Ends the game and returns everyone to the lobby. */
 export const clearGame = (c: Conn, code: string) =>
-  c.sdk.update(c.sdk.ref(c.db, path(code)), { public: null, private: null, secret: null, intents: null, "meta/status": "lobby" });
+  c.sdk.update(c.sdk.ref(c.db, path(code)), { public: null, private: null, secret: null, intents: null, live: null, "meta/status": "lobby" });
