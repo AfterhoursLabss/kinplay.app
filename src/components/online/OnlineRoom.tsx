@@ -262,7 +262,16 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
     hosts.set(code, h);
     ended.current = false;
     h.setAway(awayUids);
-    await h.start(people.map(([u, p]) => ({ uid: u, name: p.name })), bots, botNames, { ...opts, ...startOpts?.() });
+    setError("");
+    try {
+      await h.start(people.map(([u, p]) => ({ uid: u, name: p.name })), bots, botNames, { ...opts, ...startOpts?.() });
+    } catch (e) {
+      // Permission denied here means the published database rules are older than this version (docs/online-play.md).
+      console.warn("online start", e);
+      stopHost(code);
+      setError("Couldn't start the game: the game server refused it. Please try again later.");
+      return;
+    }
     h.setAway(awayUids);
     if (readyUp) await clearReady(conn, code, readyUids(meta));
   }
@@ -461,6 +470,7 @@ export default function OnlineRoom<S, M, O extends object, V, P>({
       ) : (
         <p className="text-center font-semibold text-muted" role="status">Waiting for {players[meta.host]?.name ?? "the host"} to start…</p>
       )}
+      {error && <p role="alert" className="rounded-2xl bg-pink-soft px-4 py-3 text-center font-semibold">{error}</p>}
       <button type="button" className={button("ghost", "md", "w-full")} onClick={leave}><LogOut size={18} aria-hidden="true" /> Leave room</button>
     </Enter>
   );
