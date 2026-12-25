@@ -21,7 +21,7 @@ src/ ── npm run build ──► out/ ─┬─► android/   Capacitor: Andr
 
 ## Rules
 
-- **Offline first.** A game may only need the internet for its "Play online with friends" mode. Never fetch content, fonts or scripts at runtime.
+- **Offline first.** A game may only need the internet for its "Play online with friends" mode. The exception is Scribble, which is only played online; without a network its start screen says so and turns the buttons off. Never fetch content, fonts or scripts at runtime.
 - **Move between pages with `Link` or `router.push`,** never a plain `<a href="/play/…">`. A full page load is slower and takes a detour in the phone apps.
 - **Links for other people** go through `publicUrl()`. The app's own address means nothing on another phone. Without `NEXT_PUBLIC_SITE_URL` the build doesn't know the website, so game share buttons are hidden and invites carry only the room code.
 - **Keep clear of the notch.** Anything pinned to a screen edge uses `--safe-top` / `--safe-bottom` from `globals.css`.

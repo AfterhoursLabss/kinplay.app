@@ -11,7 +11,7 @@ Every screen, including every game, uses this system. Do not introduce off-theme
 
 ## Colour tokens
 
-Defined in `src/app/globals.css`. Use the Tailwind names, never raw hex (exception: SVG artwork, which keeps fixed pastel fills in both themes).
+Defined in `src/app/globals.css`. Use the Tailwind names, never raw hex (exceptions: SVG artwork, which keeps fixed pastel fills in both themes, and the paper and 12 pens of Scribble drawings in `games/scribble/palette.ts`, which must look the same for every player).
 
 ### Brand fills (same in both themes)
 
@@ -159,7 +159,7 @@ Every button has a solid "edge" beneath its face and sinks into it when pressed,
 
 Games should feel like Duolingo: chunky, bright, instant, and rewarding.
 
-- **Layout:** the shell pins a compact header (back, title, sound, theme) to the top; on desktop it spans the page (up to `max-w-6xl`) so the controls sit at the edges. The game is centred in the remaining space, in a `max-w-lg` column on phones that grows to `max-w-2xl` from `md`. Board and table games pass `wide` for a `max-w-3xl` column; a board game with a side panel on laptops (Ludo, Bingo, Dots and Boxes, UNO, Hangman, Sudoku, Block Puzzle, Maze Paint) passes `wide="xl"`, which widens to `max-w-5xl` from `lg`. Games that fill the screen (Fast Fingers, Slice the Fruit) pass `stretch`.
+- **Layout:** the shell pins a compact header (back, title, sound, theme) to the top; on desktop it spans the page (up to `max-w-6xl`) so the controls sit at the edges. The game is centred in the remaining space, in a `max-w-lg` column on phones that grows to `max-w-2xl` from `md`. Board and table games pass `wide` for a `max-w-3xl` column; a board game with a side panel on laptops (Ludo, Bingo, Dots and Boxes, UNO, Scribble, Hangman, Sudoku, Block Puzzle, Maze Paint) passes `wide="xl"`, which widens to `max-w-5xl` from `lg`. Games that fill the screen (Fast Fingers, Slice the Fruit) pass `stretch`.
 - **One idea per screen.** Big type, one primary action full-width at the bottom of the content.
 - **Progress:** show a `ProgressBar` for anything with steps (questions, pairs, players).
 - **Feedback:** answers get an immediate colour change plus a bottom `FeedbackSheet` (mint = correct, pink = wrong) with a Continue button. Wrong answers shake, correct ones pop.

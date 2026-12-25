@@ -53,7 +53,7 @@ The Firebase web config is in `src/lib/firebase.ts` with the current values as d
 
 Per-game parameters:
 
-Online games (any game, sent only by the host's phone) send `game_start` with `mode: "online"`, `players` (people) and `bots`, and `game_end` with the same three. "Play again" inside the room (Bingo, Dots and Boxes, Chain Reaction, UNO) also sends `replay: true`. The per-game parameters below are for play on one device.
+Online games (any game, sent only by the host's phone) send `game_start` with `mode: "online"`, `players` (people) and `bots`, and `game_end` with the same three. "Play again" inside the room (Bingo, Dots and Boxes, Chain Reaction, UNO, Scribble) also sends `replay: true`. The per-game parameters below are for play on one device.
 
 | Game | `game_start` | `game_end` |
 | --- | --- | --- |

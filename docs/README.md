@@ -28,6 +28,7 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | Dots and Boxes | `/play/dots-and-boxes` | 1 vs a bot, 2–6 on one phone, or 2–6 online | [games/dots-and-boxes.md](games/dots-and-boxes.md) |
 | Chain Reaction | `/play/chain-reaction` | 1 vs a bot, 2–8 on one phone, or 2–8 online | [games/chain-reaction.md](games/chain-reaction.md) |
 | UNO | `/play/uno` | 1 vs three bots, or 2–10 online | [games/uno.md](games/uno.md) |
+| Scribble | `/play/scribble` | 2–10 online | [games/scribble.md](games/scribble.md) |
 | Hangman | `/play/hangman` | 1 | [games/hangman.md](games/hangman.md) |
 | Sudoku | `/play/sudoku` | 1 | [games/sudoku.md](games/sudoku.md) |
 | Block Puzzle | `/play/block-puzzle` | 1 | [games/block-puzzle.md](games/block-puzzle.md) |
@@ -41,4 +42,4 @@ Start here. Keep these files in sync with the code: every change updates the doc
 | Page Wars | `/play/page-wars` | 1 vs computer, 2 on one phone, or 2 online | [games/page-wars.md](games/page-wars.md) |
 | Poker | `/play/poker` | 1 vs 1–7 computer players, or 2–8 online (friends + optional computer players) | [games/poker.md](games/poker.md) |
 
-Catalogue entries marked `soon` in `src/data/games.ts` (Doodle Dash, Word Nest, Bluff Café, Pixel Picnic) are teasers with no playable game yet, so they have no doc.
+Catalogue entries marked `soon` in `src/data/games.ts` (Word Nest, Bluff Café, Pixel Picnic) are teasers with no playable game yet, so they have no doc.

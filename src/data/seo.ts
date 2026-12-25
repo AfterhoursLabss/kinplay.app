@@ -275,6 +275,35 @@ export const gameSeo: Record<string, GameSeo> = {
     related: ["dots-and-boxes", "ludo", "four-in-a-row"],
   },
 
+  scribble: {
+    title: "Scribble: Free Online Draw and Guess Game",
+    description: "Play Scribble free online: one player draws a word and 2 to 10 friends race to guess it. Make a room, share the code and draw on any device.",
+    aka: ["Draw and guess", "Drawing guessing game", "Doodle guessing game"],
+    keywords: ["draw and guess game", "drawing game with friends", "online drawing game", "guess the drawing", "multiplayer drawing game", "scribble game online", "private room drawing game"],
+    intro:
+      "Scribble is a free draw and guess game for 2 to 10 friends, each on their own phone, tablet or laptop. One player picks a word out of five and has 80 seconds to draw it. Everyone else types guesses, and the faster you get it, the more points you earn. There are no blanks and no letter hints: the only help is being told when you are one letter off. Rooms are private and open only with a code, and you can add your own words, such as family jokes and places you all know.",
+    howTo: [
+      "Type your name and create a room, or join a friend's room with its code.",
+      "The host picks the number of players and 2 to 8 rounds, adds their own words if they like, and taps Start.",
+      "On your turn, pick one of five words within 15 seconds and draw it. No letters or numbers!",
+      "When someone else draws, type as many guesses as you like. Wrong guesses cost nothing.",
+      "Everyone draws once per round. The highest total at the end wins.",
+    ],
+    tips: [
+      "Draw the big shape first. A quick outline beats a perfect detail.",
+      "Use Fill for skies, grass and water. It is much faster than colouring in.",
+      "Guess early and often, because speed is worth up to 50 extra points.",
+    ],
+    faq: [
+      { q: "How many people can play?", a: "2 to 10 friends in one private room, each on their own device. There are no computer players." },
+      { q: "How are points given?", a: "A correct guess earns 50 to 100 points depending on the time left. The drawer earns 20 points for each player who guesses the word." },
+      { q: "Can I add my own words?", a: "Yes. The host can type words before the game starts. They are mixed in with the built-in ones, and other players don't see the list." },
+      { q: "What if I lose my connection?", a: "Join again with the same name and room code. You keep your score. If the host drops off, another player becomes the host and the game goes on." },
+      { q: "Is it suitable for children?", a: "The built-in words are all child friendly, a filter blocks common bad words, rooms are private, and the host can remove a player." },
+    ],
+    related: ["imposter", "hangman", "uno"],
+  },
+
   hangman: {
     title: "Hangman Online: Free Word Guessing Game",
     description: "Play Hangman free online. Guess the hidden word letter by letter in 16 categories and three levels. Child friendly, no timer and no sign-up.",
