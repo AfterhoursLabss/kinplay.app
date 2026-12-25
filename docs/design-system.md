@@ -151,7 +151,7 @@ Every button has a solid "edge" beneath its face and sinks into it when pressed,
 
 ## Form controls
 
-- **Dropdowns:** use `components/game/Select.tsx`. It hides the native arrow (`appearance-none`) and draws a Lucide chevron inset 16px from the edge. Do not use a bare `<select>`.
+- **Dropdowns:** use `components/game/Select.tsx`. Pass `options` as `{ value, label }`. It opens our own list (arrow keys, Escape and tapping outside work; it opens upwards when there is little room below) instead of the phone's or browser's picker. Never use a native `<select>`.
 - **Small option sets** (lives, board size, questions each): use `Segmented` chips instead of a dropdown.
 - Toggles use `role="switch"`.
 

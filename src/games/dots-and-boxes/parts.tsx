@@ -31,9 +31,7 @@ export function Tag({ colour, label, size = 32 }: { colour: Colour; label: strin
 
 export function SizeSelect({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
-    <Select label="Board size" value={value} onChange={(v) => onChange(Number(v))}>
-      {SIZES.map((n) => <option key={n} value={n}>{n} by {n} dots, {boxCount(n)} squares</option>)}
-    </Select>
+    <Select label="Board size" value={value} onChange={onChange} options={SIZES.map((n) => ({ value: n, label: `${n} by ${n} dots, ${boxCount(n)} squares` }))} />
   );
 }
 

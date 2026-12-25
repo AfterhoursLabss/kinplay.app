@@ -19,9 +19,7 @@ export default function PlayOnline({ initialCode, onExit }: { initialCode: strin
       blurb="3 to 12 players, each on their own phone. Everyone sees their secret word, types one clue in turn, then votes for the imposter."
       settings={(opts, set) => set ? (
         <>
-          <Select label="Category" value={opts.category} onChange={(v) => set({ category: v })}>
-            {[ALL_CATEGORIES, ...wordCategories.map((c) => c.name)].map((c) => <option key={c}>{c}</option>)}
-          </Select>
+          <Select label="Category" value={opts.category} onChange={(v) => set({ category: v })} options={[ALL_CATEGORIES, ...wordCategories.map((c) => c.name)].map((c) => ({ value: c, label: c }))} />
           <Segmented label="Difficulty" options={LEVELS} value={(LEVELS as readonly string[]).includes(opts.level) ? opts.level : "Easy"} onChange={(v: Level) => set({ level: v })} />
           <Segmented label="Imposters" options={[1, 2, 3, 4, 5] as const} value={([1, 2, 3, 4, 5] as number[]).includes(opts.imposters) ? (opts.imposters as 1) : 1} onChange={(v) => set({ imposters: v })} />
           <p className="-mt-3 text-sm text-muted">Capped at fewer than half the players.</p>

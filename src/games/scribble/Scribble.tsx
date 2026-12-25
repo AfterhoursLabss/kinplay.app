@@ -49,12 +49,8 @@ export default function Scribble() {
           return (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <Select label="Room for" value={players} onChange={(v) => set({ players: Number(v) })}>
-                  {range(MIN_PLAYERS, MAX_PLAYERS).map((n) => <option key={n} value={n}>{n} players</option>)}
-                </Select>
-                <Select label="Rounds" value={rounds} onChange={(v) => set({ rounds: Number(v) })}>
-                  {range(MIN_ROUNDS, MAX_ROUNDS).map((n) => <option key={n} value={n}>{n} rounds</option>)}
-                </Select>
+                <Select label="Room for" value={players} onChange={(v) => set({ players: v })} options={range(MIN_PLAYERS, MAX_PLAYERS).map((n) => ({ value: n, label: `${n} players` }))} />
+                <Select label="Rounds" value={rounds} onChange={(v) => set({ rounds: v })} options={range(MIN_ROUNDS, MAX_ROUNDS).map((n) => ({ value: n, label: `${n} rounds` }))} />
               </div>
               <label className="grid gap-2">
                 <span className="font-display text-lg font-bold">Your own words <span className="font-sans text-sm font-semibold text-muted">(optional)</span></span>

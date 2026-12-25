@@ -133,9 +133,7 @@ export default function Imposter() {
         </div>
         <div className={`${panel} grid gap-6`}>
           <PlayerSetup names={names} onChange={setNames} min={3} max={12} />
-          <Select label="Category" value={category} onChange={setCategory}>
-            {[ALL_CATEGORIES, ...wordCategories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => <option key={c}>{c}</option>)}
-          </Select>
+          <Select label="Category" value={category} onChange={setCategory} options={[ALL_CATEGORIES, ...wordCategories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => ({ value: c, label: c }))} />
           {isCustom ? (
             <CustomPairs pairs={customPairs} onChange={setCustomPairs} />
           ) : (

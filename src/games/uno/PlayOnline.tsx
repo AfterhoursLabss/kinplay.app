@@ -24,9 +24,7 @@ export default function PlayOnline({ initialCode, onExit }: { initialCode: strin
         settings={(opts, set) => {
           const players = Number(opts.players) || 4;
           return set ? (
-            <Select label="Room size" value={players} onChange={(v) => set({ players: Number(v) })}>
-              {SIZES.map((n) => <option key={n} value={n}>{n} players, {decks(n)}</option>)}
-            </Select>
+            <Select label="Room size" value={players} onChange={(v) => set({ players: v })} options={SIZES.map((n) => ({ value: n, label: `${n} players, ${decks(n)}` }))} />
           ) : <p className="text-sm"><span className="font-semibold">Room size:</span> {players} players, {decks(players)}</p>;
         }}
       >
