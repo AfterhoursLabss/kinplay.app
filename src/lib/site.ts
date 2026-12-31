@@ -25,7 +25,7 @@ export const SITE = {
 } as const;
 
 /** Date the content last changed materially; used as `lastModified` in the sitemap. Bump it when copy or games change. */
-export const CONTENT_UPDATED = new Date("2026-09-21");
+export const CONTENT_UPDATED = new Date("2026-12-31");
 
 /**
  * Optional search-engine verification tokens and social profiles, set through env vars (see .env.example).

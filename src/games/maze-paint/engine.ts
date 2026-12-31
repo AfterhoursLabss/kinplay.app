@@ -11,57 +11,66 @@ export function mazeOf(level: number): Maze {
   const [picture, solution] = LEVEL_DATA[level - 1].split(" "), cells = [...picture.replaceAll("/", "")];
   return { size: picture.indexOf("/"), walls: cells.map((c) => c === "#"), start: cells.indexOf("o"), open: cells.filter((c) => c !== "#").length, solution };
 }
-/** The fewest moves the level solver found. */
-export const bestMoves = (level: number) => LEVEL_DATA[level - 1].split(" ")[1].length;
-
 export const hasStars = (level: number) => level > 40;
-/** Most moves allowed, or null for no limit. Worked out in tenths so 1.2 × 30 is exactly 36. */
-export function moveLimit(level: number): number | null {
-  const tenths = level > 80 ? 12 : level > 60 ? 15 : 0;
-  return tenths ? Math.ceil((bestMoves(level) * tenths) / 10) : null;
-}
-export function starsFor(level: number, moves: number): 0 | 1 | 2 | 3 {
+/** Most undos allowed, or null for no limit. */
+export const undoLimit = (level: number): number | null => (level > 80 ? 10 : level > 60 ? 20 : null);
+/** Undos that still earn 2 stars. */
+export const TWO_STAR_UNDOS = 5;
+export function starsFor(level: number, undos: number): 0 | 1 | 2 | 3 {
   if (!hasStars(level)) return 0;
-  const best = bestMoves(level);
-  return moves <= best ? 3 : moves * 10 <= best * 13 ? 2 : 1;
+  return undos === 0 ? 3 : undos <= TWO_STAR_UNDOS ? 2 : 1;
 }
 
 export interface Play {
   level: number;
-  ball: number;
-  painted: boolean[];
-  moves: number;
-  /** The squares of the last roll in order, starting where the ball was. */
-  roll: number[];
+  /** The painted tiles in order. The ball is on the last one. No tile is ever in it twice. */
+  path: number[];
+  undos: number;
   phase: "play" | "done" | "out";
 }
 
-export function startLevel(level: number): Play {
-  const m = mazeOf(level);
-  return { level, ball: m.start, painted: m.walls.map((_, i) => i === m.start), moves: 0, roll: [m.start], phase: "play" };
+export const startLevel = (level: number): Play => ({ level, path: [mazeOf(level).start], undos: 0, phase: "play" });
+export const ballOf = (p: Play) => p.path[p.path.length - 1];
+
+/** The tile beside `at` in a direction, or null if a wall or the edge is there. */
+function beside(m: Maze, at: number, dir: Dir): number | null {
+  const [dr, dc] = STEP[dir], r = Math.floor(at / m.size) + dr, c = (at % m.size) + dc, to = r * m.size + c;
+  return r < 0 || c < 0 || r >= m.size || c >= m.size || m.walls[to] ? null : to;
+}
+/** How many ways the line could go on from the tile at `i`, when it was that long. */
+function waysOn(path: number[], i: number, m: Maze): number {
+  const before = new Set(path.slice(0, i + 1));
+  return (["U", "D", "L", "R"] as const).filter((d) => { const to = beside(m, path[i], d); return to !== null && !before.has(to); }).length;
+}
+/** No unpainted tile beside the ball. */
+export const isStuck = (p: Play, m: Maze) => p.phase === "play" && waysOn(p.path, p.path.length - 1, m) === 0;
+
+/** Paints the next tile. One step is one tile. Returns the same state if a wall or a painted tile is in the way. */
+export function step(p: Play, m: Maze, dir: Dir): Play {
+  if (p.phase !== "play") return p;
+  const to = beside(m, ballOf(p), dir);
+  if (to === null || p.path.includes(to)) return p;
+  const next: Play = { ...p, path: [...p.path, to] };
+  if (next.path.length === m.open) return { ...next, phase: "done" };
+  const limit = undoLimit(p.level);
+  return limit !== null && next.undos >= limit && isStuck(next, m) ? { ...next, phase: "out" } : next;
 }
 
-/** Rolls the ball until a wall stops it, painting as it goes. Returns the same state if it can't move. */
-export function move(p: Play, m: Maze, dir: Dir): Play {
-  if (p.phase !== "play") return p;
-  const [dr, dc] = STEP[dir], roll = [p.ball];
-  let r = Math.floor(p.ball / m.size), c = p.ball % m.size;
-  const free = (r: number, c: number) => r >= 0 && c >= 0 && r < m.size && c < m.size && !m.walls[r * m.size + c];
-  while (free(r + dr, c + dc)) { r += dr; c += dc; roll.push(r * m.size + c); }
-  if (roll.length === 1) return p;
-  const painted = [...p.painted];
-  for (const i of roll) painted[i] = true;
-  const moves = p.moves + 1, limit = moveLimit(p.level);
-  const done = painted.filter(Boolean).length === m.open;
-  return { ...p, ball: roll.at(-1)!, painted, moves, roll, phase: done ? "done" : limit !== null && moves >= limit ? "out" : "play" };
+/** Takes the line back to the last tile where it could have gone another way, or to the start. */
+export function undo(p: Play, m: Maze): Play {
+  const limit = undoLimit(p.level);
+  if (p.phase !== "play" || p.path.length < 2 || (limit !== null && p.undos >= limit)) return p;
+  let i = p.path.length - 2;
+  while (i > 0 && waysOn(p.path, i, m) < 2) i--;
+  return { ...p, path: p.path.slice(0, i + 1), undos: p.undos + 1 };
 }
 
 /** What is kept on the device: the highest open level, and the best stars for each level that has them. */
 export interface Progress { unlocked: number; stars: Record<string, number> }
 export const NEW_PROGRESS: Progress = { unlocked: 1, stars: {} };
 
-export function complete(p: Progress, level: number, moves: number): Progress {
-  const stars = Math.max(p.stars[level] ?? 0, starsFor(level, moves));
+export function complete(p: Progress, level: number, undos: number): Progress {
+  const stars = Math.max(p.stars[level] ?? 0, starsFor(level, undos));
   // One past the last level means all of them are finished.
   return { unlocked: Math.max(p.unlocked, level + 1), stars: stars ? { ...p.stars, [level]: stars } : p.stars };
 }

@@ -1,20 +1,23 @@
 /** Maze Paint rules and all 100 levels. Run with `npm test`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LEVEL_COUNT, NEW_PROGRESS, bestMoves, checkProgress, complete, hasStars, mazeOf, move, moveLimit, startLevel, starsFor, type Dir, type Play } from "./engine";
+import { LEVEL_COUNT, NEW_PROGRESS, ballOf, checkProgress, complete, hasStars, isStuck, mazeOf, startLevel, starsFor, step, undo, undoLimit, type Dir, type Maze, type Play } from "./engine";
 
-const DIRS: Dir[] = ["U", "D", "L", "R"];
+const DIRS: Dir[] = ["U", "D", "L", "R"], BACK: Record<Dir, Dir> = { U: "D", D: "U", L: "R", R: "L" };
 const levels = Array.from({ length: LEVEL_COUNT }, (_, i) => i + 1);
 const sizeOf = (l: number) => 6 + 2 * Math.floor((l - 1) / 20);
+/** A 3 by 3 maze with no walls, starting in the top left corner. */
+const OPEN: Maze = { size: 3, walls: Array(9).fill(false), start: 0, open: 9, solution: "RRDDLLUR" };
+const onOpen = (level = 1): Play => ({ ...startLevel(level), path: [0] });
+const draw = (p: Play, m: Maze, dirs: string) => [...dirs].reduce((q, d) => step(q, m, d as Dir), p);
 
-test("100 levels with the right sizes, ordered by moves within each group", () => {
+test("100 levels with the right sizes", () => {
   assert.equal(LEVEL_COUNT, 100);
   for (const l of levels) {
     const m = mazeOf(l);
     assert.equal(m.size, sizeOf(l));
     assert.equal(m.walls.length, m.size ** 2);
     assert.ok(m.start >= 0 && !m.walls[m.start]);
-    if ((l - 1) % 20) assert.ok(bestMoves(l) >= bestMoves(l - 1), `level ${l}`);
   }
 });
 
@@ -29,67 +32,70 @@ test("no layout is repeated, not even turned or mirrored", () => {
   }
 });
 
-test("the stored solution paints every level, within the move limit", () => {
+test("every level can be painted in one line, one tile per step, no tile twice", () => {
   for (const l of levels) {
     const m = mazeOf(l);
     let p = startLevel(l);
-    for (const [i, d] of [...m.solution].entries()) {
+    for (const d of m.solution) {
       assert.equal(p.phase, "play");
-      const n = move(p, m, d as Dir);
-      assert.equal(n.moves, i + 1, `level ${l}: every solution move moves the ball`);
+      const n = step(p, m, d as Dir);
+      assert.equal(n.path.length, p.path.length + 1, `level ${l}: a step paints exactly one tile`);
       p = n;
     }
     assert.equal(p.phase, "done", `level ${l}`);
-    assert.ok(p.painted.every((x, i) => x !== m.walls[i]));
+    assert.equal(new Set(p.path).size, m.open);
+    assert.ok(p.path.every((i) => !m.walls[i]));
   }
 });
 
-test("the ball can never get stuck: every stop can reach every other", () => {
+test("the line can't go back over itself, through a wall or off the edge", () => {
   for (const l of levels) {
-    const m = mazeOf(l), stop = (ball: number, d: Dir) => move({ ...startLevel(l), ball }, m, d).ball;
-    const reach = (from: number) => { const s = new Set([from]); for (const b of s) DIRS.forEach((d) => s.add(stop(b, d))); return s; };
-    const all = reach(m.start);
-    for (const b of all) assert.ok(reach(b).has(m.start), `level ${l}`);
-  }
-});
-
-test("the ball rolls to the wall, paints, and a blocked swipe is free", () => {
-  const m = mazeOf(1);
-  for (const d of DIRS) {
-    const p = move(startLevel(1), m, d);
-    if (p.roll.length === 1) { assert.equal(p.moves, 0); continue; }
-    assert.equal(p.moves, 1);
-    assert.ok(p.roll.every((i) => p.painted[i] && !m.walls[i]));
-    assert.equal(move(p, m, d), p, "already against the wall");
-  }
-});
-
-test("limits and stars follow the spec", () => {
-  for (const l of levels) {
-    const best = bestMoves(l), limit = moveLimit(l);
-    assert.equal(limit, l <= 60 ? null : Math.ceil(Number((best * (l <= 80 ? 1.5 : 1.2)).toFixed(6))));
-    assert.equal(hasStars(l), l > 40);
-    assert.equal(starsFor(l, best), l > 40 ? 3 : 0);
-    if (l > 40) {
-      assert.equal(starsFor(l, best + 1), best + 1 <= best * 1.3 + 1e-9 ? 2 : 1);
-      assert.equal(starsFor(l, best * 2), 1);
+    const m = mazeOf(l);
+    let p = startLevel(l);
+    for (const d of [...m.solution].slice(0, -1) as Dir[]) {
+      p = step(p, m, d);
+      assert.equal(step(p, m, BACK[d]), p, `level ${l}`);
+      for (const e of DIRS) { const n = step(p, m, e); assert.equal(new Set(n.path).size, n.path.length); }
     }
   }
+  const p = onOpen();
+  assert.equal(step(p, OPEN, "U"), p);
+  assert.equal(step(p, OPEN, "L"), p);
+  const loop = draw(p, OPEN, "RDL");
+  assert.equal(step(loop, OPEN, "U"), loop, "the start tile is painted too");
 });
 
-test("running out of moves ends the try, but the last allowed move may still win", () => {
-  const l = 100, m = mazeOf(l), limit = moveLimit(l)!;
-  let p: Play = startLevel(l);
-  const back = { U: "D", D: "U", L: "R", R: "L" } as const;
-  const d = m.solution[0] as Dir;
-  p = move(p, m, d);
-  for (let i = 0; p.phase === "play" && i < 500; i++) p = move(p, m, i % 2 ? d : back[d]);
-  assert.deepEqual([p.phase, p.moves], ["out", limit]);
-  assert.equal(move(p, m, d), p);
-  const last = m.solution.at(-1) as Dir;
-  let q = startLevel(l);
-  for (const x of m.solution.slice(0, -1)) q = move(q, m, x as Dir);
-  assert.equal(move({ ...q, moves: limit - 1 }, m, last).phase, "done");
+test("undo goes back to the last tile with another way on", () => {
+  const start = onOpen();
+  assert.equal(undo(start, OPEN), start);
+  // Round the edge to the middle of the left side: the last fork was the middle of the bottom row.
+  const p = draw(start, OPEN, "RRDDLL"), u = undo(p, OPEN);
+  assert.equal(ballOf(u), 7);
+  assert.equal(u.undos, 1);
+  assert.deepEqual(u.path, p.path.slice(0, -1));
+  // One undo skips tiles where there was only one way on.
+  const forced = draw(start, OPEN, "DDRUUR");
+  assert.equal(isStuck(forced, OPEN), false);
+  assert.equal(ballOf(undo(forced, OPEN)), 4);
+  assert.equal(isStuck(draw(start, OPEN, "RDDLU"), OPEN), true, "the right column can't be reached any more");
+  assert.equal(isStuck(draw(start, OPEN, "RRDLLDRR"), OPEN), false, "finished, not stuck");
+});
+
+test("undo limits, stars and running out", () => {
+  for (const l of levels) {
+    assert.equal(undoLimit(l), l <= 60 ? null : l <= 80 ? 20 : 10);
+    assert.equal(hasStars(l), l > 40);
+    assert.deepEqual([0, 1, 5, 6].map((u) => starsFor(l, u)), l > 40 ? [3, 2, 2, 1] : [0, 0, 0, 0]);
+  }
+  // DRRUL ends in the top middle with the bottom row unpainted.
+  const dead = "DRRUL", used = { ...onOpen(81), undos: 10 };
+  assert.equal(draw(used, OPEN, dead).phase, "out");
+  assert.equal(draw({ ...used, undos: 9 }, OPEN, dead).phase, "play");
+  assert.ok(isStuck(draw({ ...used, undos: 9 }, OPEN, dead), OPEN));
+  assert.equal(draw({ ...used, level: 1 }, OPEN, dead).phase, "play", "no limit, so never out");
+  const p = draw(used, OPEN, "R");
+  assert.equal(undo(p, OPEN), p, "no undos left");
+  assert.equal(draw(used, OPEN, OPEN.solution).phase, "done", "the last tile still wins");
 });
 
 test("progress unlocks one level at a time and keeps the best stars", () => {
@@ -97,9 +103,9 @@ test("progress unlocks one level at a time and keeps the best stars", () => {
   assert.deepEqual(p, { unlocked: 2, stars: {} });
   p = complete({ unlocked: 50, stars: {} }, 41, 99);
   assert.deepEqual(p, { unlocked: 50, stars: { 41: 1 } });
-  p = complete(complete(p, 41, bestMoves(41)), 41, 99);
+  p = complete(complete(p, 41, 0), 41, 99);
   assert.equal(p.stars[41], 3);
-  assert.equal(complete(p, 100, 60).unlocked, 101);
+  assert.equal(complete(p, 100, 9).unlocked, 101);
   assert.deepEqual(checkProgress(JSON.parse(JSON.stringify(p))), p);
   for (const bad of [null, {}, { unlocked: 0, stars: {} }, { unlocked: 200, stars: {} }, { unlocked: 3 }]) assert.equal(checkProgress(bad), null);
 });
